@@ -26,4 +26,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - README: URL real del repositorio en la instalación y descripción del proyecto de pruebas de Supabase simplificada (también en `CLAUDE.md`).
 - Dependabot: actualizaciones semanales, menores y parches agrupados en un solo pull request; se ignoran las versiones mayores de `typescript`, `eslint` y `@types/node` (sigue a Node 22).
 - Agente `constructor-ui`: usa `docs/prototipos/` como fuente de diseño.
+
+### Corregido
+
+- `docs/Especificacion_Plataforma_Seguimiento.xlsx`: numeración de la hoja Pantallas alineada con `docs/plan.md` y los wireframes (18 Importar y exportar, 19 Estadísticas).
 - Dependencias actualizadas por Dependabot: `actions/checkout` y `actions/setup-node` v7, React 19.3.1 y Tailwind CSS 4.3.5.

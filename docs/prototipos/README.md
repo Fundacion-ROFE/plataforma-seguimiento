@@ -30,8 +30,6 @@ Números de pantalla según la lista de 21 pantallas de `docs/plan.md` (prompt 2
 | [`Flujo5-Novedad.dc.html`](wireframes/Flujo5-Novedad.dc.html)           | **Flujo 5 · Novedad que cambia un dato:** desde la ficha se crea la novedad con el dato nuevo validado, bandeja del responsable, resolver con el antes y el después, el dato se actualiza y queda auditado.                                                                        | Monitor de sede (crea, en celular), coordinador (resuelve, en computador)                  | 8, 10                   | HU-17, HU-35; RF-32, RF-33, RF-34, RF-61                           |
 | [`canvas.json`](wireframes/canvas.json)                                 | Disposición de los tableros en el lienzo, títulos y la nota de supuestos.                                                                                                                                                                                                          | —                                                                                          | —                       | —                                                                  |
 
-Nota: en la hoja Pantallas del Excel las pantallas 18 y 19 están invertidas (18 Estadísticas, 19 Importar y exportar). Los wireframes y `docs/plan.md` usan 18 = Importar y exportar y 19 = Estadísticas.
-
 ## Decisiones confirmadas sobre los supuestos del diseño
 
 Respuesta a la nota "Supuestos para confirmar" del lienzo. Estas decisiones mandan sobre lo que muestren los wireframes y se aplican en las historias correspondientes.
