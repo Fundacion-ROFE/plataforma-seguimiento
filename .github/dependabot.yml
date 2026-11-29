@@ -10,9 +10,19 @@ updates:
     commit-message:
       prefix: "chore(deps)"
       prefix-development: "chore(deps-dev)"
+    # Menores y parches de todas las dependencias en un solo pull request.
     groups:
       menores-y-parches:
         update-types: [minor, patch]
+    # Las versiones mayores de estas herramientas se actualizan a mano, con su propia rama.
+    # @types/node debe seguir la versión de Node del proyecto (22, ver .nvmrc y engines).
+    ignore:
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      - dependency-name: eslint
+        update-types: [version-update:semver-major]
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: github-actions
     directory: /

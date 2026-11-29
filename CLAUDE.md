@@ -9,7 +9,7 @@ Responde siempre en español. Código, comentarios, mensajes de commit y documen
 ## Stack
 
 - Next.js 16 (App Router) + React 19 + TypeScript estricto + Tailwind CSS 4.
-- Supabase: PostgreSQL con JSONB, Auth, Realtime. Desarrollo en Supabase local (Docker); pruebas en un proyecto gratuito de Supabase en una organización aparte.
+- Supabase: PostgreSQL con JSONB, Auth, Realtime. Desarrollo en Supabase local (Docker); pruebas en un proyecto de Supabase de pruebas.
 - Zod (validación compartida cliente/servidor/webhooks), TanStack Table y TanStack Query, Recharts, ExcelJS. Se instalan en la historia que los necesite.
 - Pruebas: Vitest (unitarias y de permisos contra Supabase local), pgTAP (`supabase/tests`), Playwright más adelante.
 - Next 16 cambia APIs: `middleware.ts` ahora es `proxy.ts`; `cookies()`, `headers()` y `params` son asíncronos. Antes de usar una API de Next, lee la guía en `node_modules/next/dist/docs/`. Para cualquier librería, consulta la documentación actual (Context7) en vez de confiar en la memoria.
@@ -104,5 +104,5 @@ Normas y buenas prácticas de `docs/plan.md`. Marca cada punto o explica por qu�
 - `revisor-pruebas`: corre todas las pruebas y resume fallos. Úsalo después de cada paso.
 - `revisor-seguridad`: revisa RLS, GRANT, secretos y OWASP. Úsalo después de cada migración o ruta de API.
 - `verificador-excel`: prueba importadores con libros inventados (HU-04).
-- `constructor-ui`: construye pantallas desde los prototipos aprobados.
+- `constructor-ui`: construye pantallas desde los prototipos aprobados de `docs/prototipos/` (empieza por su README).
 - `/nueva-historia HU-XX` y `/cerrar-historia`.

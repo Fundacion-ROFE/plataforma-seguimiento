@@ -16,3 +16,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - `CLAUDE.md` con reglas y lista de verificación obligatoria; agentes y comandos de Claude Code en `.claude/`.
 - GitHub Actions (lint, tipos, formato, pruebas, `npm audit`, build, migraciones y pgTAP, Conventional Commits), Dependabot, commitlint con husky.
 - Documentación: README, `.env.example`, `docs/reutilizacion.md` y decisiones 0001–0003.
+- Prototipos de baja fidelidad de Claude Design en `docs/prototipos/wireframes/` (mapa de navegación, matriz de acceso y los 5 flujos clave) y `docs/prototipos/README.md` con el enlace al lienzo, el índice por pantallas e historias y las decisiones confirmadas sobre los supuestos del diseño; carpeta `docs/prototipos/alta-fidelidad/`.
+- README: sección "Licencia".
+- Decisión 0002: verificación en la nube (2026-11-28) de los disparadores de evento; la migración `seguridad_base` detecta `ensure_rls` y no crea un segundo disparador.
+
+### Cambiado
+
+- `docs/plan.md` y `docs/Especificacion_Plataforma_Seguimiento.xlsx` actualizados: definición de "respondió" en el corte de inicio (contestó a un contacto registrado por un monitor o llenó al menos un formulario; regla configurable).
+- README: URL real del repositorio en la instalación y descripción del proyecto de pruebas de Supabase simplificada (también en `CLAUDE.md`).
+- Dependabot: actualizaciones semanales, menores y parches agrupados en un solo pull request; se ignoran las versiones mayores de `typescript`, `eslint` y `@types/node` (sigue a Node 22).
+- Agente `constructor-ui`: usa `docs/prototipos/` como fuente de diseño.
+- Dependencias actualizadas por Dependabot: `actions/checkout` y `actions/setup-node` v7, React 19.3.1 y Tailwind CSS 4.3.5.
