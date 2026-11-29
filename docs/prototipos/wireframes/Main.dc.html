@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mapa de navegación por rol</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#1F2544}a:hover{color:#000}
+.card{background:#fff;border:2px solid #1F2544;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.lbl{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#565C72;margin:0}
+.ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:21px}
+.ul li{display:flex;gap:8px;align-items:baseline}
+.n{display:inline-flex;min-width:26px;height:20px;border-radius:6px;background:#EEF0F4;border:1px solid #C9CCD6;font-size:12px;font-weight:600;align-items:center;justify-content:center;flex:none}
+.dev{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border:1.5px solid #1F2544;border-radius:999px;padding:3px 10px;align-self:flex-start}
+.home{background:#FFF1DE;border:1.5px dashed #B86200;border-radius:10px;padding:10px 12px;font-size:15px;line-height:20px}
+.pat{background:#fff;border:1.5px solid #C9CCD6;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:20px}
+</style>
+</helmet>
+<div style="width: 1840px; height: 1320px; padding: 64px; background: #F6F7F9; font-family: Inter, system-ui, sans-serif; color: #1F2544; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 32px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <p class="lbl">Plataforma de Seguimiento · Jóvenes creaTIvos y JC ON · baja fidelidad</p>
+      <h1 style="margin: 0; font-size: 40px; line-height: 48px; font-weight: 700">Mapa de navegación por rol</h1>
+      <p style="margin: 0; font-size: 16px; line-height: 24px; color: #565C72; max-width: 980px">Todos entran por <b>Inicio de sesión (1)</b> y llegan a su <b>Inicio por rol (2)</b>. Un usuario con varios roles ve la suma de sus menús. Los números remiten a la lista de 21 pantallas.</p>
+    </div>
+    <div style="display: flex; gap: 16px; align-items: center; font-size: 14px">
+      <span class="dev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1F2544" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8"></path></svg>Computador</span>
+      <span class="dev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1F2544" stroke-width="2" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"></rect></svg>Celular</span>
+      <span class="dev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1F2544" stroke-width="2" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="1"></rect></svg>Ventana angosta 400–500 px</span>
+      <span class="home" style="padding: 4px 10px; font-size: 13px">Pantalla de llegada</span>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; flex: 1">
+    <div class="card">
+      <div style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-size: 22px">Monitor de sesión</h2><span style="font-size: 14px; color: #565C72">Alcance: la sesión que abra ese día, sin horario fijo</span></div>
+      <span class="dev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1F2544" stroke-width="2" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="1"></rect></svg>Computador, junto a Zoom</span>
+      <div class="home"><b>Llega a:</b> Sesiones de hoy (todas las del programa, con su estado y quién ya las acompaña)</div>
+      <p class="lbl">Menú</p>
+      <ul class="ul">
+        <li><span class="n">2</span>Sesiones de hoy</li>
+        <li><span class="n">6</span>Sesión en vivo</li>
+        <li><span class="n">5</span>Cursos y horarios (lectura)</li>
+        <li><span class="n">8</span>Ficha resumida desde la sesión</li>
+        <li><span class="n">10</span>Crear novedad desde un ausente</li>
+      </ul>
+      <p class="lbl">Acciones clave</p>
+      <ul class="ul"><li>· Abrir o unirse a una sesión</li><li>· Contacto y comentario en vivo</li><li>· Todos con cámara + excepciones</li><li>· Cerrar la sesión</li></ul>
+      <p style="margin: auto 0 0; font-size: 13px; line-height: 18px; color: #565C72">Una persona puede ser monitor de sede y de sesión: el menú suma ambos.</p>
+    </div>
+
+    <div class="card">
+      <div style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-size: 22px">Monitor de sede</h2><span style="font-size: 14px; color: #565C72">Alcance: los participantes de su sede</span></div>
+      <span class="dev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1F2544" stroke-width="2" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"></rect></svg>Celular primero</span>
+      <div class="home"><b>Llega a:</b> Pendientes de hoy (ausentes por comentar, evidencias, casos, novedades asignadas)</div>
+      <p class="lbl">Barra inferior</p>
+      <ul class="ul">
+        <li><span class="n">2</span>Inicio</li>
+        <li><span class="n">7</span>Ausencias</li>
+        <li><span class="n">4</span>Mi sede</li>
+        <li><span class="n">9</span>Casos</li>
+        <li><span class="n">···</span>Más: Novedades (10), Retiros (11), Eventos (13), Sesión en vivo (6)</li>
+      </ul>
+      <p class="lbl">Acciones clave</p>
+      <ul class="ul"><li>· Comentar ausencias</li><li>· Registrar enlace de evidencia</li><li>· Clasificar o crear casos</li><li>· Crear novedades y proponer retiros</li></ul>
+    </div>
+
+    <div class="card">
+      <div style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-size: 22px">Coordinador</h2><span style="font-size: 14px; color: #565C72">Alcance: una o varias sedes</span></div>
+      <span class="dev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1F2544" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8"></path></svg>Computador</span>
+      <div class="home"><b>Llega a:</b> Resumen de sus sedes (sesiones de hoy, casos nuevos, retiros por aprobar, novedades)</div>
+      <p class="lbl">Menú lateral</p>
+      <ul class="ul">
+        <li><span class="n">3</span>Seguimiento</li>
+        <li><span class="n">4</span>Sedes</li>
+        <li><span class="n">5</span>Cursos y horarios</li>
+        <li><span class="n">9</span>Casos</li>
+        <li><span class="n">10</span>Novedades</li>
+        <li><span class="n">11</span>Retiros (aprobar)</li>
+        <li><span class="n">13</span>Eventos y visitas</li>
+        <li><span class="n">15</span>Proyecto final</li>
+        <li><span class="n">16</span>Formularios (estado)</li>
+        <li><span class="n">19</span>Estadísticas</li>
+        <li><span class="n">21</span>Comunicaciones</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-size: 22px">Admin. de programa</h2><span style="font-size: 14px; color: #565C72">Alcance: un programa, todas sus cohortes</span></div>
+      <span class="dev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1F2544" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8"></path></svg>Computador</span>
+      <div class="home"><b>Llega a:</b> Estado de la cohorte (corte de inicio, importaciones, horarios por cerrar)</div>
+      <p class="lbl">Menú lateral</p>
+      <ul class="ul">
+        <li><span class="n">3</span>Seguimiento</li>
+        <li><span class="n">14</span>Cursos, horarios y sesiones</li>
+        <li><span class="n">12</span>Corte de inicio</li>
+        <li><span class="n">16</span>Formularios (constructor)</li>
+        <li><span class="n">17</span>Carga de EmoFlow</li>
+        <li><span class="n">18</span>Importar y exportar</li>
+        <li><span class="n">19</span>Estadísticas</li>
+        <li><span class="n">20</span>Cohortes y usuarios del programa</li>
+        <li><span class="n">21</span>Comunicaciones</li>
+      </ul>
+      <p style="margin: auto 0 0; font-size: 13px; line-height: 18px; color: #565C72">También ve todo lo del coordinador en su programa.</p>
+    </div>
+
+    <div class="card">
+      <div style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-size: 22px">Superadministrador</h2><span style="font-size: 14px; color: #565C72">Alcance: toda la plataforma</span></div>
+      <span class="dev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1F2544" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8"></path></svg>Computador</span>
+      <div class="home"><b>Llega a:</b> Salud de la plataforma (sincronizaciones, errores, no encontrados)</div>
+      <p class="lbl">Menú lateral</p>
+      <ul class="ul">
+        <li><span class="n">···</span>Todo lo del admin. de programa</li>
+        <li><span class="n">17</span>Integraciones: Zoom, Q10, Apps Script, EmoFlow</li>
+        <li><span class="n">20</span>Programas y sedes</li>
+        <li><span class="n">20</span>Usuarios y roles</li>
+        <li><span class="n">20</span>Catálogos</li>
+        <li><span class="n">20</span>Reglas de casos y semáforo</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-size: 22px">Dirección</h2><span style="font-size: 14px; color: #565C72">Alcance: uno o varios programas, solo consulta</span></div>
+      <span class="dev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1F2544" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8"></path></svg>Computador</span>
+      <div class="home"><b>Llega a:</b> Indicadores clave (activos, retirados, avance, asistencia, comparación por año)</div>
+      <p class="lbl">Menú lateral</p>
+      <ul class="ul">
+        <li><span class="n">19</span>Estadísticas</li>
+        <li><span class="n">3</span>Seguimiento (lectura)</li>
+        <li><span class="n">4</span>Sedes (lectura)</li>
+        <li><span class="n">9</span>Casos (lectura)</li>
+        <li><span class="n">18</span>Exportar</li>
+      </ul>
+      <p style="margin: auto 0 0; font-size: 13px; line-height: 18px; color: #565C72">Sin botones de edición: las celdas se muestran como texto.</p>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <p class="lbl">En todas las pantallas</p>
+    <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px">
+      <div class="pat"><b>Buscador global</b>Por documento, correo o celular, con o sin puntos y espacios. Abre la ficha.</div>
+      <div class="pat"><b>Programa y cohorte</b>Selector arriba: Jóvenes creaTIvos / JC ON · año.</div>
+      <div class="pat"><b>Quién está conectado</b>Avatares arriba; en tablas, el nombre de quien edita cada celda.</div>
+      <div class="pat"><b>Conexión</b>Aviso fijo "Sin conexión · los cambios se guardarán al volver" y "Resincronizando".</div>
+      <div class="pat"><b>Notificaciones</b>Novedades asignadas, casos nuevos, sesiones próximas.</div>
+      <div class="pat"><b>Ficha en panel</b>Desde cualquier tabla, la ficha abre al costado sin perder filtros.</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1840,"height":1320}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

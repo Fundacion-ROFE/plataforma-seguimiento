@@ -37,6 +37,22 @@ select evtname, evtenabled, evtfoid::regprocedure from pg_event_trigger;
 
 Debe aparecer `ensure_rls` con `public.rls_auto_enable()`. Si el panel usara otro nombre o función, la migración crearía un segundo disparador: no rompe nada (activar RLS dos veces es inocuo), pero conviene ajustar la condición de la migración para mantener un solo disparador.
 
+### Verificación en la nube (2026-11-28)
+
+Resultado de la consulta en el proyecto de pruebas: 7 disparadores de evento, todos con `evtenabled = O` (activo).
+
+| `evtname`                   | `evtfoid::regprocedure`     |
+| --------------------------- | --------------------------- |
+| `issue_graphql_placeholder` | `set_graphql_placeholder()` |
+| `pgrst_ddl_watch`           | `pgrst_ddl_watch()`         |
+| `pgrst_drop_watch`          | `pgrst_drop_watch()`        |
+| `issue_pg_cron_access`      | `grant_pg_cron_access()`    |
+| `issue_pg_net_access`       | `grant_pg_net_access()`     |
+| `issue_pg_graphql_access`   | `grant_pg_graphql_access()` |
+| `ensure_rls`                | `rls_auto_enable()`         |
+
+Conclusión: coincide con la condición de `20261128200000_seguridad_base.sql`, que busca `evtname = 'ensure_rls'` (o un disparador que use `public.rls_auto_enable()`). La función aparece sin esquema porque `regprocedure` lo omite cuando está en el `search_path`; la condición por nombre basta por sí sola. Al aplicar la migración en la nube, detecta `ensure_rls`, emite el aviso y **no crea un segundo disparador**. No fue necesario ajustar la migración. Los otros 6 disparadores son propios de Supabase (GraphQL, PostgREST, pg_cron, pg_net) y no interfieren.
+
 ## Alternativas consideradas
 
 - **`ALTER DEFAULT PRIVILEGES ... REVOKE` en una migración:** la CLI 3.x ya trae `auto_expose_new_tables`, que reproduce exactamente el comportamiento de la nube sin SQL extra.

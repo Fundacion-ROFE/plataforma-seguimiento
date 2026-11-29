@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Acceso por pantalla y rol</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#1F2544}a:hover{color:#000}
+.tr{display:grid;grid-template-columns:56px 300px repeat(6,minmax(0,1fr)) 190px;align-items:center;border-bottom:1px solid #E3E5EB;min-height:44px}
+.tr > div{padding:4px 12px;font-size:14px;line-height:18px}
+.th{background:#1F2544;color:#fff;border-radius:10px 10px 0 0;min-height:52px}
+.th > div{font-weight:600;font-size:13px}
+.c-e{display:inline-flex;align-items:center;gap:6px;background:#1F2544;color:#fff;border-radius:6px;padding:3px 9px;font-size:13px;font-weight:600}
+.c-v{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #1F2544;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:600}
+.c-n{color:#767B8E;font-size:14px}
+.sc{display:block;font-size:12px;color:#565C72;margin-top:2px}
+</style>
+</helmet>
+<div style="width: 1840px; height: 1320px; padding: 64px; background: #F6F7F9; font-family: Inter, system-ui, sans-serif; color: #1F2544; display: flex; flex-direction: column; gap: 24px">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 32px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #565C72">Roles y permisos · se validan también en la base de datos</p>
+      <h1 style="margin: 0; font-size: 40px; line-height: 48px">Acceso por pantalla y rol</h1>
+    </div>
+    <div style="display: flex; gap: 20px; align-items: center; font-size: 14px">
+      <span class="c-e">Edita</span><span>crea, cambia, aprueba</span>
+      <span class="c-v">Ve</span><span>solo lectura</span>
+      <span class="c-n">—</span><span>no aparece en su menú</span>
+    </div>
+  </div>
+  <div style="background: #fff; border: 2px solid #1F2544; border-radius: 12px; overflow: hidden">
+    <div class="tr th">
+      <div>#</div><div>Pantalla</div><div>Monitor de sesión</div><div>Monitor de sede</div><div>Coordinador</div><div>Admin. programa</div><div>Superadmin</div><div>Dirección</div><div>Dispositivo principal</div>
+    </div>
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="21">
+      <div class="tr">
+        <div style="font-weight: 600">{{r.n}}</div>
+        <div style="font-weight: 600">{{r.name}}</div>
+        <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="6">
+          <div>
+            <sc-if value="{{c.e}}"><span class="c-e">{{c.t}}</span></sc-if>
+            <sc-if value="{{c.v}}"><span class="c-v">{{c.t}}</span></sc-if>
+            <sc-if value="{{c.n}}"><span class="c-n">—</span></sc-if>
+            <sc-if value="{{c.s}}"><span class="sc">{{c.s}}</span></sc-if>
+          </div>
+        </sc-for>
+        <div style="color: #565C72">{{r.dev}}</div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1840,"height":1320}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const E = (t, s) => ({ e: true, t: t || 'Edita', s: s || '' });
+    const V = (s, t) => ({ v: true, t: t || 'Ve', s: s || '' });
+    const N = () => ({ n: true, s: '' });
+    const rows = [
+      ['1', 'Inicio de sesión', [E('Usa'), E('Usa'), E('Usa'), E('Usa'), E('Usa'), E('Usa')], 'Todos'],
+      ['2', 'Inicio por rol', [E('Usa', 'Sesiones de hoy'), E('Usa', 'Pendientes'), E('Usa', 'Sus sedes'), E('Usa', 'Cohorte'), E('Usa', 'Plataforma'), V('Indicadores')], 'Según rol'],
+      ['3', 'Tabla general de seguimiento', [N(), N(), E('Edita', 'Sus sedes'), E(), E(), V()], 'Computador'],
+      ['4', 'Vista por sede', [N(), E('Edita', 'Su sede'), E(), E(), E(), V()], 'Celular y computador'],
+      ['5', 'Vista por curso y horario', [V(), V(), E('Edita', 'Mover participantes'), E(), E(), V()], 'Computador'],
+      ['6', 'Sesión en vivo', [E(), E('Edita', 'Si la abre'), E('Edita', 'Si la abre'), V(), V(), N()], 'Ventana angosta'],
+      ['7', 'Seguimiento posterior de la sesión', [N(), E('Edita', 'Su sede'), E(), V(), V(), N()], 'Celular'],
+      ['8', 'Ficha del participante', [V('Resumen, sin datos personales'), E('Edita', 'Comentarios y Q10'), E(), E(), E(), V('Sin Q10')], 'Ambos'],
+      ['9', 'Casos', [N(), E('Edita', 'Clasifica y crea'), E('Edita', 'Asigna'), V(), V(), V()], 'Ambos'],
+      ['10', 'Novedades', [E('Crea'), E('Crea'), E('Edita', 'Asigna y resuelve'), E(), E(), N()], 'Ambos'],
+      ['11', 'Retiros', [N(), E('Propone'), E('Aprueba'), E('Aprueba'), E('Aprueba'), V()], 'Computador'],
+      ['12', 'Corte de inicio', [N(), N(), V(), E('Edita', 'Marca revocados'), E(), V('Resultado')], 'Computador'],
+      ['13', 'Eventos presenciales y visitas', [N(), E('Edita', 'Asistencia AM/PM'), E(), E(), E(), V()], 'Celular'],
+      ['14', 'Cursos, horarios y sesiones', [V(), V(), E('Edita', 'Mover participantes'), E('Edita', 'Crear, cerrar, unir'), E(), N()], 'Computador'],
+      ['15', 'Proyecto final', [N(), V('Su sede'), E(), E(), E(), V()], 'Computador'],
+      ['16', 'Formularios', [N(), V('Estado de su sede'), V('Estado'), E('Edita', 'Constructor'), E(), V()], 'Computador'],
+      ['17', 'Integraciones', [N(), N(), N(), E('Edita', 'Solo carga EmoFlow'), E(), N()], 'Computador'],
+      ['18', 'Importar y exportar', [N(), N(), E('Exporta'), E(), E(), E('Exporta')], 'Computador'],
+      ['19', 'Estadísticas', [N(), N(), V('Sus sedes'), V(), V(), V()], 'Computador'],
+      ['20', 'Administración', [N(), N(), N(), E('Edita', 'Su programa'), E(), N()], 'Computador'],
+      ['21', 'Comunicaciones', [N(), N(), E(), E(), E(), N()], 'Computador']
+    ];
+    return { rows: rows.map(([n, name, cells, dev]) => ({ n, name, cells, dev })) };
+  }
+}
+</script>
+</body>
+</html>

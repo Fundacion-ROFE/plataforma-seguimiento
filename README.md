@@ -17,7 +17,7 @@ App web en tiempo real que reemplaza el Google Sheets de seguimiento de particip
 ## Instalación
 
 ```powershell
-git clone <url-del-repositorio> plataforma-seguimiento
+git clone https://github.com/Fundacion-ROFE/plataforma-seguimiento.git
 cd plataforma-seguimiento
 npm ci
 Copy-Item .env.example .env.local
@@ -73,7 +73,7 @@ Los commits siguen [Conventional Commits](https://www.conventionalcommits.org/es
 
 ## Conexión al proyecto de pruebas de Supabase
 
-El proyecto de pruebas vive en una organización gratuita aparte de la que ya se paga. En ese proyecto el acceso automático de la API a tablas nuevas está **desactivado** y RLS se activa **por defecto** (ver [`docs/decisiones/0002`](docs/decisiones/0002-supabase-grant-explicitos-y-rls-por-defecto.md)).
+En el proyecto de pruebas de Supabase el acceso automático de la API a tablas nuevas está **desactivado** y RLS se activa **por defecto** (ver [`docs/decisiones/0002`](docs/decisiones/0002-supabase-grant-explicitos-y-rls-por-defecto.md)).
 
 1. Inicia sesión en la CLI (abre el navegador): `npx supabase login`
 2. Vincula el proyecto (el `project-ref` está en la URL del panel; pide la contraseña de la base, guárdala en el gestor de contraseñas): `npx supabase link --project-ref <project-ref>`
@@ -101,3 +101,7 @@ tests/                  pruebas transversales (arquitectura)
 - **Disco lleno:** las imágenes de Supabase ocupan varios GB. Si Docker se detiene por falta de espacio, libera espacio y reinicia Docker Desktop. `docker system df` muestra cuánto ocupa Docker.
 - **Puertos ocupados (54321–54324):** otro proyecto de Supabase está corriendo; detenlo con `npx supabase stop` en su carpeta.
 - **ESLint tarda en la primera pasada:** carga los plugins (puede tardar casi un minuto); las siguientes son más rápidas.
+
+## Licencia
+
+Código propiedad de la Fundación ROFÉ. Todos los derechos reservados.
