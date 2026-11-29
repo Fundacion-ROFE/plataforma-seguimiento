@@ -1,0 +1,3 @@
+-- Datos de prueba para Supabase local. Se cargan con `npm run db:reiniciar`.
+-- Solo datos ficticios: nunca datos reales de participantes.
+-- Se completa en las historias de la fase 2 (HU-01, HU-02, HU-03...).

@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+build
+coverage
+next-env.d.ts
+package-lock.json
+supabase/.temp
+supabase/.branches
+src/shared/tipos/base-datos.ts
+docs/*.xlsx
+docs/*.pdf
+docs/plan.md
+CHANGELOG.md
+.impeccable
+.husky/_
+.privado
