@@ -43,7 +43,7 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "supabase": "^3.4.0",
     "tailwindcss": "4.3.5",
-    "typescript": "^5",
+    "typescript": "^7",
     "vitest": "^5.1.2"
   },
   "description": "Plataforma de seguimiento de participantes de la Fundación ROFÉ (Jóvenes creaTIvos, JC ON)",
