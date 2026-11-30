@@ -13,9 +13,12 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Los nombres de los trabajos (name) son fijos: la protección de main exige estos checks por nombre.
+# No cambiarlos sin avisar (ver CLAUDE.md).
 jobs:
+  # Lint, tipos, formato, pruebas, auditoría de dependencias y build.
   calidad:
-    name: Lint, tipos, formato, pruebas, auditoría y build
+    name: calidad
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -47,8 +50,9 @@ jobs:
       - name: Build
         run: npm run build
 
+  # Migraciones desde cero, pgTAP y pruebas contra Supabase local.
   base-datos:
-    name: Migraciones desde cero, pgTAP y pruebas contra Supabase local
+    name: base-datos
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -71,8 +75,9 @@ jobs:
       - name: Pruebas de permisos por rol contra Supabase local
         run: npm run test:db
 
-  commits:
-    name: Conventional Commits
+  # Conventional Commits de los commits del pull request.
+  validar-commits:
+    name: validar-commits
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
