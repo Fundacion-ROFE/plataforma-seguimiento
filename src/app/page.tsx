@@ -1,10 +1,10 @@
-export default function Inicio() {
-  return (
-    <main className="flex min-h-full flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
-      <h1 className="text-marca-azul text-2xl font-semibold">Plataforma de Seguimiento</h1>
-      <p className="text-marca-azul/80 max-w-md">
-        Fundación ROFÉ · Jóvenes creaTIvos. Proyecto en preparación: aún no hay funcionalidades.
-      </p>
-    </main>
-  );
+import { redirect } from "next/navigation";
+
+import { acceso, resolverVistaInicial } from "@/modules/acceso";
+
+// "/" no tiene contenido: lleva a cada quien a su vista inicial según sus roles en la base.
+// (El proxy suele resolverlo antes con el token; esta es la comprobación definitiva.)
+export default async function Inicio() {
+  const sesion = await acceso.sesionActual();
+  redirect(sesion ? resolverVistaInicial(sesion) : "/ingresar");
 }

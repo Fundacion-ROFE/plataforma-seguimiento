@@ -15,6 +15,6 @@ CHANGELOG.md
 .impeccable
 .husky/_
 .privado
-# Exportaciones de Claude Design: se guardan tal cual
-docs/prototipos/wireframes
-docs/prototipos/alta-fidelidad
+# Exportaciones de Claude Design (cualquier subcarpeta de docs/prototipos): se guardan tal cual
+docs/prototipos/**/*.dc.html
+docs/prototipos/**/*.json

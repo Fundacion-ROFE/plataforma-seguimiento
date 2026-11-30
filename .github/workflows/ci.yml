@@ -48,7 +48,7 @@ jobs:
         run: npm run build
 
   base-datos:
-    name: Migraciones desde cero y pruebas pgTAP
+    name: Migraciones desde cero, pgTAP y pruebas contra Supabase local
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -62,11 +62,14 @@ jobs:
       - name: Instalar dependencias (incluye la CLI de Supabase fijada en package-lock.json)
         run: npm ci
 
-      - name: Levantar Postgres local y aplicar migraciones desde cero
-        run: npx supabase db start
+      - name: Levantar Supabase local (base, Auth y API) y aplicar migraciones desde cero
+        run: npm run db:iniciar
 
-      - name: Pruebas pgTAP (RLS y GRANT)
-        run: npx supabase test db
+      - name: Pruebas pgTAP (RLS, GRANT y Auth Hook)
+        run: npm run db:probar
+
+      - name: Pruebas de permisos por rol contra Supabase local
+        run: npm run test:db
 
   commits:
     name: Conventional Commits

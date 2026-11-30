@@ -8,6 +8,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Agregado
 
+- HU-01 · Inicio de sesión con correo (enlace o contraseña) y cierre de sesión; cada rol llega a su vista inicial y una cuenta sin rol no ve datos.
+  - Migración `acceso_usuarios_y_roles`: tablas `usuarios` y `roles_asignados` con GRANT explícitos y RLS, funciones de apoyo en el esquema `privado` y Auth Hook `privado.custom_access_token_hook` (claim `roles_app`).
+  - Módulo `acceso` (dominio, casos de uso, Supabase y pantallas provisionales), proxy con renovación de sesión y CSP con nonce.
+  - Pruebas: unitarias, pgTAP de permisos por rol y del hook, y contra Supabase local; semilla local con usuarios ficticios por rol.
+  - Decisión 0004 (autenticación y roles), con la configuración del panel de la nube y el SMTP propio antes del piloto.
+  - Límite de intentos de ingreso en Postgres (portado de proyecto-final-jc): 5 intentos con contraseña por correo cada 15 minutos, 3 enlaces por correo cada hora, 20 intentos por IP cada 15 minutos y 30 enlaces abiertos (`/auth/confirmar`) por IP cada 15 minutos, configurables en `privado.limites_intento`. Correo e IP guardados como HMAC con secreto; limpieza por lotes con `skip locked`; IPv6 contada por prefijo /64; registro de bloqueos y fallos sin datos personales.
+  - IP del cliente desde una cabecera de confianza configurable (`IP_CABECERA_CLIENTE`, `IP_PROXIES_CONFIABLES`); en producción la app no arranca sin ella ni sin `SUPABASE_SECRET_KEY` (`src/instrumentation.ts`).
+  - Decisión 0004: límites propuestos de Supabase Auth en la nube y riesgo aceptado de bloqueo dirigido.
+  - `docs/pendientes-seguridad.md` con los hallazgos de gravedad baja de la revisión final.
 - Configuración inicial (fase 0): Next.js 16 (App Router) con TypeScript estricto, ESLint, Prettier y Tailwind CSS 4; Node 22 fijado con `engines` y `.nvmrc`.
 - Supabase local con la CLI como dependencia de desarrollo (`db:*`), sin los servicios que aún no se usan.
 - Seguridad base de la base de datos: sin permisos automáticos de la API (`auto_expose_new_tables: false`) y RLS activo por defecto en tablas nuevas (migración `seguridad_base`), con prueba pgTAP.
@@ -22,6 +31,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Cambiado
 
+- `next.config.ts`: sin `cacheComponents` ni `partialPrefetching` (incompatibles con la CSP con nonce).
+- `supabase/config.jsonc`: Auth Hook activo, sin registro abierto y URLs de retorno locales.
+- CI: el trabajo de base levanta Supabase con Auth y corre también `npm run test:db`.
+- `CLAUDE.md`: patrón obligatorio `(select …)` para las funciones de apoyo en las políticas RLS.
 - `docs/plan.md` y `docs/Especificacion_Plataforma_Seguimiento.xlsx` actualizados: definición de "respondió" en el corte de inicio (contestó a un contacto registrado por un monitor o llenó al menos un formulario; regla configurable).
 - README: URL real del repositorio en la instalación y descripción del proyecto de pruebas de Supabase simplificada (también en `CLAUDE.md`).
 - Dependabot: actualizaciones semanales, menores y parches agrupados en un solo pull request; se ignoran las versiones mayores de `typescript`, `eslint` y `@types/node` (sigue a Node 22).

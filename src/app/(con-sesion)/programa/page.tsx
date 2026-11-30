@@ -1,0 +1,18 @@
+import type { Metadata } from "next";
+
+import { VistaProvisional } from "@/modules/acceso";
+
+import { exigirVistaDe } from "../sesion";
+
+export const metadata: Metadata = { title: "Estado de la cohorte · Plataforma de Seguimiento" };
+
+// Vista inicial de: administración de programa.
+export default async function Pagina() {
+  await exigirVistaDe("administrador_programa");
+  return (
+    <VistaProvisional
+      titulo="Estado de la cohorte"
+      descripcion="Corte de inicio, importaciones y horarios por cerrar de tu programa."
+    />
+  );
+}

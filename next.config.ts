@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
-// Cabeceras de seguridad comunes (tomadas de convocatoria-jc). La CSP con nonce se agrega en una
-// historia posterior, junto con proxy.ts, cuando existan las pantallas y la conexión a Supabase.
+// Cabeceras de seguridad comunes (tomadas de convocatoria-jc). La Content-Security-Policy con nonce la
+// pone src/proxy.ts en cada página (src/shared/seguridad/csp.ts).
 const cabecerasSeguridad = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -13,8 +13,8 @@ const cabecerasSeguridad = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Sin cacheComponents ni partialPrefetching: el prerenderizado parcial no es compatible con la CSP con
+  // nonce (src/proxy.ts) y todas las páginas leen la sesión. Ver docs/decisiones/0004.
   turbopack: {
     rules: {
       "*.css": {
