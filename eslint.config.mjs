@@ -105,6 +105,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "supabase/**",
     "src/shared/tipos/base-datos.ts",
+    // Exportaciones autocontenidas de Claude Design (HTML con scripts empaquetados): no se analizan.
+    "docs/prototipos/**/*.html",
   ]),
 ]);
 

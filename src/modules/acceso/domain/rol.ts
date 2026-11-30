@@ -22,7 +22,7 @@ export const ETIQUETA_ROL: Record<Rol, string> = {
   monitor_sesion: "Monitor de sesión",
 };
 
-/** Vista de llegada de cada rol (mapa de navegación de docs/prototipos/wireframes/Main.dc.html). */
+/** Vista de llegada de cada rol (mapa de navegación por rol de docs/prototipos/1-mapa-y-flujos.html). */
 export const VISTA_INICIAL: Record<Rol, string> = {
   superadministrador: "/plataforma",
   administrador_programa: "/programa",

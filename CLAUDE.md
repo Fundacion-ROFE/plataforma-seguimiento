@@ -60,6 +60,7 @@ Reglas de importación (forzadas por ESLint con `eslint-plugin-boundaries`, ver 
 3. **Una historia se cierra** solo si cumple sus criterios de aceptación de `docs/plan.md` y pasan todas las pruebas. Antes de cerrarla recorre la lista de verificación de abajo (usa `/cerrar-historia`).
 4. No hagas push, no abras PR ni despliegues sin confirmación explícita.
 5. Reutiliza antes de crear: revisa `docs/reutilizacion.md` (utilidades probadas de validation-jc, convocatoria-jc y proyecto-final-jc). Esos proyectos se leen, nunca se modifican.
+6. No cambiar los nombres de los trabajos del CI sin avisar, porque la protección de main los exige por nombre (`calidad`, `base-datos` y `validar-commits` en `.github/workflows/ci.yml`).
 
 ## Base de datos y permisos
 

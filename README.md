@@ -75,7 +75,7 @@ La app queda en http://localhost:3000. Sin sesión, cualquier página lleva a `/
 | `npm run db:probar` | pgTAP contra Supabase local                             |
 | `npm run build`     | Build de producción de Next.js                          |
 
-Los commits siguen [Conventional Commits](https://www.conventionalcommits.org/es/) y los valida un hook de `commit-msg` (husky + commitlint). En GitHub Actions cada pull request ejecuta lint, tipos, formato, pruebas, auditoría de dependencias, build y las pruebas de base de datos.
+Los commits siguen [Conventional Commits](https://www.conventionalcommits.org/es/) y los valida un hook de `commit-msg` (husky + commitlint). En GitHub Actions cada pull request ejecuta lint, tipos, formato, pruebas, auditoría de dependencias, build y las pruebas de base de datos. Los trabajos se llaman `calidad`, `base-datos` y `validar-commits`; esos nombres son fijos porque la protección de `main` los exige por nombre.
 
 ## Conexión al proyecto de pruebas de Supabase
 
