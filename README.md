@@ -46,7 +46,7 @@ Para detener **todo** y borrar también los datos locales: `npx supabase stop --
 
 Direcciones locales: API `http://127.0.0.1:54321`, Studio `http://127.0.0.1:54323`, Mailpit `http://127.0.0.1:54324`, Postgres `postgresql://postgres:postgres@127.0.0.1:54322/postgres`.
 
-Después de levantar Supabase, copia `API_URL` y `PUBLISHABLE_KEY` de `npm run db:estado` a `.env.local` (como `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`), junto con `NEXT_PUBLIC_APP_URL=http://localhost:3000`. La app no necesita la clave secreta por ahora; las pruebas contra la base la toman de `supabase status`.
+Después de levantar Supabase, copia `API_URL` y `PUBLISHABLE_KEY` de `npm run db:estado` a `.env.local` (como `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`), junto con `NEXT_PUBLIC_APP_URL=http://localhost:3000`. El servidor usa también `SUPABASE_SECRET_KEY` (`SECRET_KEY` de `npm run db:estado`) para el límite de intentos de ingreso; nunca va al navegador. Las pruebas contra la base toman las claves de `supabase status`, y `npm run dev:local` también.
 
 ### Usuarios de prueba locales
 
@@ -85,7 +85,7 @@ En el proyecto de pruebas de Supabase el acceso automático de la API a tablas n
 2. Vincula el proyecto (el `project-ref` está en la URL del panel; pide la contraseña de la base, guárdala en el gestor de contraseñas): `npx supabase link --project-ref <project-ref>`
 3. Revisa qué migraciones faltan: `npx supabase migration list`
 4. Aplica las migraciones: `npx supabase db push`
-5. Para que la app local use el proyecto de pruebas, en `.env.local` pon la URL del proyecto y su clave publicable (Project Settings > API Keys): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, y `NEXT_PUBLIC_APP_URL`. `SUPABASE_SECRET_KEY` solo cuando una historia la necesite (HU-02).
+5. Para que la app local use el proyecto de pruebas, en `.env.local` pon la URL del proyecto y su clave publicable (Project Settings > API Keys): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, y `NEXT_PUBLIC_APP_URL`. `SUPABASE_SECRET_KEY` (solo servidor), e `IP_CABECERA_CLIENTE` e `IP_PROXIES_CONFIABLES` según dónde se despliegue (Vercel: `x-vercel-forwarded-for`; Nginx: `x-real-ip`; ver la decisión 0004).
 
 ### Configuración del panel (no viaja en las migraciones)
 

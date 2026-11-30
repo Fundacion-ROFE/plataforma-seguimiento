@@ -21,6 +21,17 @@ export interface ProveedorAutenticacion {
   cuentaActual(): Promise<{ id: string; correo: string } | null>;
 }
 
+export type MetodoIngreso = "clave" | "enlace";
+
+export interface LimitadorIntentos {
+  /**
+   * Registra un intento de ingreso y dice si se permite. Cuenta por correo (según el método) y por IP
+   * del cliente; los límites viven en la base (privado.limites_intento). `ip` null = desconocida.
+   * Lanza un error si no puede consultar el límite (el caso de uso no deja pasar sin límite).
+   */
+  registrar(metodo: MetodoIngreso, correo: string, ip: string | null): Promise<boolean>;
+}
+
 export type DatosEnlace =
   | { tipo: "codigo"; codigo: string }
   | { tipo: "token"; tokenHash: string; tipoOtp: "email" | "magiclink" };

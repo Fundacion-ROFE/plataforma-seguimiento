@@ -74,6 +74,43 @@ Con varios roles gana el de mayor alcance, en el orden de la tabla, y el menú s
 - Se quitaron `cacheComponents` y `partialPrefetching` de `next.config.ts`, porque el prerenderizado parcial no es compatible con nonces. El layout raíz usa `connection()` para que ninguna página quede estática con scripts sin nonce.
 - El costo es aceptable: todas las páginas dependen de la sesión, así que igual se renderizan por petición.
 
+### Límite de intentos de ingreso
+
+Supabase Auth recibe las peticiones desde el servidor de Next, así que ve una sola IP para todas las personas: su límite propio (`sign_in_sign_ups`) es uno para todos y no frena la fuerza bruta contra una cuenta. Por eso la app aplica su propio límite **antes** de llamar a Auth. Está portado de proyecto-final-jc (`src/lib/rateLimit.ts`), que usaba MongoDB.
+
+- **Dónde vive:** en el esquema `privado`.
+  - `privado.limites_intento` guarda los límites.
+  - `privado.intentos_ingreso` guarda el registro de intentos, con el correo y la IP como hash SHA-256, nunca en claro.
+  - `privado.registrar_intento_ingreso` es `security definer` con `search_path` vacío.
+- **Cómo cuenta:**
+  - Con ventana deslizante: cuenta los intentos dentro de la ventana.
+  - Con bloqueo consultivo (`pg_advisory_xact_lock`) por correo y por IP, para que las peticiones simultáneas no superen el tope.
+  - Si se supera el límite, no registra el intento, así el bloqueo termina cuando la ventana deja atrás los intentos anteriores.
+  - Borra en la misma llamada los registros que quedaron fuera de la ventana más larga.
+- **Quién la llama:** solo el servidor. La API de Supabase solo expone `public`, así que hay un envoltorio `public.registrar_intento_ingreso` que **solo `service_role` puede ejecutar** (lo llama el servidor con `SUPABASE_SECRET_KEY`). `anon` y `authenticated` reciben "permiso denegado".
+- **Límites por defecto,** configurables en `privado.limites_intento` con una migración, sin desplegar:
+
+  | Clave           | Qué cuenta                                        | Máximo | Ventana    |
+  | --------------- | ------------------------------------------------- | ------ | ---------- |
+  | `clave_correo`  | Intentos con contraseña por correo                | 5      | 15 minutos |
+  | `enlace_correo` | Enlaces pedidos por correo                        | 3      | 1 hora     |
+  | `ip`            | Intentos (contraseña o enlace) por IP del cliente | 20     | 15 minutos |
+
+- **Mensajes:** al superar un límite se muestra el mismo mensaje genérico de siempre más "Intenta de nuevo en unos minutos.". El límite cuenta igual los correos con cuenta y sin ella, así que bloquear no revela qué correos existen.
+- **Si falla:** cuando la base no responde, no se deja pasar y se muestra el mensaje de servicio.
+- **Oficinas que comparten red:** las sedes que salen a internet por una misma IP comparten el límite por IP (20 cada 15 minutos). Si una sede lo alcanza en horas de ingreso masivo, se sube el máximo de `ip` con una migración.
+
+#### IP del cliente
+
+Nunca se confía en lo que manda el navegador. La IP se lee solo de la cabecera que se configure con `IP_CABECERA_CLIENTE`, y debe ser una que ponga o sobrescriba el proxy de confianza. En listas como `X-Forwarded-For` se toma el valor que agregó ese proxy, contando desde la derecha (`IP_PROXIES_CONFIABLES`, por defecto 1), porque lo que está más a la izquierda lo pudo escribir el cliente. Un valor que no es una IP válida cuenta como IP desconocida.
+
+| Despliegue                    | `IP_CABECERA_CLIENTE`    | `IP_PROXIES_CONFIABLES`   | Por qué                                                                                                                                                                             |
+| ----------------------------- | ------------------------ | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vercel                        | `x-vercel-forwarded-for` | 1                         | Vercel sobrescribe `X-Forwarded-For` y no reenvía IPs externas. `x-vercel-forwarded-for` trae el mismo valor y sigue siendo confiable aunque se ponga otro proxy delante de Vercel. |
+| Servidor propio con Nginx     | `x-real-ip`              | 1                         | Con `proxy_set_header X-Real-IP $remote_addr;`, Nginx reemplaza lo que mande el cliente por la IP real de la conexión.                                                              |
+| Nginx con `X-Forwarded-For`   | `x-forwarded-for`        | número de proxies propios | Con `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`, Nginx agrega la IP real al final. Con un solo Nginx, 1; si hay un balanceador delante, 2.                       |
+| Sin proxy delante, o en local | sin configurar           | —                         | No hay cabecera confiable. La IP queda "desconocida" y solo aplican los límites por correo y un límite común de 20. No se recomienda en producción.                                 |
+
 ## Configuración del proyecto en la nube (antes del piloto)
 
 La configuración del panel no viaja en las migraciones. En el proyecto de Supabase en la nube hay que:
@@ -100,4 +137,5 @@ En local todo esto está en `supabase/config.jsonc`, y los correos llegan a Mail
 - **Patrón para tablas nuevas:** toda tabla nueva con datos de participantes usa `(select privado.roles_vigentes())` y, desde HU-03, funciones de alcance como `privado.sedes_permitidas()` en sus políticas.
 - **Cambios de rol inmediatos:** aplican en la siguiente consulta. El token puede quedar desactualizado hasta una hora, pero solo afecta a la navegación inicial, y cada página lo corrige.
 - **Costo por página:** una llamada a Auth (`getUser`) y una lectura de roles. Están deduplicadas por petición con `cache()`.
+- **Revisión automática de accesibilidad pendiente:** la revisión con axe se hará en la fase 3, junto con Playwright. HU-01 se revisó a mano: etiquetas, foco visible, `aria-invalid`, mensajes `role=status`/`alert`, objetivos de 44 px y vista de celular a 375 px.
 - **Sin pruebas de extremo a extremo por ahora:** Playwright llega en la fase 3. Por ahora el ingreso se verifica a mano en el navegador con los usuarios de `supabase/seed.sql`.

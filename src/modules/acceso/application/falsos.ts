@@ -1,5 +1,7 @@
 import type {
   DatosEnlace,
+  LimitadorIntentos,
+  MetodoIngreso,
   PerfilAcceso,
   ProveedorAutenticacion,
   RepositorioAcceso,
@@ -43,5 +45,20 @@ export class RepositorioFalso implements RepositorioAcceso {
 
   async perfilDe(usuarioId: string) {
     return this.perfiles[usuarioId] ?? null;
+  }
+}
+
+/** Limitador en memoria: permite `maximo` intentos por método y correo; puede simular un fallo. */
+export class LimitadorFalso implements LimitadorIntentos {
+  readonly llamadas: { metodo: MetodoIngreso; correo: string; ip: string | null }[] = [];
+  falla = false;
+
+  constructor(private readonly maximo = Number.POSITIVE_INFINITY) {}
+
+  async registrar(metodo: MetodoIngreso, correo: string, ip: string | null) {
+    if (this.falla) throw new Error("base caída");
+    const previos = this.llamadas.filter((l) => l.metodo === metodo && l.correo === correo).length;
+    this.llamadas.push({ metodo, correo, ip });
+    return previos < this.maximo;
   }
 }

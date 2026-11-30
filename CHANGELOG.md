@@ -13,6 +13,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   - Módulo `acceso` (dominio, casos de uso, Supabase y pantallas provisionales), proxy con renovación de sesión y CSP con nonce.
   - Pruebas: unitarias, pgTAP de permisos por rol y del hook, y contra Supabase local; semilla local con usuarios ficticios por rol.
   - Decisión 0004 (autenticación y roles), con la configuración del panel de la nube y el SMTP propio antes del piloto.
+  - Límite de intentos de ingreso en Postgres (portado de proyecto-final-jc): 5 intentos con contraseña por correo cada 15 minutos, 3 enlaces por correo cada hora y 20 intentos por IP cada 15 minutos, configurables en `privado.limites_intento`; IP del cliente leída de una cabecera de confianza configurable (`IP_CABECERA_CLIENTE`, `IP_PROXIES_CONFIABLES`).
 - Configuración inicial (fase 0): Next.js 16 (App Router) con TypeScript estricto, ESLint, Prettier y Tailwind CSS 4; Node 22 fijado con `engines` y `.nvmrc`.
 - Supabase local con la CLI como dependencia de desarrollo (`db:*`), sin los servicios que aún no se usan.
 - Seguridad base de la base de datos: sin permisos automáticos de la API (`auto_expose_new_tables: false`) y RLS activo por defecto en tablas nuevas (migración `seguridad_base`), con prueba pgTAP.

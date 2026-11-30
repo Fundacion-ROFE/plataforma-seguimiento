@@ -69,7 +69,9 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "registrar_intento_ingreso":
+{ Args: { "p_correo": string,"p_ip": string,"p_metodo": string }; Returns: boolean
+                           }
           }
           Enums: {
             "rol_plataforma": "superadministrador"|"administrador_programa"|"coordinador"|"monitor_sede"|"monitor_sesion"|"consulta"

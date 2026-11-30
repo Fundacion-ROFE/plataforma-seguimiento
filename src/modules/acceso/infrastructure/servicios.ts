@@ -1,10 +1,12 @@
 import "server-only";
 
+import { crearClienteAdmin } from "@/shared/supabase/admin";
 import { crearClienteServidor } from "@/shared/supabase/servidor";
 
 import { iniciarSesionConClave, iniciarSesionConEnlace } from "../application/iniciar-sesion";
 import type { DatosEnlace } from "../application/puertos";
 import { cerrarSesion, confirmarEnlace, obtenerSesionActual } from "../application/sesion-actual";
+import { LimitadorIntentosSupabase } from "./limitador-intentos-supabase";
 import { ProveedorAutenticacionSupabase } from "./proveedor-autenticacion-supabase";
 import { RepositorioAccesoSupabase } from "./repositorio-acceso-supabase";
 
@@ -24,11 +26,16 @@ export const acceso = {
     const { proveedor, repositorio } = await dependencias();
     return obtenerSesionActual(proveedor, repositorio);
   },
-  async ingresarConEnlace(entrada: unknown, urlRetorno: string) {
-    return iniciarSesionConEnlace((await dependencias()).proveedor, entrada, urlRetorno);
+  /** `ip`: IP del cliente leída por el servidor (src/shared/http/ip-cliente.ts), o null. */
+  async ingresarConEnlace(entrada: unknown, urlRetorno: string, ip: string | null) {
+    const { proveedor } = await dependencias();
+    const limitador = new LimitadorIntentosSupabase(crearClienteAdmin());
+    return iniciarSesionConEnlace({ proveedor, limitador }, entrada, urlRetorno, ip);
   },
-  async ingresarConClave(entrada: unknown) {
-    return iniciarSesionConClave((await dependencias()).proveedor, entrada);
+  async ingresarConClave(entrada: unknown, ip: string | null) {
+    const { proveedor } = await dependencias();
+    const limitador = new LimitadorIntentosSupabase(crearClienteAdmin());
+    return iniciarSesionConClave({ proveedor, limitador }, entrada, ip);
   },
   async confirmarEnlace(datos: DatosEnlace | null) {
     return confirmarEnlace((await dependencias()).proveedor, datos);

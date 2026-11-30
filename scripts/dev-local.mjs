@@ -1,5 +1,6 @@
-// Arranca `next dev` contra Supabase LOCAL sin necesitar .env.local: toma la URL y la clave publicable
-// de `supabase status` (valores locales, no secretos) y las pasa como variables de entorno.
+// Arranca `next dev` contra Supabase LOCAL sin necesitar .env.local: toma la URL, la clave publicable y
+// la clave secreta LOCAL de `supabase status` y las pasa solo como variables de entorno del proceso
+// (no escribe ningún archivo). La clave secreta la usa el servidor para el límite de intentos.
 // Uso: npm run dev:local (con Supabase local arriba: npm run db:iniciar).
 import { execSync, spawn } from "node:child_process";
 
@@ -28,6 +29,7 @@ const hijo = spawn("npx", ["next", "dev"], {
     ...process.env,
     NEXT_PUBLIC_SUPABASE_URL: estado.API_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: estado.PUBLISHABLE_KEY,
+    SUPABASE_SECRET_KEY: estado.SECRET_KEY,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
   },
 });
