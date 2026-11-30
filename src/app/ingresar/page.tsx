@@ -9,6 +9,8 @@ export const metadata: Metadata = { title: "Ingresar · Plataforma de Seguimient
 
 const ERRORES = new Map<string, string>([
   ["enlace", "El enlace no es válido o ya venció. Pide uno nuevo."],
+  ["limite", "Hubo demasiados intentos de ingreso. Intenta de nuevo en unos minutos."],
+  ["servicio", "No pudimos conectarnos en este momento. Intenta de nuevo en unos minutos."],
 ]);
 
 export default async function PaginaIngresar({

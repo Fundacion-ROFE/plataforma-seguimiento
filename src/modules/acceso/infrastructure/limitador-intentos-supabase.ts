@@ -11,10 +11,14 @@ import type { LimitadorIntentos, MetodoIngreso } from "../application/puertos";
 export class LimitadorIntentosSupabase implements LimitadorIntentos {
   constructor(private readonly admin: ClienteAdmin) {}
 
-  async registrar(metodo: MetodoIngreso, correo: string, ip: string | null): Promise<boolean> {
+  async registrar(
+    metodo: MetodoIngreso,
+    correo: string | null,
+    ip: string | null,
+  ): Promise<boolean> {
     const { data, error } = await this.admin.rpc("registrar_intento_ingreso", {
       p_metodo: metodo,
-      p_correo: correo,
+      p_correo: correo ?? "",
       p_ip: ip ?? "",
     });
     if (error)

@@ -1,13 +1,18 @@
 -- HU-01 · Límite de intentos de ingreso: permisos, conteo por correo y por IP, bloqueo, ventana de
--- tiempo, limpieza y configuración. Correos e IPs ficticios; todo se deshace al final.
+-- tiempo, limpieza, configuración, confirmación de enlaces y HMAC. Correos e IPs ficticios; todo se deshace al final.
 begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(24);
+select plan(29);
 
+-- Mismo HMAC que la función (con el secreto de privado.secretos), para buscar filas en las pruebas.
 create function pg_temp.hash(valor text) returns bytea language sql as $$
-  select extensions.digest(valor, 'sha256');
+  select extensions.hmac(
+    convert_to(valor, 'UTF8'),
+    (select valor from privado.secretos where nombre = 'intentos_ingreso'),
+    'sha256'
+  );
 $$;
 
 create function pg_temp.intento(metodo text, correo text, ip text) returns boolean language sql as $$
@@ -33,12 +38,14 @@ select ok(
   and not has_function_privilege('authenticated', 'privado.registrar_intento_ingreso(text, text, text)', 'EXECUTE'),
   'Ni anon ni authenticated pueden llamar la función privada'
 );
-select ok(
-  not has_table_privilege('service_role', 'privado.intentos_ingreso', 'SELECT')
-  and not has_table_privilege('service_role', 'privado.intentos_ingreso', 'DELETE')
-  and not has_table_privilege('authenticated', 'privado.intentos_ingreso', 'SELECT')
-  and not has_table_privilege('service_role', 'privado.limites_intento', 'UPDATE'),
-  'Nadie de la API lee ni cambia los intentos ni los límites directamente'
+select is_empty(
+  $$ select r.rolname, t.tabla, p.privilegio
+     from unnest(array['anon', 'authenticated', 'service_role']) as r(rolname)
+     cross join unnest(array['privado.intentos_ingreso', 'privado.limites_intento', 'privado.secretos']) as t(tabla)
+     cross join unnest(array['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER'])
+       as p(privilegio)
+     where has_table_privilege(r.rolname, t.tabla, p.privilegio) $$,
+  'Ningún rol de la API tiene permisos sobre los intentos, los límites ni el secreto'
 );
 select ok(
   (select prosecdef and proconfig @> array['search_path=""']
@@ -80,7 +87,12 @@ select is(
 select is(
   (select count(*) from privado.intentos_ingreso where sujeto = pg_temp.hash('10.0.0.1')),
   6::bigint,
-  'Se guarda el hash de la IP, no la IP en claro'
+  'Se guarda el HMAC de la IP, no la IP en claro'
+);
+select is(
+  (select count(*) from privado.intentos_ingreso where sujeto = extensions.digest('10.0.0.1', 'sha256')),
+  0::bigint,
+  'No es un SHA-256 simple: sin el secreto no se puede recuperar la IP probando todas'
 );
 
 -- ---------------------------------------------------------------------------------------------------
@@ -103,6 +115,26 @@ select ok(
 select is(pg_temp.intento('enlace', 'nuevo@pgtap.test', '10.0.2.1'), false, 'IP: el intento 21 se bloquea, aunque el correo sea nuevo');
 select is(pg_temp.intento('clave', 'nuevo@pgtap.test', '10.0.2.2'), true, 'Otra IP no queda bloqueada');
 reset role;
+
+-- ---------------------------------------------------------------------------------------------------
+-- Confirmación de enlaces (/auth/confirmar): 30 por IP cada 15 minutos, aparte del ingreso
+-- ---------------------------------------------------------------------------------------------------
+select ok(
+  (select bool_and(pg_temp.intento('confirmar', null, '10.0.5.1')) from generate_series(1, 30)),
+  'Confirmar: los 30 primeros enlaces abiertos desde una IP se permiten'
+);
+select is(pg_temp.intento('confirmar', null, '10.0.5.1'), false, 'Confirmar: el 31 se bloquea');
+select is(
+  pg_temp.intento('clave', 'confirmar@pgtap.test', '10.0.5.1'),
+  true,
+  'Confirmar no gasta el cupo de ingreso de esa IP'
+);
+reset role;
+select is(
+  (select count(*) from privado.intentos_ingreso where clave = 'confirmar_ip'),
+  30::bigint,
+  'Confirmar cuenta solo por IP (no registra correo)'
+);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Ventana de tiempo y limpieza (intentos con fecha atrasada, insertados como postgres)

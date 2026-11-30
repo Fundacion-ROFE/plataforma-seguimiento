@@ -21,15 +21,25 @@ export interface ProveedorAutenticacion {
   cuentaActual(): Promise<{ id: string; correo: string } | null>;
 }
 
-export type MetodoIngreso = "clave" | "enlace";
+/** clave y enlace cuentan por correo y por IP; confirmar (abrir el enlace del correo), solo por IP. */
+export type MetodoIngreso = "clave" | "enlace" | "confirmar";
 
 export interface LimitadorIntentos {
   /**
-   * Registra un intento de ingreso y dice si se permite. Cuenta por correo (según el método) y por IP
-   * del cliente; los límites viven en la base (privado.limites_intento). `ip` null = desconocida.
+   * Registra un intento y dice si se permite. Los límites viven en la base (privado.limites_intento).
+   * `correo` null en "confirmar". `ip` null = desconocida.
    * Lanza un error si no puede consultar el límite (el caso de uso no deja pasar sin límite).
    */
-  registrar(metodo: MetodoIngreso, correo: string, ip: string | null): Promise<boolean>;
+  registrar(metodo: MetodoIngreso, correo: string | null, ip: string | null): Promise<boolean>;
+}
+
+/** Eventos de seguridad. Nunca llevan correo, IP ni otros datos personales. */
+export type EventoSeguridad =
+  | { evento: "ingreso_bloqueado"; metodo: MetodoIngreso }
+  | { evento: "limite_no_disponible"; metodo: MetodoIngreso; detalle: string };
+
+export interface RegistroSeguridad {
+  registrar(evento: EventoSeguridad): void;
 }
 
 export type DatosEnlace =

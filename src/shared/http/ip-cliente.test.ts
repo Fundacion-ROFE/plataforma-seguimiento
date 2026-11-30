@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ipCliente } from "./ip-cliente";
+import { ipCliente, ipParaLimite, sujetoLimiteIp } from "./ip-cliente";
 
 const conCabeceras = (valores: Record<string, string>) => new Headers(valores);
 
@@ -73,5 +73,38 @@ describe("ipCliente", () => {
     const cabeceras = conCabeceras({ "x-forwarded-for": "203.0.113.7" });
 
     expect(ipCliente(cabeceras, { cabecera: "x-forwarded-for", proxiesConfiables: 2 })).toBeNull();
+  });
+});
+
+describe("sujetoLimiteIp (lo que cuenta el límite por IP)", () => {
+  it.each([
+    ["203.0.113.7", "203.0.113.7"],
+    ["::ffff:203.0.113.7", "203.0.113.7"],
+    ["::FFFF:203.0.113.7", "203.0.113.7"],
+    ["2001:db8:abcd:12:1:2:3:4", "2001:db8:abcd:12::/64"],
+    ["2001:0db8:abcd:0012:ffff:ffff:ffff:ffff", "2001:db8:abcd:12::/64"],
+    ["2001:db8::1", "2001:db8:0:0::/64"],
+    ["fe80::1%eth0", "fe80:0:0:0::/64"],
+    ["::1", "0:0:0:0::/64"],
+    ["64:ff9b::192.0.2.33", "64:ff9b:0:0::/64"],
+  ])("%s → %s", (ip, sujeto) => {
+    expect(sujetoLimiteIp(ip)).toBe(sujeto);
+  });
+
+  it("dos direcciones de la misma red /64 cuentan como una sola", () => {
+    expect(sujetoLimiteIp("2001:db8:1:2::aaaa")).toBe(sujetoLimiteIp("2001:db8:1:2:ffff::1"));
+    expect(sujetoLimiteIp("2001:db8:1:2::aaaa")).not.toBe(sujetoLimiteIp("2001:db8:1:3::aaaa"));
+  });
+
+  it.each([null, "", "no-es-ip"])("devuelve null para %j", (ip) => {
+    expect(sujetoLimiteIp(ip)).toBeNull();
+  });
+
+  it("ipParaLimite combina la cabecera de confianza con la normalización", () => {
+    const cabeceras = new Headers({ "x-real-ip": "2001:db8:1:2::99" });
+
+    expect(ipParaLimite(cabeceras, { cabecera: "x-real-ip", proxiesConfiables: 1 })).toBe(
+      "2001:db8:1:2::/64",
+    );
   });
 });

@@ -27,6 +27,7 @@ function dependencias() {
       createClient<Database>(url, clavePublicable, opciones),
     ),
     limitador: new LimitadorIntentosSupabase(admin),
+    registro: { registrar: () => undefined },
   };
 }
 
@@ -91,5 +92,20 @@ describe("Límite de intentos con contraseña (5 por correo cada 15 minutos)", (
     });
 
     expect(error?.code).toBe("42501");
+  });
+});
+
+describe("Límite al abrir enlaces de ingreso (/auth/confirmar, 30 por IP cada 15 minutos)", () => {
+  it("el enlace 31 desde la misma IP se bloquea sin llamar a Auth; otra IP sigue", async () => {
+    const limitador = new LimitadorIntentosSupabase(admin);
+    const ipConfirmar = `198.51.100.${Math.floor(Math.random() * 250) + 1}`;
+
+    const permitidos = [];
+    for (let i = 0; i < 30; i++)
+      permitidos.push(await limitador.registrar("confirmar", null, ipConfirmar));
+
+    expect(permitidos.every(Boolean)).toBe(true);
+    expect(await limitador.registrar("confirmar", null, ipConfirmar)).toBe(false);
+    expect(await limitador.registrar("confirmar", null, "203.0.113.200")).toBe(true);
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { LimitadorFalso, ProveedorFalso } from "./falsos";
+import { LimitadorFalso, ProveedorFalso, RegistroFalso } from "./falsos";
 import {
   iniciarSesionConClave,
   iniciarSesionConEnlace,
@@ -15,7 +15,11 @@ const RETORNO = "http://localhost:3000/auth/confirmar";
 const IP = "203.0.113.7";
 
 function dependencias(maximo?: number) {
-  return { proveedor: new ProveedorFalso(), limitador: new LimitadorFalso(maximo) };
+  return {
+    proveedor: new ProveedorFalso(),
+    limitador: new LimitadorFalso(maximo),
+    registro: new RegistroFalso(),
+  };
 }
 
 describe("iniciarSesionConEnlace", () => {
@@ -184,6 +188,7 @@ describe("iniciarSesionConClave", () => {
     const otro = await iniciarSesionConClave(deps, { correo: "b@ejemplo.test", clave: "mala" }, IP);
 
     expect(sexto).toEqual({ ok: false, mensaje: MENSAJE_CLAVE_BLOQUEADA });
+    expect(deps.registro.eventos).toEqual([{ evento: "ingreso_bloqueado", metodo: "clave" }]);
     expect(MENSAJE_CLAVE_BLOQUEADA).toBe(
       `${MENSAJE_CREDENCIALES} Intenta de nuevo en unos minutos.`,
     );
@@ -216,6 +221,10 @@ describe("iniciarSesionConClave", () => {
 
     expect(resultado).toEqual({ ok: false, mensaje: MENSAJE_SERVICIO });
     expect(deps.proveedor.llamadas).toEqual([]);
+    expect(deps.registro.eventos).toEqual([
+      { evento: "limite_no_disponible", metodo: "clave", detalle: "base caída" },
+    ]);
+    expect(JSON.stringify(deps.registro.eventos)).not.toContain("a@ejemplo.test");
   });
 
   it("avisa si el servicio falla", async () => {

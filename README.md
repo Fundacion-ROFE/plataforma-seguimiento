@@ -85,7 +85,7 @@ En el proyecto de pruebas de Supabase el acceso automático de la API a tablas n
 2. Vincula el proyecto (el `project-ref` está en la URL del panel; pide la contraseña de la base, guárdala en el gestor de contraseñas): `npx supabase link --project-ref <project-ref>`
 3. Revisa qué migraciones faltan: `npx supabase migration list`
 4. Aplica las migraciones: `npx supabase db push`
-5. Para que la app local use el proyecto de pruebas, en `.env.local` pon la URL del proyecto y su clave publicable (Project Settings > API Keys): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, y `NEXT_PUBLIC_APP_URL`. `SUPABASE_SECRET_KEY` (solo servidor), e `IP_CABECERA_CLIENTE` e `IP_PROXIES_CONFIABLES` según dónde se despliegue (Vercel: `x-vercel-forwarded-for`; Nginx: `x-real-ip`; ver la decisión 0004).
+5. Para que la app local use el proyecto de pruebas, en `.env.local` pon la URL del proyecto y su clave publicable (Project Settings > API Keys): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, y `NEXT_PUBLIC_APP_URL`. `SUPABASE_SECRET_KEY` (solo servidor), e `IP_CABECERA_CLIENTE` e `IP_PROXIES_CONFIABLES` según dónde se despliegue. **En producción `SUPABASE_SECRET_KEY` e `IP_CABECERA_CLIENTE` son obligatorias: sin ellas la app no arranca** (Vercel: `x-vercel-forwarded-for`; Nginx: `x-real-ip`; ver la decisión 0004).
 
 ### Configuración del panel (no viaja en las migraciones)
 
@@ -94,6 +94,7 @@ Detalle en [`docs/decisiones/0004`](docs/decisiones/0004-autenticacion-y-roles.m
 - **Auth Hook:** Authentication > Hooks > Customize Access Token (JWT) Claims → Postgres, función `privado.custom_access_token_hook`.
 - **Sin registro abierto:** Authentication > Sign In / Providers → desactiva "Allow new users to sign up".
 - **URLs:** Authentication > URL Configuration → Site URL con la URL de la app y `<URL>/auth/confirmar` en Redirect URLs.
+- **Límites de Supabase Auth:** Authentication > Rate Limits → inicios de sesión y registros: **150** cada 5 minutos; verificaciones de enlaces y códigos: **150** cada 5 minutos; con SMTP propio, **100** correos por hora. El límite fino lo pone la app (por correo y por IP); estos solo deben ser altos para que nadie los agote. Lo hace quien administra el proyecto al vincular la nube (detalle en la decisión 0004).
 - **SMTP propio antes del piloto:** el SMTP incluido en Supabase tiene límites de envío muy bajos y es solo para pruebas; sin SMTP propio los enlaces de ingreso dejan de llegar. Configura Authentication > Emails > SMTP Settings con un proveedor propio (por ejemplo, Brevo con el dominio `tocaunavida.org` ya autenticado). Las credenciales van al gestor de contraseñas, nunca al repositorio.
 
 Nunca cambies el esquema desde el panel: todo cambio va en una migración de `supabase/migrations/`.

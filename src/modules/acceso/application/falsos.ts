@@ -1,9 +1,11 @@
 import type {
   DatosEnlace,
+  EventoSeguridad,
   LimitadorIntentos,
   MetodoIngreso,
   PerfilAcceso,
   ProveedorAutenticacion,
+  RegistroSeguridad,
   RepositorioAcceso,
   ResultadoAutenticacion,
 } from "./puertos";
@@ -50,15 +52,24 @@ export class RepositorioFalso implements RepositorioAcceso {
 
 /** Limitador en memoria: permite `maximo` intentos por método y correo; puede simular un fallo. */
 export class LimitadorFalso implements LimitadorIntentos {
-  readonly llamadas: { metodo: MetodoIngreso; correo: string; ip: string | null }[] = [];
+  readonly llamadas: { metodo: MetodoIngreso; correo: string | null; ip: string | null }[] = [];
   falla = false;
 
   constructor(private readonly maximo = Number.POSITIVE_INFINITY) {}
 
-  async registrar(metodo: MetodoIngreso, correo: string, ip: string | null) {
+  async registrar(metodo: MetodoIngreso, correo: string | null, ip: string | null) {
     if (this.falla) throw new Error("base caída");
     const previos = this.llamadas.filter((l) => l.metodo === metodo && l.correo === correo).length;
     this.llamadas.push({ metodo, correo, ip });
     return previos < this.maximo;
+  }
+}
+
+/** Registro de seguridad en memoria. */
+export class RegistroFalso implements RegistroSeguridad {
+  readonly eventos: EventoSeguridad[] = [];
+
+  registrar(evento: EventoSeguridad) {
+    this.eventos.push(evento);
   }
 }

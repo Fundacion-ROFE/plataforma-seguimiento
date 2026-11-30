@@ -6,14 +6,14 @@ import { redirect } from "next/navigation";
 import { acceso, resolverVistaInicial, type ResultadoIngreso } from "@/modules/acceso";
 import { entornoPublico } from "@/shared/config/entorno";
 import { configuracionIp } from "@/shared/config/entorno-servidor";
-import { ipCliente } from "@/shared/http/ip-cliente";
+import { ipParaLimite } from "@/shared/http/ip-cliente";
 
 // Server Actions del formulario de ingreso. Solo orquestan: validan y deciden en el módulo acceso.
 // La URL de retorno sale de la configuración, nunca de la cabecera Host (evita inyección de host).
 // La IP del cliente sale solo de la cabecera de confianza configurada (IP_CABECERA_CLIENTE).
 
 async function ipDeLaPeticion(): Promise<string | null> {
-  return ipCliente(await headers(), configuracionIp());
+  return ipParaLimite(await headers(), configuracionIp());
 }
 
 export async function ingresarConEnlace(

@@ -76,40 +76,67 @@ Con varios roles gana el de mayor alcance, en el orden de la tabla, y el menú s
 
 ### Límite de intentos de ingreso
 
-Supabase Auth recibe las peticiones desde el servidor de Next, así que ve una sola IP para todas las personas: su límite propio (`sign_in_sign_ups`) es uno para todos y no frena la fuerza bruta contra una cuenta. Por eso la app aplica su propio límite **antes** de llamar a Auth. Está portado de proyecto-final-jc (`src/lib/rateLimit.ts`), que usaba MongoDB.
+Supabase Auth recibe las peticiones desde el servidor de Next, así que ve una sola IP (o unas pocas) para todas las personas: sus límites propios (`sign_in_sign_ups`, `token_verifications`) son uno para toda la app y no frenan la fuerza bruta contra una cuenta. Por eso la app aplica su propio límite **antes** de llamar a Auth, también al abrir el enlace del correo (`/auth/confirmar`). Está portado de proyecto-final-jc (`src/lib/rateLimit.ts`), que usaba MongoDB.
 
 - **Dónde vive:** en el esquema `privado`.
   - `privado.limites_intento` guarda los límites.
-  - `privado.intentos_ingreso` guarda el registro de intentos, con el correo y la IP como hash SHA-256, nunca en claro.
+  - `privado.intentos_ingreso` guarda el registro de intentos. El correo y la IP se guardan como HMAC-SHA256 con un secreto aleatorio de 32 bytes (`privado.secretos`), generado al aplicar la migración, que no sale de la base.
   - `privado.registrar_intento_ingreso` es `security definer` con `search_path` vacío.
+- **Alcance del HMAC:** quien solo vea los intentos (por ejemplo, en una exportación o un registro) no puede recuperar correos ni IPs probando un diccionario. Quien tenga acceso completo a la base sí podría recalcularlos con el secreto. Es un riesgo aceptado: ese acceso ya permite ver los datos en claro de otras tablas.
 - **Cómo cuenta:**
   - Con ventana deslizante: cuenta los intentos dentro de la ventana.
-  - Con bloqueo consultivo (`pg_advisory_xact_lock`) por correo y por IP, para que las peticiones simultáneas no superen el tope.
+  - Con bloqueo consultivo (`pg_advisory_xact_lock`) por correo y por IP, siempre en ese orden, para que las peticiones simultáneas no superen el tope y no se interbloqueen.
   - Si se supera el límite, no registra el intento, así el bloqueo termina cuando la ventana deja atrás los intentos anteriores.
-  - Borra en la misma llamada los registros que quedaron fuera de la ventana más larga.
-- **Quién la llama:** solo el servidor. La API de Supabase solo expone `public`, así que hay un envoltorio `public.registrar_intento_ingreso` que **solo `service_role` puede ejecutar** (lo llama el servidor con `SUPABASE_SECRET_KEY`). `anon` y `authenticated` reciben "permiso denegado".
+  - Limpia en la misma llamada, por lotes de 1000 y con `for update skip locked`, los registros que quedaron fuera de la ventana más larga, sin esperar a otra llamada que esté limpiando.
+  - Si nadie intenta entrar, la limpieza no corre y los registros viejos (solo HMAC y fecha) esperan hasta el siguiente intento. Es aceptable por su tamaño y porque no contienen datos en claro.
+- **Quién la llama:** solo el servidor. La API de Supabase solo expone `public`, así que hay un envoltorio `public.registrar_intento_ingreso` que **solo `service_role` puede ejecutar** (lo llama el servidor con `SUPABASE_SECRET_KEY`). `anon` y `authenticated` reciben "permiso denegado". Ningún rol de la API tiene permisos sobre las tablas de intentos, de límites ni del secreto.
 - **Límites por defecto,** configurables en `privado.limites_intento` con una migración, sin desplegar:
 
-  | Clave           | Qué cuenta                                        | Máximo | Ventana    |
-  | --------------- | ------------------------------------------------- | ------ | ---------- |
-  | `clave_correo`  | Intentos con contraseña por correo                | 5      | 15 minutos |
-  | `enlace_correo` | Enlaces pedidos por correo                        | 3      | 1 hora     |
-  | `ip`            | Intentos (contraseña o enlace) por IP del cliente | 20     | 15 minutos |
+  | Clave           | Qué cuenta                                               | Máximo | Ventana    |
+  | --------------- | -------------------------------------------------------- | ------ | ---------- |
+  | `clave_correo`  | Intentos con contraseña por correo                       | 5      | 15 minutos |
+  | `enlace_correo` | Enlaces pedidos por correo                               | 3      | 1 hora     |
+  | `ip`            | Intentos (contraseña o enlace) por IP del cliente        | 20     | 15 minutos |
+  | `confirmar_ip`  | Enlaces abiertos en `/auth/confirmar` por IP del cliente | 30     | 15 minutos |
 
-- **Mensajes:** al superar un límite se muestra el mismo mensaje genérico de siempre más "Intenta de nuevo en unos minutos.". El límite cuenta igual los correos con cuenta y sin ella, así que bloquear no revela qué correos existen.
+- **Mensajes:** al superar un límite se muestra el mismo mensaje genérico de siempre más "Intenta de nuevo en unos minutos.". El límite cuenta igual los correos con cuenta y sin ella, así que bloquear no revela qué correos existen. En `/auth/confirmar`, la persona vuelve a `/ingresar` con el aviso de demasiados intentos.
 - **Si falla:** cuando la base no responde, no se deja pasar y se muestra el mensaje de servicio.
+- **Registro:** cada bloqueo y cada fallo del limitador quedan en el registro del servidor como una línea JSON (`{"ambito":"seguridad","evento":"ingreso_bloqueado","metodo":"clave",…}`), sin correo, IP ni datos personales (OWASP A09). En Vercel se ven en los logs de la función; en un servidor propio, en la salida del proceso.
 - **Oficinas que comparten red:** las sedes que salen a internet por una misma IP comparten el límite por IP (20 cada 15 minutos). Si una sede lo alcanza en horas de ingreso masivo, se sube el máximo de `ip` con una migración.
 
 #### IP del cliente
 
 Nunca se confía en lo que manda el navegador. La IP se lee solo de la cabecera que se configure con `IP_CABECERA_CLIENTE`, y debe ser una que ponga o sobrescriba el proxy de confianza. En listas como `X-Forwarded-For` se toma el valor que agregó ese proxy, contando desde la derecha (`IP_PROXIES_CONFIABLES`, por defecto 1), porque lo que está más a la izquierda lo pudo escribir el cliente. Un valor que no es una IP válida cuenta como IP desconocida.
 
-| Despliegue                    | `IP_CABECERA_CLIENTE`    | `IP_PROXIES_CONFIABLES`   | Por qué                                                                                                                                                                             |
-| ----------------------------- | ------------------------ | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Vercel                        | `x-vercel-forwarded-for` | 1                         | Vercel sobrescribe `X-Forwarded-For` y no reenvía IPs externas. `x-vercel-forwarded-for` trae el mismo valor y sigue siendo confiable aunque se ponga otro proxy delante de Vercel. |
-| Servidor propio con Nginx     | `x-real-ip`              | 1                         | Con `proxy_set_header X-Real-IP $remote_addr;`, Nginx reemplaza lo que mande el cliente por la IP real de la conexión.                                                              |
-| Nginx con `X-Forwarded-For`   | `x-forwarded-for`        | número de proxies propios | Con `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`, Nginx agrega la IP real al final. Con un solo Nginx, 1; si hay un balanceador delante, 2.                       |
-| Sin proxy delante, o en local | sin configurar           | —                         | No hay cabecera confiable. La IP queda "desconocida" y solo aplican los límites por correo y un límite común de 20. No se recomienda en producción.                                 |
+- **IPv6:** se cuenta por prefijo /64, no por dirección. Quien tiene una red IPv6 puede cambiar de dirección dentro de su /64 en cada intento; contando por prefijo no se salta el límite. Las direcciones `::ffff:a.b.c.d` se cuentan como su IPv4.
+- **Obligatoria en producción:** en producción la app **no arranca** si falta `IP_CABECERA_CLIENTE` (o `SUPABASE_SECRET_KEY`). `src/instrumentation.ts` valida el entorno con Zod al iniciar el servidor y termina el proceso con un error claro. Sin la cabecera, todas las personas compartirían un solo cupo de 20 intentos.
+
+| Despliegue                         | `IP_CABECERA_CLIENTE`    | `IP_PROXIES_CONFIABLES`   | Por qué                                                                                                                                                                             |
+| ---------------------------------- | ------------------------ | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vercel                             | `x-vercel-forwarded-for` | 1                         | Vercel sobrescribe `X-Forwarded-For` y no reenvía IPs externas. `x-vercel-forwarded-for` trae el mismo valor y sigue siendo confiable aunque se ponga otro proxy delante de Vercel. |
+| Servidor propio con Nginx          | `x-real-ip`              | 1                         | Con `proxy_set_header X-Real-IP $remote_addr;`, Nginx reemplaza lo que mande el cliente por la IP real de la conexión.                                                              |
+| Nginx con `X-Forwarded-For`        | `x-forwarded-for`        | número de proxies propios | Con `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`, Nginx agrega la IP real al final. Con un solo Nginx, 1; si hay un balanceador delante, 2.                       |
+| Local (`npm run dev`, `dev:local`) | sin configurar           | —                         | No hay proxy. La IP queda "desconocida" y aplican los límites por correo y un límite común de 20. En producción no se permite.                                                      |
+
+#### Riesgo aceptado: bloqueo dirigido
+
+Cualquiera que conozca el correo de una persona del equipo puede bloquearle a propósito el ingreso con contraseña (5 intentos cada 15 minutos) o el pedido de enlaces (3 por hora), incluso desde IPs distintas. Es el costo de limitar por correo, que es lo que frena la fuerza bruta. Se acepta porque:
+
+- **El bloqueo es temporal.** Termina solo cuando la ventana deja atrás los intentos (15 minutos para la contraseña y 1 hora para los enlaces); el atacante tiene que seguir enviando intentos para mantenerlo.
+- **El enlace de ingreso sigue funcionando** cuando lo atacado es la contraseña, y la contraseña cuando lo atacado son los enlaces: son límites separados. Para bloquear ambos, el atacante debe sostener los dos ataques a la vez.
+- **Queda registrado:** cada bloqueo deja un evento `ingreso_bloqueado` en el registro del servidor. Si se repite contra una misma persona, coordinación puede revisarlo y, si hace falta, bloquear las IPs del atacante en el proxy.
+
+#### Límites de Supabase Auth en la nube
+
+Como el límite real lo pone la app, los límites propios de Supabase Auth deben ser altos: si no, dos o tres atacantes, cada uno dentro de su cupo por IP, los agotarían y nadie podría entrar. Se proponen estos valores para un equipo de unas 30 personas. Los configura quien administra el proyecto, en Authentication > Rate Limits, al vincular la nube:
+
+| Límite de Supabase Auth                                                     | Por defecto        | Propuesto | Por qué                                                                                                                                                                             |
+| --------------------------------------------------------------------------- | ------------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Inicios de sesión y registros (`sign_in_sign_ups`), cada 5 minutos          | 30                 | **150**   | Unos 30 ingresos casi simultáneos al empezar una jornada, con reintentos, caben con margen. Para agotarlo hacen falta muchas IPs, cada una frenada por la app a 20 cada 15 minutos. |
+| Verificaciones de enlaces y códigos (`token_verifications`), cada 5 minutos | 30                 | **150**   | Cada enlace abierto gasta una. La app ya limita 30 por IP cada 15 minutos.                                                                                                          |
+| Correos enviados por hora (`email_sent`, con SMTP propio)                   | según el proveedor | **100**   | 30 personas por 3 enlaces por hora como máximo en la app, más margen para recuperar contraseñas.                                                                                    |
+
+Si la app se despliega en Vercel, Supabase puede ver varias IPs de salida en lugar de una; los valores propuestos siguen siendo seguros porque el control fino lo hace la app.
 
 ## Configuración del proyecto en la nube (antes del piloto)
 
@@ -119,7 +146,8 @@ La configuración del panel no viaja en las migraciones. En el proyecto de Supab
 2. **Desactivar el registro abierto:** en Authentication > Sign In / Providers, desactivar "Allow new users to sign up".
 3. **Configurar las URL:** en Authentication > URL Configuration, poner la URL pública de la app en Site URL y **solo** `<URL>/auth/confirmar` en Redirect URLs, sin comodines (`/**`). Los comodines de `config.jsonc` son únicamente para local.
 4. **Política de contraseñas:** en Authentication > Sign In / Providers > Email, mínimo 12 caracteres con minúsculas, mayúsculas, números y símbolos (igual que en local), y activar la protección contra contraseñas filtradas ("Prevent use of leaked passwords").
-5. **Configurar SMTP propio antes del piloto:** en Authentication > Emails > SMTP Settings. El SMTP incluido en Supabase tiene límites de envío muy bajos (unos pocos correos por hora) y es solo para pruebas; con él, los enlaces de ingreso del equipo dejarían de llegar. Se recomienda Brevo con el dominio `tocaunavida.org`, que ya está autenticado (SPF y DKIM). Las credenciales de SMTP se guardan en el gestor de contraseñas, nunca en el repositorio.
+5. **Subir los límites de Supabase Auth:** en Authentication > Rate Limits, con los valores de la tabla "Límites de Supabase Auth en la nube".
+6. **Configurar SMTP propio antes del piloto:** en Authentication > Emails > SMTP Settings. El SMTP incluido en Supabase tiene límites de envío muy bajos (unos pocos correos por hora) y es solo para pruebas; con él, los enlaces de ingreso del equipo dejarían de llegar. Se recomienda Brevo con el dominio `tocaunavida.org`, que ya está autenticado (SPF y DKIM). Las credenciales de SMTP se guardan en el gestor de contraseñas, nunca en el repositorio.
 
 En local todo esto está en `supabase/config.jsonc`, y los correos llegan a Mailpit (`http://127.0.0.1:54324`).
 

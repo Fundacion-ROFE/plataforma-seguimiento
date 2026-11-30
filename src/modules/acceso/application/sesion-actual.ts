@@ -1,5 +1,7 @@
 import { inicioPorRol } from "../domain/rol";
 import type { SesionUsuario } from "../domain/sesion";
+import type { DependenciasIngreso } from "./iniciar-sesion";
+import { consultarLimite } from "./limite";
 import type { DatosEnlace, ProveedorAutenticacion, RepositorioAcceso } from "./puertos";
 
 /**
@@ -26,13 +28,25 @@ export function resolverVistaInicial(sesion: SesionUsuario): string {
   return inicioPorRol(sesion.roles);
 }
 
-/** Canjea el enlace del correo por una sesión. */
+export type ResultadoConfirmacion =
+  { ok: true } | { ok: false; motivo: "enlace" | "limite" | "servicio" };
+
+/**
+ * Canjea el enlace del correo por una sesión. Antes aplica el límite por IP ("confirmar"): cada canje
+ * gasta una verificación de Supabase Auth, cuyo límite es uno para toda la app (docs/decisiones/0004).
+ * Enlaces con parámetros inválidos se rechazan sin llamar a Auth ni gastar intentos.
+ */
 export async function confirmarEnlace(
-  proveedor: ProveedorAutenticacion,
+  { proveedor, limitador, registro }: DependenciasIngreso,
   datos: DatosEnlace | null,
-): Promise<{ ok: boolean }> {
-  if (!datos) return { ok: false };
-  return { ok: (await proveedor.confirmarEnlace(datos)).ok };
+  ip: string | null,
+): Promise<ResultadoConfirmacion> {
+  if (!datos) return { ok: false, motivo: "enlace" };
+  const limite = await consultarLimite(limitador, registro, "confirmar", null, ip);
+  if (limite === "bloqueado") return { ok: false, motivo: "limite" };
+  if (limite === "error") return { ok: false, motivo: "servicio" };
+  const resultado = await proveedor.confirmarEnlace(datos);
+  return resultado.ok ? { ok: true } : { ok: false, motivo: "enlace" };
 }
 
 export async function cerrarSesion(proveedor: ProveedorAutenticacion): Promise<void> {

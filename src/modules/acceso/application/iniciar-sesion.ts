@@ -1,5 +1,6 @@
 import { IngresoConClave, IngresoConEnlace } from "../domain/credenciales";
-import type { LimitadorIntentos, MetodoIngreso, ProveedorAutenticacion } from "./puertos";
+import { consultarLimite } from "./limite";
+import type { LimitadorIntentos, ProveedorAutenticacion, RegistroSeguridad } from "./puertos";
 
 // Casos de uso de ingreso. Los mensajes no revelan si un correo tiene cuenta (evita enumeración).
 // Antes de llamar a Supabase Auth se aplica el límite de intentos por correo y por IP del cliente: Auth
@@ -13,6 +14,7 @@ export type ResultadoIngreso =
 export type DependenciasIngreso = {
   proveedor: ProveedorAutenticacion;
   limitador: LimitadorIntentos;
+  registro: RegistroSeguridad;
 };
 
 export const MENSAJE_ENLACE_ENVIADO =
@@ -36,22 +38,8 @@ function erroresDe(issues: readonly { path: readonly PropertyKey[]; message: str
   return errores;
 }
 
-/** "permitido", "bloqueado" o "error" si no se pudo consultar el límite (no se deja pasar). */
-async function consultarLimite(
-  limitador: LimitadorIntentos,
-  metodo: MetodoIngreso,
-  correo: string,
-  ip: string | null,
-): Promise<"permitido" | "bloqueado" | "error"> {
-  try {
-    return (await limitador.registrar(metodo, correo, ip)) ? "permitido" : "bloqueado";
-  } catch {
-    return "error";
-  }
-}
-
 export async function iniciarSesionConEnlace(
-  { proveedor, limitador }: DependenciasIngreso,
+  { proveedor, limitador, registro }: DependenciasIngreso,
   entrada: unknown,
   urlRetorno: string,
   ip: string | null,
@@ -61,7 +49,7 @@ export async function iniciarSesionConEnlace(
     return { ok: false, mensaje: MENSAJE_DATOS, errores: erroresDe(datos.error.issues) };
   }
   // El límite cuenta todos los correos por igual, exista o no la cuenta: bloquear no revela nada.
-  const limite = await consultarLimite(limitador, "enlace", datos.data.correo, ip);
+  const limite = await consultarLimite(limitador, registro, "enlace", datos.data.correo, ip);
   if (limite === "error") return { ok: false, mensaje: MENSAJE_SERVICIO };
   if (limite === "bloqueado") return { ok: false, mensaje: MENSAJE_ENLACE_BLOQUEADO };
 
@@ -76,7 +64,7 @@ export async function iniciarSesionConEnlace(
 }
 
 export async function iniciarSesionConClave(
-  { proveedor, limitador }: DependenciasIngreso,
+  { proveedor, limitador, registro }: DependenciasIngreso,
   entrada: unknown,
   ip: string | null,
 ): Promise<ResultadoIngreso> {
@@ -84,7 +72,7 @@ export async function iniciarSesionConClave(
   if (!datos.success) {
     return { ok: false, mensaje: MENSAJE_DATOS, errores: erroresDe(datos.error.issues) };
   }
-  const limite = await consultarLimite(limitador, "clave", datos.data.correo, ip);
+  const limite = await consultarLimite(limitador, registro, "clave", datos.data.correo, ip);
   if (limite === "error") return { ok: false, mensaje: MENSAJE_SERVICIO };
   if (limite === "bloqueado") return { ok: false, mensaje: MENSAJE_CLAVE_BLOQUEADA };
 

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   claveSecretaSupabase,
   configuracionIp,
+  entornoServidor,
   reiniciarEntornoServidor,
 } from "./entorno-servidor";
 
@@ -12,6 +13,7 @@ describe("entorno de servidor", () => {
     vi.stubEnv("SUPABASE_SECRET_KEY", "");
     vi.stubEnv("IP_CABECERA_CLIENTE", "");
     vi.stubEnv("IP_PROXIES_CONFIABLES", "");
+    vi.stubEnv("NODE_ENV", "development");
   });
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -41,5 +43,31 @@ describe("entorno de servidor", () => {
 
   it("falla con un mensaje claro si falta la clave secreta", () => {
     expect(() => claveSecretaSupabase()).toThrow(/SUPABASE_SECRET_KEY/);
+  });
+
+  describe("en producción", () => {
+    beforeEach(() => vi.stubEnv("NODE_ENV", "production"));
+
+    it("no arranca sin IP_CABECERA_CLIENTE", () => {
+      vi.stubEnv("SUPABASE_SECRET_KEY", "sb_secret_ficticia");
+
+      expect(() => entornoServidor()).toThrow(/IP_CABECERA_CLIENTE: Es obligatoria en producción/);
+    });
+
+    it("no arranca sin SUPABASE_SECRET_KEY", () => {
+      vi.stubEnv("IP_CABECERA_CLIENTE", "x-real-ip");
+
+      expect(() => entornoServidor()).toThrow(/SUPABASE_SECRET_KEY: Es obligatoria en producción/);
+    });
+
+    it("arranca con ambas", () => {
+      vi.stubEnv("SUPABASE_SECRET_KEY", "sb_secret_ficticia");
+      vi.stubEnv("IP_CABECERA_CLIENTE", "x-vercel-forwarded-for");
+
+      expect(configuracionIp()).toEqual({
+        cabecera: "x-vercel-forwarded-for",
+        proxiesConfiables: 1,
+      });
+    });
   });
 });
