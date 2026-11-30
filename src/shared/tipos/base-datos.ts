@@ -23,7 +23,141 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "roles_asignados": {
+            "aliados": {
+                  Row: {
+                    "activo": boolean,"creado_en": string,"id": string,"nombre": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"creado_en"?: string,"id"?: string,"nombre": string
+                  }
+                  Update: {
+                    "activo"?: boolean,"creado_en"?: string,"id"?: string,"nombre"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"auditoria": {
+                  Row: {
+                    "accion": string,"antes": Json | null,"despues": Json | null,"fecha": string,"id": number,"motivo": string | null,"registro_id": string,"tabla": string,"usuario_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accion": string,"antes"?: Json | null,"despues"?: Json | null,"fecha"?: string,"id"?: never,"motivo"?: string | null,"registro_id": string,"tabla": string,"usuario_id"?: string | null
+                  }
+                  Update: {
+                    "accion"?: string,"antes"?: Json | null,"despues"?: Json | null,"fecha"?: string,"id"?: never,"motivo"?: string | null,"registro_id"?: string,"tabla"?: string,"usuario_id"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"cohorte_sedes": {
+                  Row: {
+                    "cohorte_id": string,"creado_en": string,"id": string,"sede_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cohorte_id": string,"creado_en"?: string,"id"?: string,"sede_id": string
+                  }
+                  Update: {
+                    "cohorte_id"?: string,"creado_en"?: string,"id"?: string,"sede_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cohorte_sedes_cohorte_id_fkey"
+      columns: ["cohorte_id"]
+isOneToOne: false
+      referencedRelation: "cohortes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cohorte_sedes_sede_id_fkey"
+      columns: ["sede_id"]
+isOneToOne: false
+      referencedRelation: "sedes"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"cohortes": {
+                  Row: {
+                    "anio": number,"creado_en": string,"estado": Database["public"]['Enums']["estado_cohorte"],"fecha_corte_inicio": string | null,"fecha_fin": string,"fecha_inicio": string,"id": string,"programa_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "anio": number,"creado_en"?: string,"estado"?: Database["public"]['Enums']["estado_cohorte"],"fecha_corte_inicio"?: string | null,"fecha_fin": string,"fecha_inicio": string,"id"?: string,"programa_id": string
+                  }
+                  Update: {
+                    "anio"?: number,"creado_en"?: string,"estado"?: Database["public"]['Enums']["estado_cohorte"],"fecha_corte_inicio"?: string | null,"fecha_fin"?: string,"fecha_inicio"?: string,"id"?: string,"programa_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cohortes_programa_id_fkey"
+      columns: ["programa_id"]
+isOneToOne: false
+      referencedRelation: "programas"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"grupos": {
+                  Row: {
+                    "activo": boolean,"codigo": string,"cohorte_id": string,"creado_en": string,"id": string,"sede_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"codigo": string,"cohorte_id": string,"creado_en"?: string,"id"?: string,"sede_id": string
+                  }
+                  Update: {
+                    "activo"?: boolean,"codigo"?: string,"cohorte_id"?: string,"creado_en"?: string,"id"?: string,"sede_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "grupos_cohorte_id_fkey"
+      columns: ["cohorte_id"]
+isOneToOne: false
+      referencedRelation: "cohortes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "grupos_sede_de_la_cohorte"
+      columns: ["cohorte_id","sede_id"]
+isOneToOne: false
+      referencedRelation: "cohorte_sedes"
+      referencedColumns: ["cohorte_id","sede_id"]
+    },{
+      foreignKeyName: "grupos_sede_id_fkey"
+      columns: ["sede_id"]
+isOneToOne: false
+      referencedRelation: "sedes"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"paises": {
+                  Row: {
+                    "codigo": string,"digitos_celular": number,"id": string,"indicativo": string,"nombre": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "codigo": string,"digitos_celular": number,"id"?: string,"indicativo": string,"nombre": string
+                  }
+                  Update: {
+                    "codigo"?: string,"digitos_celular"?: number,"id"?: string,"indicativo"?: string,"nombre"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"programas": {
+                  Row: {
+                    "activo": boolean,"codigo": string,"creado_en": string,"id": string,"nombre": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"codigo": string,"creado_en"?: string,"id"?: string,"nombre": string
+                  }
+                  Update: {
+                    "activo"?: boolean,"codigo"?: string,"creado_en"?: string,"id"?: string,"nombre"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"roles_asignados": {
                   Row: {
                     "activo": boolean,"cohorte_id": string | null,"creado_en": string,"creado_por": string | null,"id": string,"programa_id": string | null,"rol": Database["public"]['Enums']["rol_plataforma"],"sede_id": string | null,"usuario_id": string
                   }
@@ -36,16 +170,74 @@ export type Database = {
                   }
                   Relationships: [
                     {
+      foreignKeyName: "roles_asignados_cohorte_fk"
+      columns: ["cohorte_id"]
+isOneToOne: false
+      referencedRelation: "cohortes"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "roles_asignados_creado_por_fkey"
       columns: ["creado_por"]
 isOneToOne: false
       referencedRelation: "usuarios"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "roles_asignados_programa_fk"
+      columns: ["programa_id"]
+isOneToOne: false
+      referencedRelation: "programas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "roles_asignados_sede_fk"
+      columns: ["sede_id"]
+isOneToOne: false
+      referencedRelation: "sedes"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "roles_asignados_usuario_id_fkey"
       columns: ["usuario_id"]
 isOneToOne: false
       referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sedes": {
+                  Row: {
+                    "activo": boolean,"codigo": string,"creado_en": string,"id": string,"nombre": string,"pais_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"codigo": string,"creado_en"?: string,"id"?: string,"nombre": string,"pais_id": string
+                  }
+                  Update: {
+                    "activo"?: boolean,"codigo"?: string,"creado_en"?: string,"id"?: string,"nombre"?: string,"pais_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sedes_pais_id_fkey"
+      columns: ["pais_id"]
+isOneToOne: false
+      referencedRelation: "paises"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tipos_documento": {
+                  Row: {
+                    "activo": boolean,"codigo": string,"formato": string,"id": string,"maximo": number,"minimo": number,"nombre": string,"pais_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"codigo": string,"formato": string,"id"?: string,"maximo": number,"minimo": number,"nombre": string,"pais_id": string
+                  }
+                  Update: {
+                    "activo"?: boolean,"codigo"?: string,"formato"?: string,"id"?: string,"maximo"?: number,"minimo"?: number,"nombre"?: string,"pais_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tipos_documento_pais_id_fkey"
+      columns: ["pais_id"]
+isOneToOne: false
+      referencedRelation: "paises"
       referencedColumns: ["id"]
     }
                   ]
@@ -69,12 +261,18 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "registrar_intento_ingreso":
+            "crear_cohorte":
+{ Args: { "p_anio": number,"p_fecha_corte_inicio"?: string,"p_fecha_fin": string,"p_fecha_inicio": string,"p_programa_id": string,"p_sede_ids": (string)[] }; Returns: string
+                           },
+"reabrir_cohorte":
+{ Args: { "p_cohorte_id": string,"p_motivo": string }; Returns: undefined
+                           },
+"registrar_intento_ingreso":
 { Args: { "p_correo": string,"p_ip": string,"p_metodo": string }; Returns: boolean
                            }
           }
           Enums: {
-            "rol_plataforma": "superadministrador"|"administrador_programa"|"coordinador"|"monitor_sede"|"monitor_sesion"|"consulta"
+            "estado_cohorte": "planeada"|"en_curso"|"cerrada","rol_plataforma": "superadministrador"|"administrador_programa"|"coordinador"|"monitor_sede"|"monitor_sesion"|"consulta"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -194,7 +392,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "rol_plataforma": ["superadministrador", "administrador_programa", "coordinador", "monitor_sede", "monitor_sesion", "consulta"]
+            "estado_cohorte": ["planeada", "en_curso", "cerrada"],"rol_plataforma": ["superadministrador", "administrador_programa", "coordinador", "monitor_sede", "monitor_sesion", "consulta"]
           }
         }
 } as const

@@ -8,6 +8,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Agregado
 
+- HU-03 · Estructura: países, tipos de documento por país, programas, sedes (con COL-UY y PAY-UY para Uruguay), aliados, cohortes por año con sus sedes y grupos `SEDE-NN`.
+  - Migración `estructura_programas_cohortes` con GRANT por columna, RLS (lectura con un rol vigente; escritura del superadministrador y del administrador de su programa) y llaves foráneas del alcance de `roles_asignados`.
+  - Cierre de cohortes: la estructura de una cohorte cerrada no se modifica; solo el superadministrador la reabre con un motivo (`reabrir_cohorte`). El cierre no bloquea los datos de seguimiento de los participantes.
+  - Auditoría genérica (RF-61, RNF-09): tabla `auditoria` inmutable, escrita solo por el disparador `privado.registrar_auditoria()`, con los campos que cambian, quién y el motivo.
+  - Módulo `estructura` (dominio, casos de uso, Supabase y pantallas mínimas en `/estructura`), pruebas unitarias, pgTAP y contra Supabase local, y semilla con cohortes ficticias.
+  - Decisión 0005 (estructura, cierre y reapertura de cohortes, auditoría).
 - HU-01 · Inicio de sesión con correo (enlace o contraseña) y cierre de sesión; cada rol llega a su vista inicial y una cuenta sin rol no ve datos.
   - Migración `acceso_usuarios_y_roles`: tablas `usuarios` y `roles_asignados` con GRANT explícitos y RLS, funciones de apoyo en el esquema `privado` y Auth Hook `privado.custom_access_token_hook` (claim `roles_app`).
   - Módulo `acceso` (dominio, casos de uso, Supabase y pantallas provisionales), proxy con renovación de sesión y CSP con nonce.
@@ -31,6 +37,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Cambiado
 
+- Orden de las historias de la fase 2: HU-03 antes que HU-02, para que la asignación de roles tenga alcance real (programas, cohortes y sedes).
 - Prototipos en formato de exportación autocontenida de Claude Design, que se abre directamente en el navegador: `docs/prototipos/1-mapa-y-flujos.html`, `2-sistema-de-diseno.html` y `3-alta-fidelidad.html` (pantallas 3, 5, 6 y 7 en claro y oscuro). Reemplazan a `wireframes/` (`*.dc.html` y `canvas.json`); se excluyen de Prettier y ESLint.
 - `docs/prototipos/README.md` reescrito: contenido de cada archivo, pantallas aprobadas y pendientes, decisiones confirmadas y regla de reexportar solo al terminar cada tanda con los mismos nombres. Corrige la decisión sobre la sesión en vivo: no se cierra, termina sola al acabar el horario y se puede seguir editando.
 - Agente `constructor-ui` y script `scripts/prototipos.mjs` para leer las páginas de las exportaciones sin abrir los archivos completos.

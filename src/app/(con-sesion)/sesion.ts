@@ -21,3 +21,23 @@ export async function exigirVistaDe(rol: Rol) {
   if (!puedeVerVistaDe(sesion.roles, rol)) redirect(resolverVistaInicial(sesion));
   return sesion;
 }
+
+/** Exige que la sesión tenga alguno de `roles` (según la base). Si no, a su propia vista inicial. */
+export async function exigirAlgunRol(roles: readonly Rol[]) {
+  const sesion = await sesionRequerida();
+  if (!roles.some((rol) => puedeVerVistaDe(sesion.roles, rol)))
+    redirect(resolverVistaInicial(sesion));
+  return sesion;
+}
+
+/** Quién administra estructura: el superadministrador o el administrador de programa. */
+export async function exigirAdministracionDeEstructura() {
+  const sesion = await exigirAlgunRol(["superadministrador", "administrador_programa"]);
+  return {
+    sesion,
+    quien: {
+      usuarioId: sesion.usuarioId,
+      esSuperadministrador: sesion.roles.includes("superadministrador"),
+    },
+  };
+}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { VistaProvisional } from "@/modules/acceso";
 
@@ -13,6 +14,12 @@ export default async function Pagina() {
     <VistaProvisional
       titulo="Salud de la plataforma"
       descripcion="Sincronizaciones, errores e integraciones de toda la plataforma."
-    />
+    >
+      <p className="mt-4">
+        <Link href="/estructura" className="font-medium underline">
+          Estructura: cohortes, sedes y grupos
+        </Link>
+      </p>
+    </VistaProvisional>
   );
 }

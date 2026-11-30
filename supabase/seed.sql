@@ -17,7 +17,7 @@
 -- | sin.rol@plataforma.test         | (ninguno)                        | /sin-acceso   |
 -- | desactivado@plataforma.test     | coordinador, usuario desactivado | /sin-acceso   |
 --
--- El alcance (programa, cohorte, sede) queda vacío hasta HU-03, cuando existan esas tablas.
+-- Alcance (HU-03): ver el bloque de estructura al final del archivo.
 
 do $semilla$
 declare
@@ -73,3 +73,48 @@ begin
     ('00000000-0000-4000-a000-000000000009', 'coordinador', '00000000-0000-4000-a000-000000000001');
 end;
 $semilla$;
+
+-- ---------------------------------------------------------------------------------------------------
+-- Estructura ficticia (HU-03): cohorte JC 2026 cerrada y JC 2027 planeada, con sedes y grupos, y el
+-- alcance de los usuarios de prueba. Los países, programas, sedes y aliados vienen de la migración.
+-- ---------------------------------------------------------------------------------------------------
+do $estructura$
+declare
+  jc uuid := (select id from public.programas where codigo = 'JC');
+  c2026 uuid;
+  c2027 uuid;
+  sede record;
+begin
+  insert into public.cohortes (programa_id, anio, fecha_inicio, fecha_fin, fecha_corte_inicio, estado)
+  values (jc, 2026, '2026-03-02', '2026-11-27', '2026-04-06', 'en_curso')
+  returning id into c2026;
+  insert into public.cohorte_sedes (cohorte_id, sede_id)
+  select c2026, id from public.sedes where codigo in ('BOG', 'BAQ', 'MED', 'PAN', 'COL-UY');
+  insert into public.grupos (cohorte_id, sede_id, codigo)
+  select c2026, s.id, g.codigo
+  from (values ('BOG', 'BOG-01'), ('BOG', 'BOG-02'), ('MED', 'MED-01'), ('PAN', 'PAN-01')) as g (sede, codigo)
+  join public.sedes s on s.codigo = g.sede;
+  update public.cohortes set estado = 'cerrada' where id = c2026;
+
+  insert into public.cohortes (programa_id, anio, fecha_inicio, fecha_fin, fecha_corte_inicio)
+  values (jc, 2027, '2027-03-01', '2027-11-26', '2027-04-05')
+  returning id into c2027;
+  insert into public.cohorte_sedes (cohorte_id, sede_id)
+  select c2027, id from public.sedes where codigo in ('BOG', 'BAQ', 'CTG', 'GYL', 'PAY-UY');
+  insert into public.grupos (cohorte_id, sede_id, codigo)
+  select c2027, s.id, g.codigo
+  from (values ('BOG', 'BOG-01'), ('BAQ', 'BAQ-01')) as g (sede, codigo)
+  join public.sedes s on s.codigo = g.sede;
+
+  -- Alcance de los usuarios de prueba.
+  select id into sede from public.sedes where codigo = 'BOG';
+  update public.roles_asignados set programa_id = jc
+  where rol in ('administrador_programa', 'consulta');
+  update public.roles_asignados set cohorte_id = c2027, sede_id = sede.id
+  where rol in ('coordinador', 'monitor_sede')
+    and usuario_id <> '00000000-0000-4000-a000-000000000009';
+  update public.roles_asignados set cohorte_id = c2026, sede_id = sede.id
+  where usuario_id = '00000000-0000-4000-a000-000000000009';
+  update public.roles_asignados set cohorte_id = c2027 where rol = 'monitor_sesion';
+end;
+$estructura$;
