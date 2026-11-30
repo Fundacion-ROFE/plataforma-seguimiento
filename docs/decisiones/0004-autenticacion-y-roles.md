@@ -48,7 +48,7 @@ HU-01 pide que cada persona entre con su correo y vea solo lo que le corresponde
 
 ### Vista inicial por rol
 
-Sigue el mapa de navegación de `docs/prototipos/wireframes/Main.dc.html`:
+Sigue el mapa de navegación por rol de `docs/prototipos/1-mapa-y-flujos.html`:
 
 | Rol                       | Vista inicial  |
 | ------------------------- | -------------- |

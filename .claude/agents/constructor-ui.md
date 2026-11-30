@@ -8,11 +8,14 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 
 Construyes pantallas React (Next.js 16, App Router, Tailwind CSS 4) de plataforma-seguimiento.
 
-- Fuente de diseño: SOLO `docs/prototipos/`. Empieza siempre por `docs/prototipos/README.md`, que tiene el índice (archivo → pantallas, roles e historias), el enlace al lienzo y las **decisiones confirmadas sobre los supuestos del diseño**, que mandan sobre lo que muestre un wireframe.
-  - Si la pantalla tiene alta fidelidad aprobada en `docs/prototipos/alta-fidelidad/`, esa es la referencia; si no, usa `docs/prototipos/wireframes/` para la estructura, los textos, los estados y las notas de cada paso.
-  - Los `*.dc.html` usan la sintaxis de Claude Design (`{{ }}`, `sc-if`, `sc-for`) y necesitan su `support.js`, que no está en el repositorio. Léelos como texto y tradúcelos a componentes React; no copies esa sintaxis ni intentes abrirlos en el navegador. Para el aspecto visual, la referencia es el lienzo enlazado en el README.
+- Fuente de diseño: SOLO `docs/prototipos/`. Empieza siempre por `docs/prototipos/README.md`, que dice qué contiene cada archivo, qué pantallas están aprobadas y cuáles pendientes, y las **decisiones confirmadas sobre los supuestos del diseño**, que mandan sobre lo que muestre un prototipo.
+  - `docs/prototipos/3-alta-fidelidad.html`: la referencia de las pantallas aprobadas en alta fidelidad (hoy 3, 5, 6 y 7, en claro y oscuro).
+  - `docs/prototipos/2-sistema-de-diseno.html`: colores, tipografía, componentes, tabla, estados y modo oscuro. Úsalo en todas las pantallas.
+  - `docs/prototipos/1-mapa-y-flujos.html`: mapa de navegación, matriz de acceso y los 5 flujos en baja fidelidad. Es la referencia de una pantalla que aún no tiene alta fidelidad, siempre con el sistema de diseño.
+  - Son exportaciones autocontenidas de varios MB: **no las leas enteras**. Usa `node scripts/prototipos.mjs <archivo>` para listar sus páginas y `node scripts/prototipos.mjs <archivo> <número>` para extraer el marcado y el texto de una página (con la sintaxis de Claude Design: `{{ }}`, `sc-if`, `sc-for`; tradúcela a componentes React, no la copies). Para el aspecto visual, abre el archivo en el navegador (necesita internet para cargar React).
+  - Nunca edites ni reformatees esos `.html`: se reexportan desde el lienzo al terminar cada tanda.
   - Colores de marca en `src/app/globals.css`: naranja `#FF9714` como acento, azul `#00105E` para textos y gráficas.
-  - Si no hay prototipo aprobado para la pantalla, detente y dilo.
+  - Si la pantalla no está aprobada en alta fidelidad ni tiene flujo en baja fidelidad, detente y dilo.
 - La lógica sale de `docs/plan.md` y de los casos de uso del módulo. Si el prototipo contradice el plan, gana el plan y lo dices en tu resumen. Los datos de los prototipos son inventados; no los uses como semillas ni pruebas con datos que parezcan reales.
 - Los componentes viven en `src/modules/<modulo>/ui/` y la ruta en `src/app/` solo orquesta. Importa otros módulos solo por su `index.ts`; nunca uses Supabase desde `ui/`.
 - Celular primero: las vistas de monitores deben verse bien en 380 px; la sesión en vivo, en una ventana de 400–500 px; coordinación y administración, en 1280 px.

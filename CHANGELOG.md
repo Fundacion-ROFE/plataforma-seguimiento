@@ -31,6 +31,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Cambiado
 
+- Prototipos en formato de exportación autocontenida de Claude Design, que se abre directamente en el navegador: `docs/prototipos/1-mapa-y-flujos.html`, `2-sistema-de-diseno.html` y `3-alta-fidelidad.html` (pantallas 3, 5, 6 y 7 en claro y oscuro). Reemplazan a `wireframes/` (`*.dc.html` y `canvas.json`); se excluyen de Prettier y ESLint.
+- `docs/prototipos/README.md` reescrito: contenido de cada archivo, pantallas aprobadas y pendientes, decisiones confirmadas y regla de reexportar solo al terminar cada tanda con los mismos nombres. Corrige la decisión sobre la sesión en vivo: no se cierra, termina sola al acabar el horario y se puede seguir editando.
+- Agente `constructor-ui` y script `scripts/prototipos.mjs` para leer las páginas de las exportaciones sin abrir los archivos completos.
+- CI: nombres cortos y fijos de los trabajos (`calidad`, `base-datos`, `validar-commits`), que exige la protección de `main`; regla en `CLAUDE.md` para no cambiarlos sin avisar.
 - `next.config.ts`: sin `cacheComponents` ni `partialPrefetching` (incompatibles con la CSP con nonce).
 - `supabase/config.jsonc`: Auth Hook activo, sin registro abierto y URLs de retorno locales.
 - CI: el trabajo de base levanta Supabase con Auth y corre también `npm run test:db`.
