@@ -55,13 +55,20 @@ La forma normalizada la produce el código, en `src/shared/validacion/` y `perso
 - De una persona visible, cada rol ve solo las inscripciones de su alcance.
 - Las funciones `privado.cohortes_con_acceso_por_programa()` y `privado.cohorte_sedes_con_acceso()` excluyen a los usuarios inactivos, igual que las de HU-02.
 - En HU-05 la API **solo lee** `personas` e `inscripciones`. Crear y corregir llegan con HU-04 (importar) y HU-06 (corregir el documento, auditado). Ambas tablas ya conectan la auditoría.
+- **Mínimo necesario por columnas:** de `personas`, la API solo lee las columnas que usa la búsqueda (documento, nombres, correo y celulares).
+  - Fecha de nacimiento, género, situación escolar, grado e institución son datos de menores. No se leen por la API hasta la historia que los muestre, que concederá esas columnas justificándolo.
+  - `buscar_personas` devuelve esas columnas vacías.
 
 ### Búsqueda
 
 - Un solo campo, "Documento, correo o celular".
 - Con `@`, el texto se busca como correo.
 - Si no, se busca a la vez como documento (clave sin puntos ni espacios) y como celular. Sin indicativo, se prueban los países donde el número tiene la forma de un celular: 10 dígitos que empiezan por 3 solo pueden ser de Colombia y 8 que empiezan por 6, de Panamá.
-- `public.buscar_personas` es `security invoker`, así RLS decide qué devuelve. Solo busca **coincidencias exactas** con un máximo de 20 resultados, sin búsqueda parcial ni por nombre, para que no sirva para recorrer la base adivinando datos.
+- `public.buscar_personas` es `security invoker`, así RLS decide qué devuelve.
+- Solo busca **coincidencias exactas**, con un máximo de 20 resultados y 5 celulares candidatos por búsqueda.
+- **El control de acceso es el alcance (RLS), no la búsqueda.** Con su sesión, cada rol puede leer por la API las columnas permitidas de todas las personas de su alcance, porque son sus participantes: la tabla de seguimiento (HU-07) las lista y filtra.
+  - Lo exacto y el máximo de 20 son propiedades del buscador, no una barrera contra quien llame a la API directamente.
+  - Nadie lee personas fuera de su alcance.
 - La búsqueda va por Server Action (POST), no por `?q=`, para que el documento, el correo o el celular no queden en la URL, el historial ni los registros del servidor.
 - Sin resultados, el mensaje no revela si la persona existe fuera del alcance de quien busca.
 - En pantalla, la sede se llama **Ciudad**.
@@ -71,7 +78,8 @@ La forma normalizada la produce el código, en `src/shared/validacion/` y `perso
 - **Normalizar en la base con disparadores:** duplica la lógica del celular (países, primer dígito móvil, 0 inicial). Se normaliza en el código y la base solo rechaza lo que no está normalizado.
 - **Celular único (como decía RF-02):** bloquearía a hermanos que comparten celular. Se avisa en la importación.
 - **Quitar los guiones de la cédula de Panamá:** puede juntar dos cédulas distintas. La clave de búsqueda los ignora solo para buscar.
-- **Búsqueda parcial o por nombre:** facilita recorrer la base. Queda para los filtros de la tabla de seguimiento (HU-07), dentro del alcance de cada rol.
+- **Búsqueda parcial o por nombre en el buscador:** no la pide HU-05. Queda para los filtros de la tabla de seguimiento (HU-07), dentro del alcance de cada rol.
+- **Búsqueda solo con una función `security definer`, sin lectura directa de la tabla:** impediría listar a los participantes del propio alcance, que la tabla de seguimiento (HU-07) necesita. El riesgo real era leer más columnas de las necesarias, y eso se resolvió con permisos por columna.
 
 ## Consecuencias
 

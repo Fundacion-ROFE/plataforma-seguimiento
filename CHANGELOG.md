@@ -9,8 +9,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ### Agregado
 
 - HU-05 · Buscar una persona por documento, correo o celular, con o sin puntos, espacios o mayúsculas (decisión 0007):
-  - Migración `personas_busqueda`: tablas `personas` (datos normalizados exigidos por la base; únicos: tipo + número de documento y correo; el celular se puede compartir) e `inscripciones` mínima (persona, cohorte, sede y grupo), con auditoría, GRANT de solo lectura y RLS por el alcance de cada rol.
-  - Función `buscar_personas` (security invoker, coincidencia exacta, máximo 20) y clave de búsqueda del documento sin puntos, espacios ni guiones.
+  - Migración `personas_busqueda`: tablas `personas` (datos normalizados exigidos por la base; únicos: tipo + número de documento y correo; el celular se puede compartir) e `inscripciones` mínima (persona, cohorte, sede y grupo), con auditoría, GRANT de solo lectura (en personas, solo las columnas que usa la búsqueda: los datos de menores no se leen por la API) y RLS por el alcance de cada rol.
+  - Función `buscar_personas` (security invoker, coincidencia exacta, máximo 20 resultados y 5 celulares) y clave de búsqueda del documento sin puntos, espacios ni guiones.
   - Utilidades portadas a `src/shared/validacion/`: normalizadores y validadores de documento (dígitos verificadores de Ecuador y Uruguay, cédula de Panamá), correo (con sugerencia de dominio) y celular E.164 por país; reglas por tipo de documento en `personas/domain/tipos-documento.ts`.
   - Módulo `personas` y pantalla mínima `/personas` (búsqueda por POST, sin datos en la URL; la sede se muestra como "Ciudad").
   - Pruebas: unitarias, pgTAP (`personas_rls`) y contra Supabase local del criterio con la sesión de cada rol. Semilla con personas ficticias.

@@ -6,9 +6,10 @@
 --   documento y correo. El celular NO es único: hermanos o familiares pueden compartirlo.
 -- - inscripciones (mínima): persona en una cohorte, con su sede (en pantalla, "Ciudad") y grupo. Sirve
 --   para decidir a quién ve cada rol. HU-04 le agrega aliado, ruta y monitor de sede.
--- - Permisos: solo lectura para la API en HU-05 (crear y corregir llegan con HU-04 y HU-06). Cada rol ve
---   las personas inscritas en su alcance; el monitor de sesión no ve personas hasta que existan las
---   sesiones (fase 3).
+-- - Permisos: solo lectura para la API en HU-05 (crear y corregir llegan con HU-04 y HU-06), y solo de
+--   las columnas que usa la búsqueda: fecha de nacimiento, género, situación escolar, grado e institución
+--   (datos de menores) no se leen por la API hasta la historia que los muestre. Cada rol ve las personas
+--   inscritas en su alcance; el monitor de sesión no ve personas hasta que existan las sesiones (fase 3).
 -- Patrón obligatorio: funciones de apoyo envueltas en (select ...) en las políticas.
 
 -- ===================================================================================================
@@ -191,7 +192,9 @@ grant execute on function privado.cohorte_sedes_con_acceso() to authenticated;
 
 -- ===================================================================================================
 -- Búsqueda (HU-05, RF-03). security invoker: RLS decide qué personas devuelve. Coincidencia exacta
--- con datos ya normalizados por el servidor; máximo 20 resultados.
+-- con datos ya normalizados por el servidor; máximo 20 resultados y 5 celulares candidatos. Devuelve
+-- filas de personas (para incrustar sus inscripciones con PostgREST) con vacías las columnas que la API
+-- no puede leer.
 -- ===================================================================================================
 create function public.buscar_personas(
   p_documento text default null,
@@ -204,11 +207,17 @@ stable
 security invoker
 set search_path = ''
 as $$
-  select p.*
+  select p.id, p.tipo_documento_id, p.numero_documento, p.documento_busqueda, p.nombres, p.apellidos,
+         p.correo, p.celular, p.celular_alterno,
+         null::date, null::public.genero_persona, null::public.situacion_escolar, null::text, null::text,
+         null::timestamptz
   from public.personas p
-  where (p_documento is not null and p.documento_busqueda = p_documento)
-     or (p_correo is not null and p.correo = p_correo)
-     or (p_celulares is not null and (p.celular = any (p_celulares) or p.celular_alterno = any (p_celulares)))
+  where coalesce(cardinality(p_celulares), 0) <= 5
+    and (
+      (p_documento is not null and p.documento_busqueda = p_documento)
+      or (p_correo is not null and p.correo = p_correo)
+      or (p_celulares is not null and (p.celular = any (p_celulares) or p.celular_alterno = any (p_celulares)))
+    )
   order by p.apellidos, p.nombres, p.id
   limit 20;
 $$;
@@ -229,10 +238,14 @@ create trigger inscripciones_auditoria after insert or update on public.inscripc
 
 -- ===================================================================================================
 -- Permisos de la API: revoke all primero (Supabase concede TRUNCATE, REFERENCES, TRIGGER y MAINTAIN por
--- defecto) y solo lectura para authenticated. Ni anon ni service_role los necesitan en HU-05.
+-- defecto) y solo lectura para authenticated, por columnas en personas (mínimo necesario: los datos de
+-- menores no se leen por la API en HU-05). Ni anon ni service_role los necesitan en HU-05.
 -- ===================================================================================================
 revoke all on public.personas, public.inscripciones from anon, authenticated, service_role;
-grant select on public.personas, public.inscripciones to authenticated;
+grant select (id, tipo_documento_id, numero_documento, documento_busqueda, nombres, apellidos, correo,
+              celular, celular_alterno)
+  on public.personas to authenticated;
+grant select on public.inscripciones to authenticated;
 
 -- ===================================================================================================
 -- RLS
