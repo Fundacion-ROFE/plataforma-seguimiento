@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(42);
+select plan(47);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Datos ficticios
@@ -24,6 +24,8 @@ insert into public.programas (id, codigo, nombre)
 values
   ('33333333-0000-4000-a000-00000000000a', 'PRUEBA-A', 'Programa de prueba A'),
   ('33333333-0000-4000-a000-00000000000b', 'PRUEBA-B', 'Programa de prueba B');
+insert into public.programas (id, codigo, nombre, activo)
+values ('33333333-0000-4000-a000-00000000000c', 'PRUEBA-C', 'Programa de prueba desactivado', false);
 
 insert into public.roles_asignados (usuario_id, rol, programa_id)
 values
@@ -143,6 +145,28 @@ select is(
   (select estado::text from public.cohortes where id = current_setting('prueba.cohorte_a')::uuid),
   'planeada',
   'Una cohorte nueva nace planeada'
+);
+
+-- Programas y sedes desactivados (pendiente HU-03 #3): no se usan en cohortes nuevas ni se agregan,
+-- pero lo que ya los usa no cambia. CTG queda desactivada; BAQ, que ya está en la cohorte, también.
+reset role;
+update public.sedes set activo = false where codigo in ('CTG', 'BAQ');
+select pg_temp.como('22222222-0000-4000-a000-000000000002');
+set local role authenticated;
+select throws_ok(
+  $$ insert into public.cohorte_sedes (cohorte_id, sede_id)
+     values (current_setting('prueba.cohorte_a')::uuid, pg_temp.sede('CTG')) $$,
+  '23514', null, 'Una sede desactivada no se agrega a una cohorte'
+);
+select throws_ok(
+  $$ select public.crear_cohorte('33333333-0000-4000-a000-00000000000a', 2031::smallint,
+       '2031-03-01', '2031-11-30', array[pg_temp.sede('BOG'), pg_temp.sede('CTG')], null) $$,
+  '23514', null, 'Una cohorte nueva no usa sedes desactivadas'
+);
+select lives_ok(
+  $$ insert into public.grupos (cohorte_id, sede_id, codigo)
+     values (current_setting('prueba.cohorte_a')::uuid, pg_temp.sede('BAQ'), 'BAQ-01') $$,
+  'Una cohorte que ya usa una sede desactivada sigue igual (se le crean grupos)'
 );
 select throws_ok(
   $$ select public.crear_cohorte('33333333-0000-4000-a000-00000000000b', 2030::smallint,
@@ -265,6 +289,22 @@ select ok(
 select lives_ok(
   $$ insert into public.programas (codigo, nombre) values ('PRUEBA-S', 'Programa del superadministrador') $$,
   'Superadmin: crea programas'
+);
+select throws_ok(
+  $$ select public.crear_cohorte('33333333-0000-4000-a000-00000000000c', 2030::smallint,
+       '2030-03-01', '2030-11-30', array[pg_temp.sede('BOG')], null) $$,
+  '23514', null, 'Ni el superadministrador crea cohortes en un programa desactivado'
+);
+reset role;
+
+-- Un programa desactivado conserva sus cohortes: su administrador las sigue gestionando.
+update public.programas set activo = false where id = '33333333-0000-4000-a000-00000000000a';
+select pg_temp.como('22222222-0000-4000-a000-000000000002');
+set local role authenticated;
+select lives_ok(
+  $$ update public.cohortes set fecha_corte_inicio = '2030-04-15'
+     where id = current_setting('prueba.cohorte_a')::uuid $$,
+  'Una cohorte existente de un programa desactivado sigue editable'
 );
 reset role;
 

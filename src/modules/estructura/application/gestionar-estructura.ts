@@ -75,10 +75,32 @@ export const crearAliado = (repo: RepositorioEstructura, entrada: unknown) =>
     traducir(await repo.crearAliado(d), `Aliado ${d.nombre} creado.`),
   );
 
+/** Códigos de las sedes pedidas que están desactivadas (las que no se ven las decide la base). */
+async function sedesDesactivadas(repo: RepositorioEstructura, sedeIds: string[]) {
+  const sedes = await repo.listarSedes();
+  return sedes.filter((s) => sedeIds.includes(s.id) && !s.activo).map((s) => s.codigo);
+}
+
+/**
+ * Programas y sedes desactivados no se usan en cohortes nuevas (la base también lo exige). Las cohortes
+ * que ya los usan no cambian.
+ */
 export const crearCohorte = (repo: RepositorioEstructura, entrada: unknown) =>
-  ejecutar(NuevaCohorte, entrada, async (d) =>
-    traducir(await repo.crearCohorte(d), `Cohorte ${d.anio} creada como planeada.`),
-  );
+  ejecutar(NuevaCohorte, entrada, async (d) => {
+    const [programas, inactivas] = await Promise.all([
+      repo.listarProgramas(),
+      sedesDesactivadas(repo, d.sedeIds),
+    ]);
+    const errores: Record<string, string> = {};
+    if (programas.some((p) => p.id === d.programaId && !p.activo)) {
+      errores.programaId = "Ese programa está desactivado: no se le crean cohortes nuevas.";
+    }
+    if (inactivas.length > 0) {
+      errores.sedeIds = `Estas sedes están desactivadas: ${inactivas.join(", ")}.`;
+    }
+    if (Object.keys(errores).length > 0) return { ok: false, mensaje: MENSAJE_DATOS, errores };
+    return traducir(await repo.crearCohorte(d), `Cohorte ${d.anio} creada como planeada.`);
+  });
 
 export const cambiarEstadoCohorte = (repo: RepositorioEstructura, entrada: unknown) =>
   ejecutar(CambioEstadoCohorte, entrada, async (d) => {
@@ -110,9 +132,16 @@ export const reabrirCohorte = (repo: RepositorioEstructura, entrada: unknown) =>
   });
 
 export const agregarSedeACohorte = (repo: RepositorioEstructura, entrada: unknown) =>
-  ejecutar(SedeParaCohorte, entrada, async (d) =>
-    traducir(await repo.agregarSede(d.cohorteId, d.sedeId), "Sede agregada a la cohorte."),
-  );
+  ejecutar(SedeParaCohorte, entrada, async (d) => {
+    if ((await sedesDesactivadas(repo, [d.sedeId])).length > 0) {
+      return {
+        ok: false,
+        mensaje: MENSAJE_DATOS,
+        errores: { sedeId: "Esa sede está desactivada: no se agrega a cohortes." },
+      };
+    }
+    return traducir(await repo.agregarSede(d.cohorteId, d.sedeId), "Sede agregada a la cohorte.");
+  });
 
 /** Crea un grupo SEDE-NN. Sin código, usa el siguiente libre de la sede. */
 export const crearGrupo = (repo: RepositorioEstructura, entrada: unknown) =>

@@ -6,6 +6,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Corregido
+
+- Estructura (pendientes de seguridad de HU-03 #1 y #3, migración `estructura_cierre_concurrente_e_inactivos`):
+  - Cerrar una cohorte mientras otra sesión le agrega una sede o un grupo ya no deja estructura nueva en una cohorte cerrada: los disparadores bloquean la cohorte (`for share`) y uno espera al otro. Prueba con dos transacciones a la vez contra Postgres local (`pg`, solo en desarrollo).
+  - Los programas y sedes desactivados no se usan al crear una cohorte ni al agregar sedes (en la base y en los casos de uso, con mensajes por campo). Las cohortes que ya los usan no cambian.
+
 ### Agregado
 
 - HU-03 · Estructura: países, tipos de documento por país, programas, sedes (con COL-UY y PAY-UY para Uruguay), aliados, cohortes por año con sus sedes y grupos `SEDE-NN`.
