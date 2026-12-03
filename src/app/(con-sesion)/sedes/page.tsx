@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { VistaProvisional } from "@/modules/acceso";
 
@@ -13,6 +14,12 @@ export default async function Pagina() {
     <VistaProvisional
       titulo="Resumen de tus sedes"
       descripcion="Sesiones de hoy, casos nuevos, retiros por aprobar y novedades de tus sedes."
-    />
+    >
+      <p className="mt-4">
+        <Link href="/personas" className="font-medium underline">
+          Buscar una persona
+        </Link>
+      </p>
+    </VistaProvisional>
   );
 }

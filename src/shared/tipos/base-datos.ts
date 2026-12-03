@@ -129,6 +129,50 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"inscripciones": {
+                  Row: {
+                    "cohorte_id": string,"creado_en": string,"estado": Database["public"]['Enums']["estado_inscripcion"],"grupo_id": string | null,"id": string,"persona_id": string,"sede_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cohorte_id": string,"creado_en"?: string,"estado"?: Database["public"]['Enums']["estado_inscripcion"],"grupo_id"?: string | null,"id"?: string,"persona_id": string,"sede_id": string
+                  }
+                  Update: {
+                    "cohorte_id"?: string,"creado_en"?: string,"estado"?: Database["public"]['Enums']["estado_inscripcion"],"grupo_id"?: string | null,"id"?: string,"persona_id"?: string,"sede_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "inscripciones_cohorte_id_fkey"
+      columns: ["cohorte_id"]
+isOneToOne: false
+      referencedRelation: "cohortes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "inscripciones_grupo_de_la_sede"
+      columns: ["grupo_id","cohorte_id","sede_id"]
+isOneToOne: false
+      referencedRelation: "grupos"
+      referencedColumns: ["id","cohorte_id","sede_id"]
+    },{
+      foreignKeyName: "inscripciones_persona_id_fkey"
+      columns: ["persona_id"]
+isOneToOne: false
+      referencedRelation: "personas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "inscripciones_sede_de_la_cohorte"
+      columns: ["cohorte_id","sede_id"]
+isOneToOne: false
+      referencedRelation: "cohorte_sedes"
+      referencedColumns: ["cohorte_id","sede_id"]
+    },{
+      foreignKeyName: "inscripciones_sede_id_fkey"
+      columns: ["sede_id"]
+isOneToOne: false
+      referencedRelation: "sedes"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"paises": {
                   Row: {
                     "codigo": string,"digitos_celular": number,"id": string,"indicativo": string,"nombre": string
@@ -142,6 +186,26 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"personas": {
+                  Row: {
+                    "apellidos": string,"celular": string | null,"celular_alterno": string | null,"correo": string | null,"creado_en": string,"documento_busqueda": string,"fecha_nacimiento": string | null,"genero": Database["public"]['Enums']["genero_persona"] | null,"grado": string | null,"id": string,"institucion": string | null,"nombres": string,"numero_documento": string,"situacion_escolar": Database["public"]['Enums']["situacion_escolar"] | null,"tipo_documento_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "apellidos": string,"celular"?: string | null,"celular_alterno"?: string | null,"correo"?: string | null,"creado_en"?: string,"documento_busqueda"?: never,"fecha_nacimiento"?: string | null,"genero"?: Database["public"]['Enums']["genero_persona"] | null,"grado"?: string | null,"id"?: string,"institucion"?: string | null,"nombres": string,"numero_documento": string,"situacion_escolar"?: Database["public"]['Enums']["situacion_escolar"] | null,"tipo_documento_id": string
+                  }
+                  Update: {
+                    "apellidos"?: string,"celular"?: string | null,"celular_alterno"?: string | null,"correo"?: string | null,"creado_en"?: string,"documento_busqueda"?: never,"fecha_nacimiento"?: string | null,"genero"?: Database["public"]['Enums']["genero_persona"] | null,"grado"?: string | null,"id"?: string,"institucion"?: string | null,"nombres"?: string,"numero_documento"?: string,"situacion_escolar"?: Database["public"]['Enums']["situacion_escolar"] | null,"tipo_documento_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "personas_tipo_documento_id_fkey"
+      columns: ["tipo_documento_id"]
+isOneToOne: false
+      referencedRelation: "tipos_documento"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"programas": {
                   Row: {
@@ -273,7 +337,31 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "crear_cohorte":
+            "buscar_personas":
+{ Args: { "p_celulares"?: (string)[],"p_correo"?: string,"p_documento"?: string }; Returns: {
+              "apellidos": string,
+"celular": string | null,
+"celular_alterno": string | null,
+"correo": string | null,
+"creado_en": string,
+"documento_busqueda": string,
+"fecha_nacimiento": string | null,
+"genero": Database["public"]['Enums']["genero_persona"] | null,
+"grado": string | null,
+"id": string,
+"institucion": string | null,
+"nombres": string,
+"numero_documento": string,
+"situacion_escolar": Database["public"]['Enums']["situacion_escolar"] | null,
+"tipo_documento_id": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "personas"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"crear_cohorte":
 { Args: { "p_anio": number,"p_fecha_corte_inicio"?: string,"p_fecha_fin": string,"p_fecha_inicio": string,"p_programa_id": string,"p_sede_ids": (string)[] }; Returns: string
                            },
 "reabrir_cohorte":
@@ -284,7 +372,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "estado_cohorte": "planeada"|"en_curso"|"cerrada","rol_plataforma": "superadministrador"|"administrador_programa"|"coordinador"|"monitor_sede"|"monitor_sesion"|"consulta"
+            "estado_cohorte": "planeada"|"en_curso"|"cerrada","estado_inscripcion": "seleccionado"|"activo"|"revocado"|"retirado"|"egresado","genero_persona": "femenino"|"masculino"|"no_binario","rol_plataforma": "superadministrador"|"administrador_programa"|"coordinador"|"monitor_sede"|"monitor_sesion"|"consulta","situacion_escolar": "colegio"|"bachiller"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -404,7 +492,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "estado_cohorte": ["planeada", "en_curso", "cerrada"],"rol_plataforma": ["superadministrador", "administrador_programa", "coordinador", "monitor_sede", "monitor_sesion", "consulta"]
+            "estado_cohorte": ["planeada", "en_curso", "cerrada"],"estado_inscripcion": ["seleccionado", "activo", "revocado", "retirado", "egresado"],"genero_persona": ["femenino", "masculino", "no_binario"],"rol_plataforma": ["superadministrador", "administrador_programa", "coordinador", "monitor_sede", "monitor_sesion", "consulta"],"situacion_escolar": ["colegio", "bachiller"]
           }
         }
 } as const

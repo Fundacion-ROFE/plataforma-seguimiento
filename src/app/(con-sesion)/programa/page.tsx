@@ -25,6 +25,11 @@ export default async function Pagina() {
           Usuarios y roles
         </Link>
       </p>
+      <p className="mt-2">
+        <Link href="/personas" className="font-medium underline">
+          Buscar una persona
+        </Link>
+      </p>
     </VistaProvisional>
   );
 }
