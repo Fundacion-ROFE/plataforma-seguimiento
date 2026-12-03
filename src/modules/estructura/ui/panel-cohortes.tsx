@@ -2,8 +2,8 @@ import Link from "next/link";
 
 import type { PanelEstructura } from "../application/consultar-estructura";
 import { ETIQUETA_ESTADO_COHORTE } from "../domain/cohorte";
-import { Campo, Selector } from "./campos";
-import { FormularioAccion, type AccionEstructura } from "./formulario-accion";
+import { Campo, Selector } from "@/shared/ui/campos";
+import { FormularioAccion, type AccionFormulario } from "@/shared/ui/formulario-accion";
 
 /** Cohortes que puede administrar quien entra, y formulario para crear una nueva (provisional). */
 export function PanelCohortes({
@@ -12,7 +12,7 @@ export function PanelCohortes({
   rutaCohorte,
 }: {
   panel: PanelEstructura;
-  accionCrear: AccionEstructura;
+  accionCrear: AccionFormulario;
   rutaCohorte: (id: string) => string;
 }) {
   return (

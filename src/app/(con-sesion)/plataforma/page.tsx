@@ -20,6 +20,11 @@ export default async function Pagina() {
           Estructura: cohortes, sedes y grupos
         </Link>
       </p>
+      <p className="mt-2">
+        <Link href="/usuarios" className="font-medium underline">
+          Usuarios y roles
+        </Link>
+      </p>
     </VistaProvisional>
   );
 }

@@ -1,13 +1,13 @@
 import type { VistaCohorte } from "../application/consultar-estructura";
 import { ETIQUETA_ESTADO_COHORTE, siguienteEstado } from "../domain/cohorte";
-import { Campo, Oculto, Selector } from "./campos";
-import { FormularioAccion, type AccionEstructura } from "./formulario-accion";
+import { Campo, Oculto, Selector } from "@/shared/ui/campos";
+import { FormularioAccion, type AccionFormulario } from "@/shared/ui/formulario-accion";
 
 export type AccionesCohorte = {
-  agregarSede: AccionEstructura;
-  crearGrupo: AccionEstructura;
-  cambiarEstado: AccionEstructura;
-  reabrir: AccionEstructura;
+  agregarSede: AccionFormulario;
+  crearGrupo: AccionFormulario;
+  cambiarEstado: AccionFormulario;
+  reabrir: AccionFormulario;
 };
 
 /** Detalle de una cohorte: sedes, grupos y acciones según el estado y el rol (provisional). */

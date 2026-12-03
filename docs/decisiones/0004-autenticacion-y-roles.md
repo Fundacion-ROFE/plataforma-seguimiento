@@ -34,11 +34,11 @@ HU-01 pide que cada persona entre con su correo y vea solo lo que le corresponde
 - **Patrón obligatorio en las políticas:** las funciones de apoyo y `auth.uid()` se llaman envueltas en `select`, por ejemplo `(select privado.es_superadministrador())`. Así Postgres las evalúa una vez por consulta y no una vez por fila. Una prueba pgTAP (`acceso_rls.test.sql`) falla si alguna política no sigue el patrón.
 - **Permisos de la API:**
 
-  | Rol             | Permisos                                                                                                        |
-  | --------------- | --------------------------------------------------------------------------------------------------------------- |
-  | `authenticated` | Solo `select` en las dos tablas: cada quien ve su cuenta y sus roles, y el superadministrador ve todo           |
-  | `anon`          | Nada                                                                                                            |
-  | `service_role`  | `select`, `insert` y `update`, sin borrado. Solo en el servidor, para crear cuentas en HU-02 y preparar pruebas |
+  | Rol             | Permisos                                                                                                                                                                                                                     |
+  | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `authenticated` | Solo `select` en las dos tablas: cada quien ve su cuenta y sus roles, y el superadministrador ve todo                                                                                                                        |
+  | `anon`          | Nada                                                                                                                                                                                                                         |
+  | `service_role`  | `select`, `insert` y `update`, sin borrado. Solo en el servidor, para la semilla y las pruebas. Las cuentas las crea la API de administración de Auth y la fila de `usuarios`, la sesión de quien administra (decisión 0006) |
 
 ### Auth Hook
 

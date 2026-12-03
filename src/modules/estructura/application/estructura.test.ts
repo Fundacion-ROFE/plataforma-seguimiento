@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { panelEstructura, vistaCohorte } from "./consultar-estructura";
 import { cohorteFalsa, RepositorioEstructuraFalso, sedeFalsa } from "./falsos";
 import {
+  agregarSedeACohorte,
   cambiarEstadoCohorte,
   crearCohorte,
   crearGrupo,
@@ -56,6 +57,63 @@ describe("crearCohorte", () => {
 
     expect(r.ok).toBe(false);
     expect(r.mensaje).toContain(texto);
+  });
+});
+
+describe("programas y sedes desactivados (pendiente HU-03 #3)", () => {
+  const entrada = {
+    programaId: ID(1),
+    anio: "2027",
+    fechaInicio: "2027-03-01",
+    fechaFin: "2027-11-26",
+    sedeIds: [ID(2), ID(3)],
+  };
+
+  function repoCon(programaActivo: boolean) {
+    const repo = new RepositorioEstructuraFalso();
+    repo.programas = [
+      { id: ID(1), codigo: "JC", nombre: "Jóvenes creaTIvos", activo: programaActivo },
+    ];
+    repo.sedes = [sedeFalsa(ID(2), "BOG"), sedeFalsa(ID(3), "CTG", false)];
+    return repo;
+  }
+
+  it("no crea una cohorte en un programa desactivado ni con sedes desactivadas", async () => {
+    const repo = repoCon(false);
+
+    const r = await crearCohorte(repo, entrada);
+
+    expect(r).toEqual({
+      ok: false,
+      mensaje: MENSAJE_DATOS,
+      errores: {
+        programaId: "Ese programa está desactivado: no se le crean cohortes nuevas.",
+        sedeIds: "Estas sedes están desactivadas: CTG.",
+      },
+    });
+    expect(repo.escrituras).toEqual([]);
+  });
+
+  it("con programa y sedes activos, crea la cohorte", async () => {
+    const repo = repoCon(true);
+
+    const r = await crearCohorte(repo, { ...entrada, sedeIds: [ID(2)] });
+
+    expect(r.ok).toBe(true);
+  });
+
+  it("no agrega una sede desactivada a una cohorte; una activa sí", async () => {
+    const repo = repoCon(true);
+
+    const negada = await agregarSedeACohorte(repo, { cohorteId: ID(9), sedeId: ID(3) });
+    const agregada = await agregarSedeACohorte(repo, { cohorteId: ID(9), sedeId: ID(2) });
+
+    expect(negada).toMatchObject({
+      ok: false,
+      errores: { sedeId: expect.stringContaining("desactivada") },
+    });
+    expect(agregada.ok).toBe(true);
+    expect(repo.escrituras.map((e) => e.args)).toEqual([[ID(9), ID(2)]]);
   });
 });
 

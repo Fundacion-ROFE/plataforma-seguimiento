@@ -2,16 +2,19 @@
 
 import { useActionState } from "react";
 
-import type { ResultadoOperacion } from "../application/gestionar-estructura";
+/** Resultado de un caso de uso que se muestra en un formulario: mensaje y, si falla, errores por campo. */
+export type ResultadoFormulario =
+  | { ok: true; id?: string; mensaje: string }
+  | { ok: false; mensaje: string; errores?: Record<string, string> };
 
-export type AccionEstructura = (
-  anterior: ResultadoOperacion | null,
+export type AccionFormulario = (
+  anterior: ResultadoFormulario | null,
   datos: FormData,
-) => Promise<ResultadoOperacion | null>;
+) => Promise<ResultadoFormulario | null>;
 
 /**
- * Formulario provisional de estructura: envía la Server Action, muestra el resultado y los errores por
- * campo. Pantallas mínimas de HU-03; el diseño final llega con los prototipos aprobados.
+ * Formulario provisional: envía la Server Action, muestra el resultado y los errores por campo. Lo usan
+ * las pantallas mínimas (HU-02, HU-03) hasta que lleguen las de los prototipos aprobados.
  */
 export function FormularioAccion({
   accion,
@@ -19,7 +22,7 @@ export function FormularioAccion({
   children,
   etiquetas = {},
 }: {
-  accion: AccionEstructura;
+  accion: AccionFormulario;
   textoBoton: string;
   children: React.ReactNode;
   /** Nombre legible de cada campo, para listar sus errores. */

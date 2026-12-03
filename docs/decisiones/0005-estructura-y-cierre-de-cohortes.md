@@ -25,6 +25,7 @@ HU-03 pide que el administrador de programa cree una cohorte con sus ciudades y 
 
 - **El año nuevo es una cohorte nueva.** Todo lo que es propio de un año cuelga de su cohorte. Por eso crear la 2027 no toca ninguna fila de la 2026: no hay datos compartidos que se reescriban (RNF-16).
 - **Alcance de los roles.** `roles_asignados` recibe las llaves foráneas a `programas`, `cohortes` y `sedes`, que quedaron pendientes desde HU-01. Las reglas sobre qué alcance exige cada rol llegan en HU-02.
+- **Desactivar no rompe lo que existe.** Un programa o una sede desactivados no se usan al crear una cohorte ni al agregar sedes a una cohorte; las cohortes que ya los usan siguen igual (también sus grupos). Lo exigen los disparadores de la base y lo explican los casos de uso.
 - **Nadie borra.** Lo que sobra se desactiva (`activo`) o se cierra (`estado`). El programa y el año de una cohorte, y la cohorte, la sede y el código de un grupo, no cambian después de creados.
 
 ### Permisos
@@ -39,7 +40,7 @@ HU-03 pide que el administrador de programa cree una cohorte con sus ciudades y 
 ### Ciclo de una cohorte, cierre y reapertura
 
 - **Ciclo:** `planeada` → `en_curso` → `cerrada`. Una cohorte no se crea cerrada ni se salta estados.
-- **El cierre bloquea solo la estructura.** En una cohorte cerrada no cambian la cohorte (fechas y estado), sus sedes ni sus grupos. Lo hacen cumplir disparadores en la base, para cualquier rol.
+- **El cierre bloquea solo la estructura.** En una cohorte cerrada no cambian la cohorte (fechas y estado), sus sedes ni sus grupos. Lo hacen cumplir disparadores en la base, para cualquier rol. Los disparadores leen la cohorte con `for share`, así que un cierre y un cambio de su estructura en paralelo no se cruzan: uno espera al otro.
 - **El cierre no se extiende a los datos de seguimiento de los participantes.** Asistencia, comentarios, casos, novedades, estados de inscripción y demás no quedan bloqueados por el cierre. **Cada historia futura decide qué se puede editar después del cierre** y lo deja escrito en sus criterios. Por ejemplo, la sesión en vivo ya admite correcciones después de terminada.
 - **Reapertura.** Solo el superadministrador puede pasar una cohorte de `cerrada` a `en_curso`, y siempre con un motivo de 10 a 500 caracteres.
   - Se hace con la función `public.reabrir_cohorte(cohorte, motivo)`, que corre con la sesión de quien la llama.

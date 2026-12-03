@@ -23,15 +23,26 @@ values
   ('11111111-0000-4000-a000-000000000003', 'sinrol.prueba@pgtap.test', 'Sin Rol Prueba', true, null),
   ('11111111-0000-4000-a000-000000000004', 'inactivo.prueba@pgtap.test', 'Inactivo Prueba', false, now());
 
-insert into public.roles_asignados (usuario_id, rol)
-values
-  ('11111111-0000-4000-a000-000000000001', 'superadministrador'),
-  ('11111111-0000-4000-a000-000000000002', 'monitor_sede'),
-  ('11111111-0000-4000-a000-000000000004', 'superadministrador');
+-- Cohorte propia (año 2099) con la sede BOG de los datos iniciales: los roles por cohorte exigen alcance.
+insert into public.cohortes (id, programa_id, anio, fecha_inicio, fecha_fin)
+values ('11111111-0000-4000-a000-0000000000c1', (select id from public.programas where codigo = 'JC'), 2099,
+        '2099-03-01', '2099-11-30');
+insert into public.cohorte_sedes (cohorte_id, sede_id)
+values ('11111111-0000-4000-a000-0000000000c1', (select id from public.sedes where codigo = 'BOG'));
 
--- Rol retirado (activo = false) de un usuario activo: no debe contar.
-insert into public.roles_asignados (usuario_id, rol, activo)
-values ('11111111-0000-4000-a000-000000000002', 'coordinador', false);
+insert into public.roles_asignados (usuario_id, rol, cohorte_id, sede_id)
+values
+  ('11111111-0000-4000-a000-000000000001', 'superadministrador', null, null),
+  ('11111111-0000-4000-a000-000000000002', 'monitor_sede', '11111111-0000-4000-a000-0000000000c1',
+   (select id from public.sedes where codigo = 'BOG')),
+  ('11111111-0000-4000-a000-000000000004', 'superadministrador', null, null);
+
+-- Rol retirado de un usuario activo: no debe contar. Se asigna y se retira (un rol nace activo).
+insert into public.roles_asignados (usuario_id, rol, cohorte_id, sede_id)
+values ('11111111-0000-4000-a000-000000000002', 'coordinador', '11111111-0000-4000-a000-0000000000c1',
+        (select id from public.sedes where codigo = 'BOG'));
+update public.roles_asignados set activo = false
+where usuario_id = '11111111-0000-4000-a000-000000000002' and rol = 'coordinador';
 
 create function pg_temp.como(usuario uuid) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', usuario, 'role', 'authenticated')::text, true);
@@ -50,13 +61,13 @@ select ok(
   not has_table_privilege('authenticated', 'public.usuarios', 'INSERT')
   and not has_table_privilege('authenticated', 'public.usuarios', 'UPDATE')
   and not has_table_privilege('authenticated', 'public.usuarios', 'DELETE'),
-  'authenticated no escribe en usuarios'
+  'authenticated no tiene INSERT ni UPDATE de tabla completa ni DELETE en usuarios (HU-02: solo columnas)'
 );
 select ok(
   not has_table_privilege('authenticated', 'public.roles_asignados', 'INSERT')
   and not has_table_privilege('authenticated', 'public.roles_asignados', 'UPDATE')
   and not has_table_privilege('authenticated', 'public.roles_asignados', 'DELETE'),
-  'authenticated no escribe en roles_asignados'
+  'authenticated no tiene INSERT ni UPDATE de tabla completa ni DELETE en roles_asignados (HU-02: solo columnas)'
 );
 select ok(
   not has_table_privilege('service_role', 'public.usuarios', 'DELETE')
@@ -181,7 +192,12 @@ select is(
   privado.custom_access_token_hook(
     '{"user_id": "11111111-0000-4000-a000-000000000002", "claims": {"role": "authenticated", "aal": "aal1"}}'
   ) -> 'claims' -> 'roles_app',
-  '[{"rol": "monitor_sede", "sede_id": null, "cohorte_id": null, "programa_id": null}]'::jsonb,
+  jsonb_build_array(jsonb_build_object(
+    'rol', 'monitor_sede',
+    'programa_id', (select id from public.programas where codigo = 'JC'),
+    'cohorte_id', '11111111-0000-4000-a000-0000000000c1',
+    'sede_id', (select id from public.sedes where codigo = 'BOG')
+  )),
   'Hook: roles_app con el rol activo y su alcance (sin el rol retirado)'
 );
 select is(
@@ -210,7 +226,9 @@ select is(
 -- Integridad
 -- ---------------------------------------------------------------------------------------------------
 select throws_ok(
-  $$ insert into public.roles_asignados (usuario_id, rol) values ('11111111-0000-4000-a000-000000000002', 'monitor_sede') $$,
+  $$ insert into public.roles_asignados (usuario_id, rol, cohorte_id, sede_id)
+     values ('11111111-0000-4000-a000-000000000002', 'monitor_sede', '11111111-0000-4000-a000-0000000000c1',
+             (select id from public.sedes where codigo = 'BOG')) $$,
   '23505', null, 'No se repite el mismo rol activo con el mismo alcance'
 );
 

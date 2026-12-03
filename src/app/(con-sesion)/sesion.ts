@@ -3,7 +3,13 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
-import { acceso, puedeVerVistaDe, resolverVistaInicial, type Rol } from "@/modules/acceso";
+import {
+  acceso,
+  puedeVerVistaDe,
+  resolverVistaInicial,
+  usuarios,
+  type Rol,
+} from "@/modules/acceso";
 
 /** Sesión de la petición actual (una sola consulta por petición). Sin sesión, a /ingresar. */
 export const sesionRequerida = cache(async () => {
@@ -40,4 +46,13 @@ export async function exigirAdministracionDeEstructura() {
       esSuperadministrador: sesion.roles.includes("superadministrador"),
     },
   };
+}
+
+/**
+ * Quién administra usuarios y roles: el superadministrador o el administrador de programa (con sus
+ * programas). La base lo vuelve a exigir con RLS.
+ */
+export async function exigirAdministracionDeUsuarios() {
+  const sesion = await exigirAlgunRol(["superadministrador", "administrador_programa"]);
+  return { sesion, quien: await usuarios.quienAdministra(sesion) };
 }
