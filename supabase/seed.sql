@@ -17,7 +17,7 @@
 -- | sin.rol@plataforma.test         | (ninguno)                        | /sin-acceso   |
 -- | desactivado@plataforma.test     | coordinador, usuario desactivado | /sin-acceso   |
 --
--- Alcance (HU-03): ver el bloque de estructura al final del archivo.
+-- Roles y alcance (HU-02 y HU-03): ver el bloque de estructura al final del archivo.
 
 do $semilla$
 declare
@@ -60,17 +60,7 @@ begin
     values (u.id, u.correo, u.nombre, u.activo, case when u.activo then null else now() end);
   end loop;
 
-  insert into public.roles_asignados (usuario_id, rol, creado_por)
-  values
-    ('00000000-0000-4000-a000-000000000001', 'superadministrador', null),
-    ('00000000-0000-4000-a000-000000000002', 'administrador_programa', '00000000-0000-4000-a000-000000000001'),
-    ('00000000-0000-4000-a000-000000000003', 'coordinador', '00000000-0000-4000-a000-000000000001'),
-    ('00000000-0000-4000-a000-000000000004', 'consulta', '00000000-0000-4000-a000-000000000001'),
-    ('00000000-0000-4000-a000-000000000005', 'monitor_sede', '00000000-0000-4000-a000-000000000001'),
-    ('00000000-0000-4000-a000-000000000006', 'monitor_sesion', '00000000-0000-4000-a000-000000000001'),
-    ('00000000-0000-4000-a000-000000000007', 'monitor_sede', '00000000-0000-4000-a000-000000000001'),
-    ('00000000-0000-4000-a000-000000000007', 'monitor_sesion', '00000000-0000-4000-a000-000000000001'),
-    ('00000000-0000-4000-a000-000000000009', 'coordinador', '00000000-0000-4000-a000-000000000001');
+  -- Los roles se asignan en el bloque de estructura (HU-02: cada rol exige su alcance).
 end;
 $semilla$;
 
@@ -94,6 +84,12 @@ begin
   select c2026, s.id, g.codigo
   from (values ('BOG', 'BOG-01'), ('BOG', 'BOG-02'), ('MED', 'MED-01'), ('PAN', 'PAN-01')) as g (sede, codigo)
   join public.sedes s on s.codigo = g.sede;
+  select id into sede from public.sedes where codigo = 'BOG';
+
+  -- Coordinación desactivada: su rol es de la cohorte 2026 (se asigna antes de cerrarla).
+  insert into public.roles_asignados (usuario_id, rol, cohorte_id, sede_id, creado_por)
+  values ('00000000-0000-4000-a000-000000000009', 'coordinador', c2026, sede.id,
+          '00000000-0000-4000-a000-000000000001');
   update public.cohortes set estado = 'cerrada' where id = c2026;
 
   insert into public.cohortes (programa_id, anio, fecha_inicio, fecha_fin, fecha_corte_inicio)
@@ -106,15 +102,16 @@ begin
   from (values ('BOG', 'BOG-01'), ('BAQ', 'BAQ-01')) as g (sede, codigo)
   join public.sedes s on s.codigo = g.sede;
 
-  -- Alcance de los usuarios de prueba.
-  select id into sede from public.sedes where codigo = 'BOG';
-  update public.roles_asignados set programa_id = jc
-  where rol in ('administrador_programa', 'consulta');
-  update public.roles_asignados set cohorte_id = c2027, sede_id = sede.id
-  where rol in ('coordinador', 'monitor_sede')
-    and usuario_id <> '00000000-0000-4000-a000-000000000009';
-  update public.roles_asignados set cohorte_id = c2026, sede_id = sede.id
-  where usuario_id = '00000000-0000-4000-a000-000000000009';
-  update public.roles_asignados set cohorte_id = c2027 where rol = 'monitor_sesion';
+  -- Roles de los usuarios de prueba con su alcance (el programa de los roles por cohorte lo pone la base).
+  insert into public.roles_asignados (usuario_id, rol, programa_id, cohorte_id, sede_id, creado_por)
+  values
+    ('00000000-0000-4000-a000-000000000001', 'superadministrador', null, null, null, null),
+    ('00000000-0000-4000-a000-000000000002', 'administrador_programa', jc, null, null, '00000000-0000-4000-a000-000000000001'),
+    ('00000000-0000-4000-a000-000000000003', 'coordinador', null, c2027, sede.id, '00000000-0000-4000-a000-000000000001'),
+    ('00000000-0000-4000-a000-000000000004', 'consulta', jc, null, null, '00000000-0000-4000-a000-000000000001'),
+    ('00000000-0000-4000-a000-000000000005', 'monitor_sede', null, c2027, sede.id, '00000000-0000-4000-a000-000000000001'),
+    ('00000000-0000-4000-a000-000000000006', 'monitor_sesion', null, c2027, null, '00000000-0000-4000-a000-000000000001'),
+    ('00000000-0000-4000-a000-000000000007', 'monitor_sede', null, c2027, sede.id, '00000000-0000-4000-a000-000000000001'),
+    ('00000000-0000-4000-a000-000000000007', 'monitor_sesion', null, c2027, null, '00000000-0000-4000-a000-000000000001');
 end;
 $estructura$;

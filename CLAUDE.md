@@ -72,6 +72,7 @@ Reglas de importación (forzadas por ESLint con `eslint-plugin-boundaries`, ver 
 - La autorización se decide con las tablas de roles en cada consulta (vía las funciones de `privado`), nunca con el claim `roles_app` del token, que solo orienta la navegación (ver `docs/decisiones/0004`).
 - Funciones de apoyo de RLS y hooks en el esquema `privado` (no expuesto por la API). Funciones `security definer`: con `set search_path` fijo y `revoke execute` a `public`, `anon` y `authenticated` salvo que deban llamarse desde la API o desde políticas.
 - **Auditoría (RF-61):** toda tabla editable conecta el disparador `privado.registrar_auditoria()` (`after insert or update`). Los cambios de personas se hacen con su sesión, nunca con la clave secreta, para que la auditoría sepa quién fue. Un motivo se pasa con `set_config('plataforma.motivo', …, true)` dentro de una función. Ver `docs/decisiones/0005`.
+- **Roles con alcance (HU-02):** cada rol exige su alcance (decisión 0006). Las pruebas y la semilla crean roles con programa, cohorte o sede según el rol; para preparar alcance en pruebas usa `tests/soporte/alcance-prueba.ts`.
 - **Cohortes cerradas:** el cierre bloquea solo la estructura (cohorte, sus sedes y sus grupos). Cada historia que toque datos de una cohorte decide y deja escrito qué se puede editar después del cierre (`docs/decisiones/0005`).
 - Después de cambiar el esquema, regenera los tipos con `npm run db:tipos`.
 

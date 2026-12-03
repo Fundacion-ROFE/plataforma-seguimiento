@@ -19,7 +19,6 @@ export type {
   VistaCohorte,
 } from "./application/consultar-estructura";
 export { estructura } from "./infrastructure/servicios";
-export { FormularioAccion, type AccionEstructura } from "./ui/formulario-accion";
 export { PanelCohortes } from "./ui/panel-cohortes";
 export { DetalleCohorte, type AccionesCohorte } from "./ui/detalle-cohorte";
 export { CatalogosEstructura, type AccionesCatalogos } from "./ui/catalogos-estructura";

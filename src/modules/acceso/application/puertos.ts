@@ -1,4 +1,6 @@
+import type { Asignacion } from "../domain/asignacion";
 import type { Rol } from "../domain/rol";
+import type { UsuarioDetalle, UsuarioResumen } from "../domain/usuarios";
 
 // Puertos del módulo acceso. La infraestructura los implementa con Supabase; las pruebas, en memoria.
 
@@ -56,4 +58,55 @@ export type PerfilAcceso = {
 export interface RepositorioAcceso {
   /** Perfil y roles de la cuenta, leídos de la base con RLS. null si la cuenta no tiene usuario. */
   perfilDe(usuarioId: string): Promise<PerfilAcceso | null>;
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Usuarios y roles (HU-02)
+// ---------------------------------------------------------------------------------------------------
+
+/**
+ * duplicado: ya existe (correo o el mismo rol con el mismo alcance).
+ * sin_permiso: RLS o los permisos de columna lo negaron.
+ * bloqueado: una regla de la base lo impide (cohorte cerrada, último superadministrador, cuenta propia,
+ * rol retirado).
+ * invalido: el alcance no cumple (sede fuera de la cohorte, alcance que no corresponde al rol).
+ * no_encontrado: no existe o quien consulta no lo ve.
+ */
+export type ResultadoEscrituraUsuarios =
+  | { ok: true; id?: string }
+  | {
+      ok: false;
+      motivo: "duplicado" | "sin_permiso" | "bloqueado" | "invalido" | "no_encontrado" | "servicio";
+      detalle?: string;
+    };
+
+export interface RepositorioUsuarios {
+  /** Usuarios que ve quien consulta (RLS decide). */
+  listarUsuarios(): Promise<UsuarioResumen[]>;
+  detalleUsuario(id: string): Promise<UsuarioDetalle | null>;
+  /** Programas que administra el usuario (rol administrador_programa vigente). */
+  programasAdministrados(usuarioId: string): Promise<string[]>;
+  crearUsuario(datos: {
+    id: string;
+    correo: string;
+    nombre: string;
+  }): Promise<ResultadoEscrituraUsuarios>;
+  cambiarEstadoUsuario(id: string, activo: boolean): Promise<ResultadoEscrituraUsuarios>;
+  asignarRol(asignacion: Asignacion): Promise<ResultadoEscrituraUsuarios>;
+  /** Retira un rol vigente del usuario; no_encontrado si no existe, ya estaba retirado o no lo ve. */
+  retirarRol(usuarioId: string, rolId: string): Promise<ResultadoEscrituraUsuarios>;
+}
+
+export type ResultadoCuenta =
+  { ok: true; id: string } | { ok: false; motivo: "existe" | "servicio" };
+
+/** Cuentas de Supabase Auth. Solo en el servidor, con la clave secreta. */
+export interface ProveedorCuentas {
+  /** Crea la cuenta confirmada y sin contraseña: la persona entra con el enlace de ingreso. */
+  crearCuenta(correo: string): Promise<ResultadoCuenta>;
+  /** Borra una cuenta recién creada cuyo usuario no se pudo guardar (compensación). */
+  eliminarCuenta(id: string): Promise<boolean>;
+  /** Impide (o vuelve a permitir) que la cuenta inicie sesión. */
+  bloquearIngreso(id: string): Promise<boolean>;
+  desbloquearIngreso(id: string): Promise<boolean>;
 }

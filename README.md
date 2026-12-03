@@ -61,7 +61,7 @@ npm run dev
 
 Atajo sin `.env.local`: `npm run dev:local` toma la URL y la clave publicable de Supabase local (`supabase status`) y arranca la app con ellas. Solo funciona contra Supabase local.
 
-La app queda en http://localhost:3000. El superadministrador y el administrador de programa administran la estructura en `/estructura` (cohortes, sedes de cada cohorte y grupos); el superadministrador, además, los programas, sedes y aliados en `/estructura/catalogos`. Son pantallas mínimas hasta que lleguen las aprobadas. Sin sesión, cualquier página lleva a `/ingresar`; al entrar, cada rol llega a su vista inicial (ver [`docs/decisiones/0004`](docs/decisiones/0004-autenticacion-y-roles.md)).
+La app queda en http://localhost:3000. El superadministrador y el administrador de programa administran la estructura en `/estructura` (cohortes, sedes de cada cohorte y grupos); el superadministrador, además, los programas, sedes y aliados en `/estructura/catalogos`. Los usuarios y sus roles se administran en `/usuarios` (el superadministrador, todo; el administrador de programa, los roles de coordinación, monitoría y dirección de sus programas). Son pantallas mínimas hasta que lleguen las aprobadas. Sin sesión, cualquier página lleva a `/ingresar`; al entrar, cada rol llega a su vista inicial (ver [`docs/decisiones/0004`](docs/decisiones/0004-autenticacion-y-roles.md)).
 
 ## Calidad y pruebas
 

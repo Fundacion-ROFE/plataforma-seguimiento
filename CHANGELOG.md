@@ -6,14 +6,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
-### Corregido
-
-- Estructura (pendientes de seguridad de HU-03 #1 y #3, migración `estructura_cierre_concurrente_e_inactivos`):
-  - Cerrar una cohorte mientras otra sesión le agrega una sede o un grupo ya no deja estructura nueva en una cohorte cerrada: los disparadores bloquean la cohorte (`for share`) y uno espera al otro. Prueba con dos transacciones a la vez contra Postgres local (`pg`, solo en desarrollo).
-  - Los programas y sedes desactivados no se usan al crear una cohorte ni al agregar sedes (en la base y en los casos de uso, con mensajes por campo). Las cohortes que ya los usan no cambian.
-
 ### Agregado
 
+- HU-02 · Asignación de roles por programa, cohorte y sede (decisión 0006):
+  - Migración `acceso_asignacion_de_roles`: alcance que exige cada rol (restricción y sede dentro de la cohorte), programa tomado de la cohorte, retiro definitivo con `retirado_en` y `retirado_por`, GRANT por columna y RLS para el superadministrador y el administrador de programa (roles delegables dentro de sus programas; ve solo a su equipo y a las cuentas sin rol).
+  - Cohortes cerradas: no se asignan roles nuevos; retirar se permite siempre. La plataforma nunca se queda sin superadministrador activo y nadie desactiva su propia cuenta.
+  - Desactivar una cuenta le quita el acceso en su siguiente acción (las funciones de apoyo excluyen a los inactivos) y bloquea su ingreso en Supabase Auth; reactivar lo devuelve.
+  - Auditoría de `usuarios` y `roles_asignados`: quién creó, asignó, retiró, desactivó y reactivó.
+  - Módulo `acceso`: casos de uso de usuarios y roles, cuentas de Auth creadas en el servidor (confirmadas, sin contraseña) y pantallas mínimas en `/usuarios`.
+  - Pruebas: unitarias, pgTAP (`acceso_roles_rls`) y contra Supabase local de los dos criterios con la misma sesión, sin renovar el token.
 - HU-03 · Estructura: países, tipos de documento por país, programas, sedes (con COL-UY y PAY-UY para Uruguay), aliados, cohortes por año con sus sedes y grupos `SEDE-NN`.
   - Migración `estructura_programas_cohortes` con GRANT por columna, RLS (lectura con un rol vigente; escritura del superadministrador y del administrador de su programa) y llaves foráneas del alcance de `roles_asignados`.
   - Cierre de cohortes: la estructura de una cohorte cerrada no se modifica; solo el superadministrador la reabre con un motivo (`reabrir_cohorte`). El cierre no bloquea los datos de seguimiento de los participantes.
@@ -43,6 +44,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Cambiado
 
+- `FormularioAccion` y los campos de formulario pasan a `src/shared/ui` para reutilizarlos entre módulos.
+- La semilla asigna los roles de prueba con su alcance, y las pruebas preparan su propio alcance (`tests/soporte/alcance-prueba.ts`).
 - Orden de las historias de la fase 2: HU-03 antes que HU-02, para que la asignación de roles tenga alcance real (programas, cohortes y sedes).
 - Prototipos en formato de exportación autocontenida de Claude Design, que se abre directamente en el navegador: `docs/prototipos/1-mapa-y-flujos.html`, `2-sistema-de-diseno.html` y `3-alta-fidelidad.html` (pantallas 3, 5, 6 y 7 en claro y oscuro). Reemplazan a `wireframes/` (`*.dc.html` y `canvas.json`); se excluyen de Prettier y ESLint.
 - `docs/prototipos/README.md` reescrito: contenido de cada archivo, pantallas aprobadas y pendientes, decisiones confirmadas y regla de reexportar solo al terminar cada tanda con los mismos nombres. Corrige la decisión sobre la sesión en vivo: no se cierra, termina sola al acabar el horario y se puede seguir editando.
@@ -59,5 +62,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Corregido
 
+- Estructura (pendientes de seguridad de HU-03 #1 y #3, migración `estructura_cierre_concurrente_e_inactivos`):
+  - Cerrar una cohorte mientras otra sesión le agrega una sede o un grupo ya no deja estructura nueva en una cohorte cerrada: los disparadores bloquean la cohorte (`for share`) y uno espera al otro. Prueba con dos transacciones a la vez contra Postgres local (`pg`, solo en desarrollo).
+  - Los programas y sedes desactivados no se usan al crear una cohorte ni al agregar sedes (en la base y en los casos de uso, con mensajes por campo). Las cohortes que ya los usan no cambian.
 - `docs/Especificacion_Plataforma_Seguimiento.xlsx`: numeración de la hoja Pantallas alineada con `docs/plan.md` y los wireframes (18 Importar y exportar, 19 Estadísticas).
 - Dependencias actualizadas por Dependabot: `actions/checkout` y `actions/setup-node` v7, React 19.3.1 y Tailwind CSS 4.3.5.
+

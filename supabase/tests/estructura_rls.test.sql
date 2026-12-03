@@ -32,7 +32,8 @@ values
   ('22222222-0000-4000-a000-000000000001', 'superadministrador', null),
   ('22222222-0000-4000-a000-000000000002', 'administrador_programa', '33333333-0000-4000-a000-00000000000a'),
   ('22222222-0000-4000-a000-000000000003', 'administrador_programa', '33333333-0000-4000-a000-00000000000b'),
-  ('22222222-0000-4000-a000-000000000004', 'monitor_sesion', null);
+  -- Lector con rol vigente: consulta del programa B (HU-02: cada rol exige su alcance).
+  ('22222222-0000-4000-a000-000000000004', 'consulta', '33333333-0000-4000-a000-00000000000b');
 
 create function pg_temp.como(usuario uuid) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', usuario, 'role', 'authenticated')::text, true);
@@ -103,7 +104,7 @@ select throws_ok(
 );
 
 -- ---------------------------------------------------------------------------------------------------
--- Sin rol: no ve nada. Monitor: lee, no escribe.
+-- Sin rol: no ve nada. Consulta (rol vigente sin administración): lee, no escribe.
 -- ---------------------------------------------------------------------------------------------------
 select pg_temp.como('22222222-0000-4000-a000-000000000005');
 set local role authenticated;
@@ -113,17 +114,17 @@ reset role;
 
 select pg_temp.como('22222222-0000-4000-a000-000000000004');
 set local role authenticated;
-select ok((select count(*) from public.sedes) >= 10, 'Monitor: lee las sedes');
+select ok((select count(*) from public.sedes) >= 10, 'Consulta: lee las sedes');
 select throws_ok(
   $$ select public.crear_cohorte('33333333-0000-4000-a000-00000000000a', 2030::smallint,
        '2030-03-01', '2030-11-30', array[pg_temp.sede('BOG')], null) $$,
-  '42501', null, 'Monitor: no crea cohortes'
+  '42501', null, 'Consulta: no crea cohortes'
 );
 select throws_ok(
   $$ insert into public.programas (codigo, nombre) values ('PRUEBA-M', 'No') $$,
-  '42501', null, 'Monitor: no crea programas'
+  '42501', null, 'Consulta: no crea programas'
 );
-select is_empty('select 1 from public.auditoria', 'Monitor: no lee la auditoría');
+select is_empty('select 1 from public.auditoria', 'Consulta: no lee la auditoría');
 reset role;
 
 -- ---------------------------------------------------------------------------------------------------

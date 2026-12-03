@@ -4,10 +4,12 @@ import { beforeAll, describe, expect, inject, it } from "vitest";
 import { inicioPorRol, rolesDesdeClaim, type Rol } from "@/modules/acceso";
 import type { Database } from "@/shared/tipos/base-datos";
 
+import { alcanceDe, prepararAlcance, type AlcancePrueba } from "../soporte/alcance-prueba";
+
 // HU-01 contra Supabase local real: Auth, Auth Hook y RLS con la clave publicable, como el navegador.
 // Crea sus propias cuentas ficticias (@db-prueba.test); la clave secreta solo prepara los datos.
 
-const { url, clavePublicable, claveSecreta } = inject("supabaseLocal");
+const { url, clavePublicable, claveSecreta, urlBase } = inject("supabaseLocal");
 const CLAVE = `Clave-Prueba-${crypto.randomUUID()}`;
 const sufijo = crypto.randomUUID().slice(0, 8);
 
@@ -40,7 +42,7 @@ async function crearCuenta(nombre: string, roles: Rol[], activo = true) {
   if (roles.length > 0) {
     const asignados = await admin
       .from("roles_asignados")
-      .insert(roles.map((rol) => ({ usuario_id: id, rol })));
+      .insert(roles.map((rol) => ({ usuario_id: id, rol, ...alcanceDe(rol, alcance) })));
     if (asignados.error) throw asignados.error;
   }
   return { id, correo };
@@ -57,8 +59,10 @@ async function entrar(correo: string) {
 }
 
 let cuentas: Record<string, { id: string; correo: string }>;
+let alcance: AlcancePrueba;
 
 beforeAll(async () => {
+  alcance = await prepararAlcance(urlBase, sufijo);
   cuentas = {
     superadmin: await crearCuenta("superadmin", ["superadministrador"]),
     monitor: await crearCuenta("monitor", ["monitor_sede"]),

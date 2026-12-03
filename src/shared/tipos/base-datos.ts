@@ -159,14 +159,14 @@ isOneToOne: false
                   ]
                 },"roles_asignados": {
                   Row: {
-                    "activo": boolean,"cohorte_id": string | null,"creado_en": string,"creado_por": string | null,"id": string,"programa_id": string | null,"rol": Database["public"]['Enums']["rol_plataforma"],"sede_id": string | null,"usuario_id": string
+                    "activo": boolean,"cohorte_id": string | null,"creado_en": string,"creado_por": string | null,"id": string,"programa_id": string | null,"retirado_en": string | null,"retirado_por": string | null,"rol": Database["public"]['Enums']["rol_plataforma"],"sede_id": string | null,"usuario_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "activo"?: boolean,"cohorte_id"?: string | null,"creado_en"?: string,"creado_por"?: string | null,"id"?: string,"programa_id"?: string | null,"rol": Database["public"]['Enums']["rol_plataforma"],"sede_id"?: string | null,"usuario_id": string
+                    "activo"?: boolean,"cohorte_id"?: string | null,"creado_en"?: string,"creado_por"?: string | null,"id"?: string,"programa_id"?: string | null,"retirado_en"?: string | null,"retirado_por"?: string | null,"rol": Database["public"]['Enums']["rol_plataforma"],"sede_id"?: string | null,"usuario_id": string
                   }
                   Update: {
-                    "activo"?: boolean,"cohorte_id"?: string | null,"creado_en"?: string,"creado_por"?: string | null,"id"?: string,"programa_id"?: string | null,"rol"?: Database["public"]['Enums']["rol_plataforma"],"sede_id"?: string | null,"usuario_id"?: string
+                    "activo"?: boolean,"cohorte_id"?: string | null,"creado_en"?: string,"creado_por"?: string | null,"id"?: string,"programa_id"?: string | null,"retirado_en"?: string | null,"retirado_por"?: string | null,"rol"?: Database["public"]['Enums']["rol_plataforma"],"sede_id"?: string | null,"usuario_id"?: string
                   }
                   Relationships: [
                     {
@@ -187,6 +187,18 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "programas"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "roles_asignados_retirado_por_fkey"
+      columns: ["retirado_por"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "roles_asignados_sede_en_cohorte"
+      columns: ["cohorte_id","sede_id"]
+isOneToOne: false
+      referencedRelation: "cohorte_sedes"
+      referencedColumns: ["cohorte_id","sede_id"]
     },{
       foreignKeyName: "roles_asignados_sede_fk"
       columns: ["sede_id"]

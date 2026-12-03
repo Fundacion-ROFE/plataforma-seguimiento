@@ -1,11 +1,11 @@
 import type { Catalogos } from "../application/consultar-estructura";
-import { Campo, Selector } from "./campos";
-import { FormularioAccion, type AccionEstructura } from "./formulario-accion";
+import { Campo, Selector } from "@/shared/ui/campos";
+import { FormularioAccion, type AccionFormulario } from "@/shared/ui/formulario-accion";
 
 export type AccionesCatalogos = {
-  crearPrograma: AccionEstructura;
-  crearSede: AccionEstructura;
-  crearAliado: AccionEstructura;
+  crearPrograma: AccionFormulario;
+  crearSede: AccionFormulario;
+  crearAliado: AccionFormulario;
 };
 
 /** Programas, sedes y aliados (solo superadministrador; provisional). */
