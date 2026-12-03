@@ -12,6 +12,7 @@ import {
 import { obtenerSesionActual } from "@/modules/acceso/application/sesion-actual";
 import { rolesDesdeClaim, type Rol } from "@/modules/acceso";
 import { ProveedorAutenticacionSupabase } from "@/modules/acceso/infrastructure/proveedor-autenticacion-supabase";
+import { RegistroFalso } from "@/modules/acceso/application/falsos";
 import { ProveedorCuentasSupabase } from "@/modules/acceso/infrastructure/proveedor-cuentas-supabase";
 import { RepositorioAccesoSupabase } from "@/modules/acceso/infrastructure/repositorio-acceso-supabase";
 import { RepositorioUsuariosSupabase } from "@/modules/acceso/infrastructure/repositorio-usuarios-supabase";
@@ -30,6 +31,7 @@ const { url, clavePublicable, claveSecreta, urlBase } = inject("supabaseLocal");
 const opciones = { auth: { persistSession: false, autoRefreshToken: false } };
 const admin = createClient<Database>(url, claveSecreta, opciones);
 const cuentasAuth = new ProveedorCuentasSupabase(admin);
+const registro = new RegistroFalso();
 const CLAVE = `Clave-Prueba-${crypto.randomUUID()}`;
 const sufijo = crypto.randomUUID().slice(0, 6);
 
@@ -92,7 +94,7 @@ beforeAll(async () => {
   // La persona la crea el administrador de programa con el caso de uso real (cuenta sin contraseña).
   correoPersona = `persona.${sufijo}@db-prueba.test`;
   const creada = await crearUsuario(
-    { repo: adminPrograma.repo, cuentas: cuentasAuth },
+    { repo: adminPrograma.repo, cuentas: cuentasAuth, registro },
     await quien(adminPrograma, ["administrador_programa"]),
     { correo: correoPersona, nombre: "Persona de Prueba" },
   );
@@ -166,7 +168,7 @@ describe("HU-02 · criterio 1: el cambio de rol aplica en la siguiente acción d
     });
     expect(await cohortesVisibles(persona)).toContain(alcance.cohorteId);
     const desactivada = await desactivarUsuario(
-      { repo: superadmin.repo, cuentas: cuentasAuth },
+      { repo: superadmin.repo, cuentas: cuentasAuth, registro },
       quienSuper,
       { usuarioId: persona.id },
     );
@@ -184,7 +186,7 @@ describe("HU-02 · criterio 1: el cambio de rol aplica en la siguiente acción d
     // Y no puede volver a entrar (bloqueo en Supabase Auth) hasta que la reactiven.
     await expect(entrar(correoPersona)).rejects.toBeTruthy();
     const reactivada = await reactivarUsuario(
-      { repo: superadmin.repo, cuentas: cuentasAuth },
+      { repo: superadmin.repo, cuentas: cuentasAuth, registro },
       quienSuper,
       { usuarioId: persona.id },
     );

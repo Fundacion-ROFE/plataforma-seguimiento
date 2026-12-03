@@ -53,6 +53,7 @@ async function dependenciasUsuarios() {
   return {
     repo: new RepositorioUsuariosSupabase(await crearClienteServidor()),
     cuentas: new ProveedorCuentasSupabase(crearClienteAdmin()),
+    registro: new RegistroSeguridadConsola(),
   };
 }
 

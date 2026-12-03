@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { panelUsuarios, quienAdministraUsuarios, vistaUsuario } from "./consultar-usuarios";
+import { RegistroFalso } from "./falsos";
 import { ProveedorCuentasFalso, RepositorioUsuariosFalso, usuarioFalso } from "./falsos-usuarios";
 import {
   asignarRol,
@@ -26,7 +27,11 @@ const adminA = {
 const monitor = { usuarioId: ID(7), esSuperadministrador: false, programasAdministrados: [] };
 
 function dependencias() {
-  return { repo: new RepositorioUsuariosFalso(), cuentas: new ProveedorCuentasFalso() };
+  return {
+    repo: new RepositorioUsuariosFalso(),
+    cuentas: new ProveedorCuentasFalso(),
+    registro: new RegistroFalso(),
+  };
 }
 
 describe("crearUsuario", () => {
@@ -68,7 +73,43 @@ describe("crearUsuario", () => {
 
     expect(r.ok).toBe(false);
     expect(d.cuentas.llamadas.map((l) => l.metodo)).toEqual(["crearCuenta", "eliminarCuenta"]);
+    expect(d.cuentas.llamadas[1]?.args).toEqual(["cuenta-nueva"]);
+    expect(d.registro.eventos).toEqual([]);
   });
+
+  it("si guardar el usuario lanza una excepción, también borra la cuenta y avisa del servicio", async () => {
+    const d = dependencias();
+    d.repo.crearUsuario = () => Promise.reject(new Error("red caída"));
+
+    const r = await crearUsuario(d, adminA, entrada);
+
+    expect(r).toEqual({
+      ok: false,
+      mensaje: "No pudimos guardar el cambio. Intenta de nuevo en unos minutos.",
+    });
+    expect(d.cuentas.llamadas.map((l) => l.metodo)).toEqual(["crearCuenta", "eliminarCuenta"]);
+    expect(d.registro.eventos).toEqual([]);
+  });
+
+  it.each([
+    ["no se puede", false],
+    ["lanza una excepción", new Error("Auth caído")],
+  ])(
+    "si el borrado de la cuenta %s, lo deja en el registro del servidor sin datos personales",
+    async (_caso, respuestaEliminar) => {
+      const d = dependencias();
+      d.repo.respuesta = { ok: false, motivo: "servicio" };
+      d.cuentas.respuestaEliminar = respuestaEliminar;
+
+      const r = await crearUsuario(d, adminA, entrada);
+
+      expect(r.ok).toBe(false);
+      expect(d.registro.eventos).toEqual([
+        { evento: "cuenta_sin_usuario", cuentaId: "cuenta-nueva" },
+      ]);
+      expect(JSON.stringify(d.registro.eventos)).not.toContain("ejemplo.test");
+    },
+  );
 
   it("un correo que ya tiene cuenta se marca en el campo", async () => {
     const d = dependencias();

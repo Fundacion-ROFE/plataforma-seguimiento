@@ -62,6 +62,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Corregido
 
+- Usuarios (pendiente de seguridad de HU-02 #2): si al crear un usuario falla el guardado, aunque sea con una excepción, se borra la cuenta de Auth recién creada; si ese borrado falla, queda el evento `cuenta_sin_usuario` en el registro del servidor (solo el id de la cuenta) en vez de ignorarse.
 - Estructura (pendientes de seguridad de HU-03 #1 y #3, migración `estructura_cierre_concurrente_e_inactivos`):
   - Cerrar una cohorte mientras otra sesión le agrega una sede o un grupo ya no deja estructura nueva en una cohorte cerrada: los disparadores bloquean la cohorte (`for share`) y uno espera al otro. Prueba con dos transacciones a la vez contra Postgres local (`pg`, solo en desarrollo).
   - Los programas y sedes desactivados no se usan al crear una cohorte ni al agregar sedes (en la base y en los casos de uso, con mensajes por campo). Las cohortes que ya los usan no cambian.

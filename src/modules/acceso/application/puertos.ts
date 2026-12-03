@@ -35,10 +35,14 @@ export interface LimitadorIntentos {
   registrar(metodo: MetodoIngreso, correo: string | null, ip: string | null): Promise<boolean>;
 }
 
-/** Eventos de seguridad. Nunca llevan correo, IP ni otros datos personales. */
+/**
+ * Eventos de seguridad. Nunca llevan correo, IP ni otros datos personales. `cuentaId` es solo el
+ * identificador interno de la cuenta de Auth, para poder borrarla a mano.
+ */
 export type EventoSeguridad =
   | { evento: "ingreso_bloqueado"; metodo: MetodoIngreso }
-  | { evento: "limite_no_disponible"; metodo: MetodoIngreso; detalle: string };
+  | { evento: "limite_no_disponible"; metodo: MetodoIngreso; detalle: string }
+  | { evento: "cuenta_sin_usuario"; cuentaId: string };
 
 export interface RegistroSeguridad {
   registrar(evento: EventoSeguridad): void;

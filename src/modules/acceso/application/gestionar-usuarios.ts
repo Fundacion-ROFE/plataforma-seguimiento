@@ -10,7 +10,12 @@ import {
   type QuienAdministraUsuarios,
 } from "../domain/asignacion";
 import { ETIQUETA_ROL } from "../domain/rol";
-import type { ProveedorCuentas, RepositorioUsuarios, ResultadoEscrituraUsuarios } from "./puertos";
+import type {
+  ProveedorCuentas,
+  RegistroSeguridad,
+  RepositorioUsuarios,
+  ResultadoEscrituraUsuarios,
+} from "./puertos";
 
 // Casos de uso de usuarios y roles (HU-02). Validan con el dominio, llaman al repositorio con la sesión
 // de quien hace el cambio (RLS decide y la auditoría sabe quién fue) y devuelven mensajes claros. La
@@ -62,18 +67,54 @@ async function ejecutar<T extends z.ZodType>(
   return accion(datos.data);
 }
 
-export type DependenciasUsuarios = { repo: RepositorioUsuarios; cuentas: ProveedorCuentas };
+export type DependenciasUsuarios = {
+  repo: RepositorioUsuarios;
+  cuentas: ProveedorCuentas;
+  registro: RegistroSeguridad;
+};
+
+/** Guarda el usuario; una excepción (por ejemplo, una falla de red) cuenta como error del servicio. */
+async function guardarUsuario(
+  repo: RepositorioUsuarios,
+  datos: { id: string; correo: string; nombre: string },
+): Promise<ResultadoEscrituraUsuarios> {
+  try {
+    return await repo.crearUsuario(datos);
+  } catch {
+    return { ok: false, motivo: "servicio" };
+  }
+}
+
+/**
+ * Compensación: borra la cuenta de Auth cuyo usuario no se guardó, para que no quede una cuenta sin
+ * fila. Si no puede borrarla (falla o excepción), lo deja en el registro del servidor para borrarla a
+ * mano, sin datos personales.
+ */
+async function borrarCuentaSinUsuario(
+  { cuentas, registro }: DependenciasUsuarios,
+  cuentaId: string,
+): Promise<void> {
+  let borrada: boolean;
+  try {
+    borrada = await cuentas.eliminarCuenta(cuentaId);
+  } catch {
+    borrada = false;
+  }
+  if (!borrada) registro.registrar({ evento: "cuenta_sin_usuario", cuentaId });
+}
 
 /**
  * Crea la cuenta de Auth (confirmada, sin contraseña: entra con el enlace) y su usuario con la sesión de
- * quien la crea. Si el usuario no se puede guardar, borra la cuenta recién creada.
+ * quien la crea. Si el usuario no se puede guardar, aunque sea por una excepción, borra la cuenta recién
+ * creada.
  */
 export async function crearUsuario(
-  { repo, cuentas }: DependenciasUsuarios,
+  dependencias: DependenciasUsuarios,
   quien: QuienAdministraUsuarios,
   entrada: unknown,
 ): Promise<ResultadoOperacion> {
   if (!puedeAdministrarUsuarios(quien)) return { ok: false, mensaje: MENSAJE_SIN_PERMISO };
+  const { repo, cuentas } = dependencias;
   return ejecutar(NuevoUsuario, entrada, async (d) => {
     const cuenta = await cuentas.crearCuenta(d.correo);
     if (!cuenta.ok) {
@@ -85,8 +126,12 @@ export async function crearUsuario(
           }
         : { ok: false, mensaje: MENSAJES_ERROR.servicio };
     }
-    const guardado = await repo.crearUsuario({ id: cuenta.id, correo: d.correo, nombre: d.nombre });
-    if (!guardado.ok) await cuentas.eliminarCuenta(cuenta.id);
+    const guardado = await guardarUsuario(repo, {
+      id: cuenta.id,
+      correo: d.correo,
+      nombre: d.nombre,
+    });
+    if (!guardado.ok) await borrarCuentaSinUsuario(dependencias, cuenta.id);
     return traducir(
       guardado.ok ? { ok: true, id: cuenta.id } : guardado,
       `Cuenta de ${d.nombre} creada. Puede entrar pidiendo el enlace de ingreso con su correo.`,
