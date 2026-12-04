@@ -4,10 +4,11 @@ import { z } from "zod";
 
 import type { ClienteSupabase } from "@/shared/supabase/servidor";
 
-import type {
-  CohorteParaImportar,
-  RepositorioImportacion,
-  ResultadoImportacionRepositorio,
+import {
+  LimiteDeUsoImportacion,
+  type CohorteParaImportar,
+  type RepositorioImportacion,
+  type ResultadoImportacionRepositorio,
 } from "../application/puertos-importacion";
 import type { ContextoImportacion, FilaNormalizada, VerificacionFila } from "../domain/importacion";
 import { aFilasBase } from "./filas-base";
@@ -51,16 +52,22 @@ const Verificacion = z.array(
     documentoOtroTipo: z.boolean(),
     correoDeOtra: z.boolean(),
     celularDeOtra: z.boolean(),
+    fueraDeAlcance: z.boolean(),
+    coincide: z.boolean(),
     difiere: z.array(z.string()),
   }),
 );
 
-const Resultado = z.object({
-  importacionId: z.string(),
-  personasCreadas: z.number(),
-  personasReutilizadas: z.number(),
-  inscripcionesCreadas: z.number(),
-});
+const Resultado = z.union([
+  z.object({
+    importacionId: z.string(),
+    personasCreadas: z.number(),
+    personasReutilizadas: z.number(),
+    inscripcionesCreadas: z.number(),
+  }),
+  // Una fila que la base rechazó: no se guardó nada. Solo el código y la fila, sin el detalle.
+  z.object({ error: z.string(), fila: z.number() }),
+]);
 
 type Fallo = Exclude<ResultadoImportacionRepositorio, { ok: true }>;
 
@@ -78,15 +85,11 @@ const MOTIVOS: Record<string, Fallo["motivo"]> = {
 };
 
 /** Errores de importar_participantes: sin permiso, cohorte cerrada, límite y filas que la base rechaza. */
-export function traducirErrorImportacion(
-  codigo: string | undefined,
-  mensaje: string | undefined,
-): Fallo {
-  const fila = /^Fila (\d+):/.exec(mensaje ?? "")?.[1];
+export function traducirErrorImportacion(codigo: string | undefined, fila?: number): Fallo {
   return {
     ok: false,
     motivo: (codigo && MOTIVOS[codigo]) || "servicio",
-    ...(fila ? { fila: Number(fila) } : {}),
+    ...(fila ? { fila } : {}),
   };
 }
 
@@ -117,6 +120,7 @@ export class RepositorioImportacionSupabase implements RepositorioImportacion {
       p_cohorte_id: cohorteId,
       p_filas: aFilasBase(filas),
     });
+    if (error?.code === "54000") throw new LimiteDeUsoImportacion();
     if (error) throw new Error(`[personas] No se pudo verificar la importación: ${error.code}`);
     return Verificacion.parse(data);
   }
@@ -129,7 +133,9 @@ export class RepositorioImportacionSupabase implements RepositorioImportacion {
       p_cohorte_id: cohorteId,
       p_filas: aFilasBase(filas),
     });
-    if (error) return traducirErrorImportacion(error.code, error.message);
-    return { ok: true, ...Resultado.parse(data) };
+    if (error) return traducirErrorImportacion(error.code);
+    const resultado = Resultado.parse(data);
+    if ("error" in resultado) return traducirErrorImportacion(resultado.error, resultado.fila);
+    return { ok: true, ...resultado };
   }
 }

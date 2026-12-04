@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  columnasLeidas,
   convertirFila,
   fechaIso,
   mapearSeguimiento,
@@ -77,6 +78,8 @@ describe("hoja Seguimiento", () => {
     expect(mapa.descartadas).toBe(2);
     expect(Object.values(mapa.indices)).not.toContain(14);
     expect(Object.values(mapa.indices)).not.toContain(15);
+    expect(columnasLeidas(mapa)).not.toContain(14);
+    expect(columnasLeidas(mapa)).not.toContain(15);
     expect(pareceEncabezadoSeguimiento(ENCABEZADOS)).toBe(true);
     expect(pareceEncabezadoSeguimiento(["Nombre", "Edad"])).toBe(false);
   });
@@ -128,6 +131,16 @@ describe("hoja Seguimiento", () => {
     });
   });
 
+  it.each(["No bachiller", "Bachillerato en curso"])(
+    "no toma «%s» como «Ya soy bachiller»",
+    (grado) => {
+      expect(convertirFila(8, fila({ 10: grado }), mapa, parametros)?.cruda.valores).toMatchObject({
+        situacionEscolar: "Colegio",
+        grado,
+      });
+    },
+  );
+
   it("recupera el cero a la izquierda de una cédula de Ecuador que Excel guardó como número", () => {
     const r = convertirFila(
       10,
@@ -159,6 +172,7 @@ describe("hoja Seguimiento", () => {
   it.each([
     [new Date(Date.UTC(2009, 2, 7)), "2009-03-07"],
     [39879, "2009-03-07"],
+    [39462.75, "2008-01-15"],
     ["7/3/2009", "2009-03-07"],
     ["2009-03-07", "2009-03-07"],
     ["", ""],

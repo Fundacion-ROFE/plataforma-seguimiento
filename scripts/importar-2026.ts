@@ -28,8 +28,10 @@ import {
 import { claveTexto, type FilaCruda } from "@/modules/personas/domain/plantilla-importacion";
 import { aFilasBase } from "@/modules/personas/infrastructure/filas-base";
 import { textoCelda } from "@/shared/excel/celdas";
+import { comprobarXlsx } from "@/shared/excel/zip-seguro";
 
 import {
+  columnasLeidas,
   convertirFila,
   mapearSeguimiento,
   mensajeAgrupable,
@@ -58,16 +60,25 @@ function urlBaseLocal(): string {
   const url = estado.DB_URL;
   if (!url) salir("No se encontró la base local en `supabase status`.");
   const host = new URL(url).hostname;
-  if (!["127.0.0.1", "localhost", "::1"].includes(host))
+  // URL devuelve IPv6 entre corchetes ("[::1]").
+  if (!["127.0.0.1", "localhost", "[::1]", "::1"].includes(host))
     salir(`BLOQUEADO: este script solo carga en Supabase local, no en ${host}.`);
   return url;
 }
 
-function celdas(fila: ExcelJS.Row): unknown[] {
-  const valores: unknown[] = [];
+/** Textos de una fila de encabezados (para ubicar las columnas). */
+function encabezados(fila: ExcelJS.Row): string[] {
+  const textos: string[] = [];
   fila.eachCell({ includeEmpty: true }, (celda, columna) => {
-    valores[columna - 1] = celda.value;
+    textos[columna - 1] = textoCelda(celda.value);
   });
+  return Array.from(textos, (t) => t ?? "");
+}
+
+/** Solo las columnas mapeadas de una fila de datos: Usuario y Credencial (Q10) nunca se leen. */
+function celdas(fila: ExcelJS.Row, columnas: readonly number[]): unknown[] {
+  const valores: unknown[] = [];
+  for (const i of columnas) valores[i] = fila.getCell(i + 1).value;
   return valores;
 }
 
@@ -151,6 +162,13 @@ async function principal() {
     // Lectura de la hoja Seguimiento (las columnas de Q10 se descartan sin leerse).
     const libro = new ExcelJS.Workbook();
     const contenido = readFileSync(values.archivo);
+    const comprobacion = comprobarXlsx(contenido);
+    if (!comprobacion.ok)
+      salir(
+        comprobacion.motivo === "demasiadas"
+          ? "El archivo tiene demasiadas filas."
+          : "El archivo no es un .xlsx válido.",
+      );
     await libro.xlsx.load(
       contenido.buffer.slice(contenido.byteOffset, contenido.byteOffset + contenido.byteLength),
     );
@@ -158,17 +176,15 @@ async function principal() {
     if (!hoja) salir(`El archivo no tiene la hoja «${HOJA}».`);
     let filaEncabezado = 0;
     for (let n = 1; n <= Math.min(10, hoja.rowCount); n++) {
-      const textos = celdas(hoja.getRow(n)).map((v) => textoCelda(v as never));
-      if (pareceEncabezadoSeguimiento(textos)) {
+      if (pareceEncabezadoSeguimiento(encabezados(hoja.getRow(n)))) {
         filaEncabezado = n;
         break;
       }
     }
     if (!filaEncabezado) salir(`No se encontraron los encabezados de la hoja «${HOJA}».`);
-    const mapa = mapearSeguimiento(
-      celdas(hoja.getRow(filaEncabezado)).map((v) => textoCelda(v as never)),
-    );
+    const mapa = mapearSeguimiento(encabezados(hoja.getRow(filaEncabezado)));
     if (mapa.faltantes.length > 0) salir(`Faltan columnas: ${mapa.faltantes.join(", ")}.`);
+    const columnas = columnasLeidas(mapa);
 
     const paises = new Map<string, string>();
     for (const s of contexto.sedes) {
@@ -193,12 +209,13 @@ async function principal() {
 
     const filas: FilaCruda[] = [];
     let ceros = 0;
-    for (let n = filaEncabezado + 1; n <= hoja.rowCount; n++) {
-      const convertida = convertirFila(n, celdas(hoja.getRow(n)), mapa, parametros);
-      if (!convertida) continue;
+    hoja.eachRow({ includeEmpty: false }, (fila, n) => {
+      if (n <= filaEncabezado) return;
+      const convertida = convertirFila(n, celdas(fila, columnas), mapa, parametros);
+      if (!convertida) return;
       filas.push(convertida.cruda);
       if (convertida.cerosRecuperados) ceros += 1;
-    }
+    });
 
     const revisadas = revisarFilas(
       contexto,
@@ -256,18 +273,19 @@ async function principal() {
         [cohorte.id, JSON.stringify(aFilasBase(aGuardar))],
       )
     ).rows[0]!.r;
+    if (resultado.error) {
+      await base.query("rollback");
+      salir(`\nNo se guardó nada. Error ${resultado.error} en la fila ${resultado.fila}.`);
+    }
     await base.query("commit");
     console.log(
       `\nGuardado: ${resultado.inscripcionesCreadas} inscripciones (${resultado.personasCreadas} personas nuevas y ${resultado.personasReutilizadas} que ya existían).`,
     );
   } catch (error) {
     await base.query("rollback").catch(() => undefined);
-    // Solo el código y la fila: el detalle de Postgres puede traer valores de la fila.
-    const e = error as { code?: string; message?: string };
-    const fila = /^Fila (\d+):/.exec(e.message ?? "")?.[1];
-    salir(
-      `No se guardó nada. Error ${e.code ?? "desconocido"}${fila ? ` en la fila ${fila}` : ""}.`,
-    );
+    // Solo el código: el detalle de Postgres puede traer valores de la fila.
+    const e = error as { code?: string };
+    salir(`No se guardó nada. Error ${e.code ?? "desconocido"}.`);
   } finally {
     await base.end();
   }

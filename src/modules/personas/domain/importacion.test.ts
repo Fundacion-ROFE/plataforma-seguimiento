@@ -4,6 +4,7 @@ import {
   AVISO_SIN_RUTA_NI_MONITOR,
   aplicarVerificacion,
   fechaNacimientoValida,
+  quitarDecimalDeExcel,
   resumir,
   revisarFilas,
   validarFila,
@@ -289,6 +290,8 @@ describe("revisarFilas y aplicarVerificacion", () => {
     documentoOtroTipo: false,
     correoDeOtra: false,
     celularDeOtra: false,
+    fueraDeAlcance: false,
+    coincide: false,
     difiere: [],
   };
   const revisada = () => revisarFilas(contexto, [fila(6)], PLANTILLA, HOY);
@@ -318,11 +321,104 @@ describe("revisarFilas y aplicarVerificacion", () => {
     expect(f!.datos).toBeUndefined();
   });
 
+  it("persona de otro programa (fuera del alcance) que coincide: se reutiliza sin decir en qué difiere", () => {
+    const [f] = aplicarVerificacion(revisada(), [
+      { ...base, personaExistente: true, fueraDeAlcance: true, coincide: true },
+    ]);
+    expect(f!.estado).toBe("valida");
+    expect(f!.avisos).toEqual([
+      "La persona ya existe en otro programa: se crea solo su inscripción.",
+    ]);
+  });
+
+  it("persona de otro programa que no coincide: es duplicada y se remite al superadministrador", () => {
+    const [f] = aplicarVerificacion(revisada(), [
+      { ...base, personaExistente: true, fueraDeAlcance: true, coincide: false },
+    ]);
+    expect(f!.estado).toBe("duplicada");
+    expect(f!.problemas).toEqual([
+      "El documento ya es de una persona de otro programa con otros nombres o fecha de nacimiento: pide al superadministrador que lo revise.",
+    ]);
+    expect(f!.datos).toBeUndefined();
+  });
+
   it("el celular de otra persona solo se avisa (decisión 0007)", () => {
     const [f] = aplicarVerificacion(revisada(), [{ ...base, celularDeOtra: true }]);
     expect(f!.estado).toBe("valida");
     expect(f!.avisos).toEqual([
       "El celular ya está registrado para otra persona: revisa que sea el correcto.",
+    ]);
+  });
+});
+
+describe("datos que Excel o la digitación dañan", () => {
+  it.each([
+    ["1000000001.0", { texto: "1000000001", quitado: true }],
+    ["AB123456.00", { texto: "AB123456", quitado: true }],
+    ["1.000.000.001", { texto: "1.000.000.001", quitado: false }],
+    ["1000000004.5", { decimales: true }],
+    ["8-123-4567", { texto: "8-123-4567", quitado: false }],
+  ])("quitarDecimalDeExcel(%j)", (texto, esperado) => {
+    expect(quitarDecimalDeExcel(texto)).toEqual(esperado);
+  });
+
+  it("un documento con «.0» se guarda sin el dígito de más y avisa", () => {
+    const r = validarFila(contexto, fila(5, { numeroDocumento: "1000000001.0" }), PLANTILLA, HOY);
+    expect(r.datos?.numeroDocumento).toBe("1000000001");
+    expect(r.avisos).toContain(
+      "Se quitó el «.0» que Excel agregó al número de documento: revisa que esté bien.",
+    );
+  });
+
+  it("un documento con decimales es un error", () => {
+    const r = validarFila(contexto, fila(5, { numeroDocumento: "1000000004.5" }), PLANTILLA, HOY);
+    expect(r.datos).toBeUndefined();
+    expect(r.problemas).toEqual(["El número de documento tiene decimales: escríbelo sin ellos."]);
+  });
+
+  it("una cédula de Ecuador de 9 dígitos sugiere que Excel quitó el 0", () => {
+    const r = validarFila(
+      contexto,
+      fila(5, {
+        pais: "Ecuador",
+        ciudad: "Guayaquil",
+        grupo: "GYL-01",
+        tipoDocumento: "Cédula de Ciudadanía",
+        numeroDocumento: "912345678",
+        monitor: "",
+        celular: "0991234567",
+      }),
+      { rutaYMonitorObligatorios: false },
+      HOY,
+    );
+    expect(r.problemas).toEqual([
+      "El número de documento no tiene el formato de su tipo: si empieza por 0, Excel pudo quitarlo (escríbelo como texto).",
+    ]);
+  });
+
+  it("un correo con espacios dentro es un error (no se juntan las palabras)", () => {
+    const r = validarFila(contexto, fila(5, { correo: "ana ficticia@gmail.com" }), PLANTILLA, HOY);
+    expect(r.problemas).toEqual(["El correo tiene espacios: corrígelo en el Excel."]);
+  });
+
+  it("un celular de otro país en una fila de Colombia se avisa", () => {
+    const r = validarFila(contexto, fila(5, { celular: "+593 99 123 4567" }), PLANTILLA, HOY);
+    expect(r.datos?.celular).toBe("+593991234567");
+    expect(r.avisos).toContain(
+      "El celular es de un país distinto al de la Ciudad: revisa el indicativo.",
+    );
+  });
+
+  it("un celular repetido dentro del archivo se avisa sin bloquear", () => {
+    const filas = revisarFilas(
+      contexto,
+      [fila(5), fila(6, { numeroDocumento: "1000000002", correo: "otra@correo.test" })],
+      PLANTILLA,
+      HOY,
+    );
+    expect(filas.map((f) => f.estado)).toEqual(["valida", "valida"]);
+    expect(filas[1]!.avisos).toEqual([
+      "El celular se repite en el archivo (fila 5): revisa que sea el correcto.",
     ]);
   });
 });

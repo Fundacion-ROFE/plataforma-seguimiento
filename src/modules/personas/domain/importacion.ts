@@ -1,4 +1,4 @@
-import { normalizarCelular, type CodigoPais } from "@/shared/validacion/celular";
+import { CELULAR_POR_PAIS, normalizarCelular, type CodigoPais } from "@/shared/validacion/celular";
 import { correoValido, normalizarCorreo, sugerenciaCorreo } from "@/shared/validacion/correo";
 
 import type { TipoDocumentoDisponible } from "./correccion-documento";
@@ -55,7 +55,13 @@ export type VerificacionFila = {
   documentoOtroTipo: boolean;
   correoDeOtra: boolean;
   celularDeOtra: boolean;
-  /** Campos en los que el Excel difiere de la persona registrada (no se sobrescriben). */
+  /**
+   * La persona existe pero no está en el alcance de quien importa (no tiene inscripciones en sus
+   * programas): la base no dice en qué difiere, solo si nombres, apellidos y fecha de nacimiento coinciden.
+   */
+  fueraDeAlcance: boolean;
+  coincide: boolean;
+  /** Campos en los que el Excel difiere de la persona registrada (no se sobrescriben). Solo en el alcance. */
   difiere: string[];
 };
 
@@ -116,6 +122,19 @@ const MAXIMO_TEXTO = 120;
 /** Quita los espacios de los extremos y deja uno solo entre palabras. */
 export const limpiarEspacios = (texto: string | undefined) =>
   (texto ?? "").replace(/\s+/g, " ").trim();
+
+/**
+ * Quita el ".0" que Excel agrega a un número guardado como texto ("1000000001.0"). Otro decimal
+ * ("1000000004.5") es un error: no se adivina. Los puntos de miles (grupos de 3 dígitos) no se tocan.
+ */
+export function quitarDecimalDeExcel(
+  texto: string,
+): { texto: string; quitado: boolean } | { decimales: true } {
+  const m = /^(.*\d)[.,](\d{1,2})$/.exec(texto);
+  if (!m) return { texto, quitado: false };
+  if (/^0+$/.test(m[2]!)) return { texto: m[1]!, quitado: true };
+  return { decimales: true };
+}
 
 /** Fecha AAAA-MM-DD que existe en el calendario, entre 1900 y hoy. */
 export function fechaNacimientoValida(texto: string, hoy: Date): boolean {
@@ -192,10 +211,24 @@ export function validarFila(
     );
   if (!tipoTexto) falta("el tipo de documento");
   else if (pais && !tipo) problemas.push("El tipo de documento no existe en ese país.");
-  const numeroTexto = limpiarEspacios(v.numeroDocumento);
+  let numeroTexto = limpiarEspacios(v.numeroDocumento);
+  const sinDecimal = quitarDecimalDeExcel(numeroTexto);
   if (!numeroTexto) falta("el número de documento");
-  else if (tipo && !numeroDocumentoValido(tipo, numeroTexto))
-    problemas.push("El número de documento no tiene el formato de su tipo.");
+  else if ("decimales" in sinDecimal)
+    problemas.push("El número de documento tiene decimales: escríbelo sin ellos.");
+  else {
+    numeroTexto = sinDecimal.texto;
+    if (sinDecimal.quitado)
+      avisos.push(
+        "Se quitó el «.0» que Excel agregó al número de documento: revisa que esté bien.",
+      );
+    if (tipo && !numeroDocumentoValido(tipo, numeroTexto))
+      problemas.push(
+        tipo.pais === "EC" && /^\d{9}$/.test(numeroTexto)
+          ? "El número de documento no tiene el formato de su tipo: si empieza por 0, Excel pudo quitarlo (escríbelo como texto)."
+          : "El número de documento no tiene el formato de su tipo.",
+      );
+  }
 
   const nombres = limpiarEspacios(v.nombres);
   const apellidos = limpiarEspacios(v.apellidos);
@@ -206,6 +239,8 @@ export function validarFila(
 
   const correo = normalizarCorreo(v.correo ?? "");
   if (!correo) falta("el correo");
+  else if (/\s/.test((v.correo ?? "").trim()))
+    problemas.push("El correo tiene espacios: corrígelo en el Excel.");
   else if (!correoValido(correo)) problemas.push("El correo no tiene un formato válido.");
   else {
     const sugerido = sugerenciaCorreo(correo);
@@ -226,6 +261,9 @@ export function validarFila(
     avisos.push("El celular alterno es igual al celular: no se guarda.");
     celularAlterno = null;
   }
+  const indicativo = pais ? `+${CELULAR_POR_PAIS[pais].indicativo}` : null;
+  if (indicativo && [celular, celularAlterno].some((c) => c && !c.startsWith(indicativo)))
+    avisos.push("El celular es de un país distinto al de la Ciudad: revisa el indicativo.");
 
   const fechaNacimiento = limpiarEspacios(v.fechaNacimiento);
   if (!fechaNacimiento) falta("la fecha de nacimiento");
@@ -314,6 +352,7 @@ export function revisarFilas(
   const paisDeTipo = new Map(contexto.tipos.map((t) => [t.id, t.pais]));
   const documentos = new Map<string, number>();
   const correos = new Map<string, number>();
+  const celulares = new Map<string, number>();
   return filas.map((cruda) => {
     const { datos, problemas, avisos } = validarFila(contexto, cruda, opciones, hoy);
     const base = {
@@ -338,6 +377,14 @@ export function revisarFilas(
     if (filaCorreo !== undefined)
       duplicados.push(`El correo se repite en el archivo (fila ${filaCorreo}).`);
     else correos.set(datos.correo, cruda.fila);
+    // El celular puede repetirse (hermanos con el celular de un acudiente): solo se avisa.
+    const filaCelular = celulares.get(datos.celular);
+    if (filaCelular === undefined) celulares.set(datos.celular, cruda.fila);
+    else
+      base.avisos = [
+        ...avisos,
+        `El celular se repite en el archivo (fila ${filaCelular}): revisa que sea el correcto.`,
+      ];
 
     return duplicados.length > 0
       ? { ...base, estado: "duplicada", problemas: duplicados }
@@ -356,7 +403,8 @@ const NOMBRE_CAMPO: Record<string, string> = {
 /**
  * Combina la revisión con lo que la base sabe de cada fila válida:
  * - persona que ya existe (mismo tipo y número): se reutiliza sin cambiar sus datos y se avisa qué
- *   campos del Excel difieren; si ya está inscrita en la cohorte, es duplicada;
+ *   campos del Excel difieren; si ya está inscrita en la cohorte, es duplicada; si es de otro programa
+ *   (fuera del alcance), solo se reutiliza cuando nombres, apellidos y fecha de nacimiento coinciden;
  * - persona nueva: el mismo número con otro tipo del mismo país o el correo de otra persona la vuelven
  *   duplicada (documento y correo son únicos); el celular de otra persona solo se avisa (decisión 0007).
  */
@@ -372,6 +420,12 @@ export function aplicarVerificacion(
     const problemas: string[] = [];
     if (v.personaExistente) {
       if (v.yaInscrita) problemas.push("La persona ya está inscrita en esta cohorte.");
+      else if (v.fueraDeAlcance && !v.coincide)
+        problemas.push(
+          "El documento ya es de una persona de otro programa con otros nombres o fecha de nacimiento: pide al superadministrador que lo revise.",
+        );
+      else if (v.fueraDeAlcance)
+        avisos.push("La persona ya existe en otro programa: se crea solo su inscripción.");
       else {
         avisos.push("La persona ya existe en la plataforma: se crea solo su inscripción.");
         if (v.difiere.length > 0)

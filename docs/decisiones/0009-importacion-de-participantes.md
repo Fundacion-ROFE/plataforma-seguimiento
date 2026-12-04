@@ -50,8 +50,12 @@ El navegador nunca manda filas ya validadas: el servidor no confía en lo que re
 - **Tipo de documento.** Se acepta por código (`CC`) o por nombre.
 - **Correo.** La sugerencia de dominio (`gmial.com` → `gmail.com`) es un aviso: no se corrige sola.
 - **Celular.** Se interpreta con el país de la fila. Un celular que ya tiene otra persona solo se avisa (decisión 0007).
-- **Persona que ya existe** (mismo tipo y número): se reutiliza y se crea solo su inscripción. No se sobrescriben sus datos; se avisa qué campos del Excel difieren.
-- **Máximo 5.000 filas y 5 MB.** El límite de las Server Actions queda en 6 MB (`next.config.ts`).
+- **Persona que ya existe** (mismo tipo y número): se reutiliza y se crea solo su inscripción. No se sobrescriben sus datos.
+  - **En el alcance** de quien importa (superadministrador, o persona con una inscripción en una cohorte del programa que administra): se avisa qué campos del Excel difieren.
+  - **Fuera del alcance** (de otro programa): la base no dice en qué difieren sus datos. Solo se reutiliza si nombres, apellidos y fecha de nacimiento coinciden con el Excel; si no, la fila es duplicada y se remite al superadministrador. Así importar no sirve para traer a cualquier persona al programa propio.
+- **Documento.** Se quita el «.0» que Excel agrega a un número escrito como texto (con un aviso) y se rechazan los decimales. La cédula de Panamá se guarda sin ceros a la izquierda en el tomo y el asiento (`8-0123-004567` es `8-123-4567`).
+- **Correo con espacios** dentro o con un punto al inicio o al final de la parte local: es un error, no se corrige solo.
+- **Máximo 5.000 filas y 5 MB.** El límite de las Server Actions queda en 6 MB (`next.config.ts`). Antes de cargar el libro, `src/shared/excel/zip-seguro.ts` revisa el ZIP sin descomprimirlo entero: como máximo 50 MB descomprimidos, 1.000 entradas y 20.000 filas en todas las hojas, sin ZIP64. El lector recorre solo las filas que existen.
 - **Columnas "Usuario Q10" y "Contraseña Q10".** Se reconocen solo para avisar que se ignoran: el lector nunca copia sus valores. Las credenciales cifradas llegan con su propia historia.
 - **Fila de ejemplo.** La fila de ejemplo ficticia de la plantilla se ignora con un aviso.
 
@@ -62,6 +66,11 @@ El disparador `privado.validar_documento_unico` corre antes de insertar o de cam
 ### Quién importa
 
 Importan el superadministrador y el administrador del programa de la cohorte. Las funciones (`security definer`) lo comprueban con `privado.puede_importar`. Además:
+
+- **Límite de uso.** `verificar_importacion` e `importar_participantes` dicen si un documento, correo o celular ya existe. Para que no sirvan para recorrer documentos ajenos, cada persona revisa como máximo 50.000 filas por hora (una importación de 5.000 filas usa 15.000: vista previa, confirmación y guardado). Cada uso queda en la auditoría (`uso_importacion`) con la cohorte y el número de filas, sin datos de las filas.
+- **Lotes sin repetidos.** La base rechaza un lote que repite documento (mismo número en el mismo país) o correo.
+- **Errores sin detalle.** Si una fila falla, `importar_participantes` no guarda nada y devuelve solo el código y la fila (`{error, fila}`), sin el mensaje de Postgres, que trae valores de la fila.
+- **Cohorte cerrada en paralelo.** La importación lee la cohorte con `for share`: no se puede cerrar mientras guarda.
 
 - `cohortes_para_importar` lista solo las cohortes no cerradas en las que la sesión puede importar.
 - Una cohorte cerrada no recibe participantes.
@@ -98,7 +107,7 @@ El script cumple estas reglas de seguridad:
   - Nada se guarda sin una vista previa confirmada, y no se guarda dos veces.
   - Las altas de personas no pueden dejar un documento repetido entre tipos del mismo país.
 - **Lo que se acepta:**
-  - `verificar_importacion` dice, para un documento, correo o celular, si ya existe en la plataforma (sí o no, y qué campos difieren), aunque la persona esté fuera del programa de quien importa. Lo usa solo quien administra un programa, nunca devuelve los datos de esa persona, y es lo mínimo para no crear duplicados.
+  - `verificar_importacion` dice, para un documento, correo o celular, si ya existe en la plataforma (sí o no), aunque la persona esté fuera del programa de quien importa; de esa persona, solo si nombres, apellidos y fecha de nacimiento coinciden. Lo usa solo quien administra un programa, con el límite de uso, nunca devuelve los datos de esa persona, y es lo mínimo para no crear duplicados (pendiente de HU-04 en `docs/pendientes-seguridad.md`).
   - Validar 5.000 filas en el servidor toma unos segundos.
 - **Pendiente:**
   - Las credenciales de Q10 (cifradas, con registro de cada consulta, RF-63).

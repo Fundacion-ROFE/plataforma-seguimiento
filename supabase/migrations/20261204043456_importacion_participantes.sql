@@ -140,6 +140,12 @@ begin
      and not exists (select 1 from public.aliados a where a.id = new.aliado_id and a.activo) then
     raise exception 'El aliado no existe o no está activo.' using errcode = '23514';
   end if;
+
+  if new.grupo_id is not null
+     and (tg_op = 'INSERT' or new.grupo_id is distinct from old.grupo_id)
+     and not exists (select 1 from public.grupos g where g.id = new.grupo_id and g.activo) then
+    raise exception 'El grupo no está activo.' using errcode = '23514';
+  end if;
   return new;
 end;
 $$;
@@ -147,8 +153,16 @@ $$;
 revoke all on function privado.validar_inscripcion() from public, anon, authenticated;
 
 create trigger inscripciones_validar
-  before insert or update of monitor_sede_id, aliado_id, cohorte_id, sede_id on public.inscripciones
+  before insert or update of monitor_sede_id, aliado_id, grupo_id, cohorte_id, sede_id
+  on public.inscripciones
   for each row execute function privado.validar_inscripcion();
+
+-- Largos máximos de los datos de la persona (los mismos que valida la aplicación).
+alter table public.personas add constraint personas_largos check (
+  char_length(nombres) <= 120 and char_length(apellidos) <= 120
+  and (grado is null or char_length(grado) <= 30)
+  and (institucion is null or char_length(institucion) <= 200)
+);
 
 -- ===================================================================================================
 -- Autorización de la importación: superadministrador o administrador del programa de la cohorte
@@ -168,6 +182,88 @@ as $$
 $$;
 
 revoke all on function privado.puede_importar(uuid) from public, anon, authenticated;
+
+-- Una persona está en el alcance de quien importa si es superadministrador o si la persona tiene una
+-- inscripción en una cohorte que administra. Fuera del alcance, la vista previa no dice en qué difieren
+-- sus datos y la importación solo la reutiliza si nombres, apellidos y fecha de nacimiento coinciden.
+create function privado.persona_en_alcance_importacion(p_persona_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce((select privado.es_superadministrador()), false)
+    or exists (
+      select 1 from public.inscripciones i
+      where i.persona_id = p_persona_id
+        and i.cohorte_id = any (coalesce((select privado.cohortes_que_administra()), '{}'::uuid[]))
+    );
+$$;
+
+revoke all on function privado.persona_en_alcance_importacion(uuid) from public, anon, authenticated;
+
+-- Un lote no repite documento (mismo número en el mismo país, con cualquier tipo) ni correo: la base lo
+-- exige aunque la aplicación ya marca esas filas como duplicadas.
+create function privado.filas_importacion_repetidas(p_filas jsonb)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with f as (
+    select x.tipo_documento_id, x.numero_documento, x.correo
+    from jsonb_to_recordset(p_filas) as x (tipo_documento_id uuid, numero_documento text, correo text)
+  )
+  select exists (
+    select 1 from f join public.tipos_documento t on t.id = f.tipo_documento_id
+    group by t.pais_id, f.numero_documento having count(*) > 1
+  ) or exists (
+    select 1 from f where f.correo is not null group by f.correo having count(*) > 1
+  );
+$$;
+
+revoke all on function privado.filas_importacion_repetidas(jsonb) from public, anon, authenticated;
+
+-- Límite de uso: verificar e importar dicen si un documento, correo o celular ya existe en la plataforma.
+-- Para que no sirvan para recorrer documentos ajenos, cada persona revisa como máximo 50.000 filas por
+-- hora (una importación de 5.000 filas usa 15.000: vista previa, confirmación y guardado). El uso queda
+-- en la auditoría, sin datos de las filas.
+alter table public.auditoria drop constraint auditoria_accion_valida;
+alter table public.auditoria add constraint auditoria_accion_valida
+  check (accion in ('insercion', 'actualizacion', 'correccion_rechazada', 'uso_importacion'));
+
+create index auditoria_uso_importacion on public.auditoria (usuario_id, fecha)
+  where accion = 'uso_importacion';
+
+create function privado.registrar_uso_importacion(p_cohorte_id uuid, p_filas integer)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  usadas bigint;
+begin
+  -- Un candado por persona: dos pestañas a la vez no se saltan el límite.
+  perform pg_advisory_xact_lock(hashtextextended('uso_importacion:' || (select auth.uid())::text, 0));
+  select coalesce(sum((a.despues ->> 'filas')::integer), 0) into usadas
+  from public.auditoria a
+  where a.accion = 'uso_importacion'
+    and a.usuario_id = (select auth.uid())
+    and a.fecha > now() - interval '1 hour';
+  if usadas + p_filas > 50000 then
+    raise exception 'Revisaste demasiadas filas en la última hora: espera un rato e inténtalo de nuevo.'
+      using errcode = '54000';
+  end if;
+  insert into public.auditoria (tabla, registro_id, accion, usuario_id, despues)
+  values ('importaciones', p_cohorte_id::text, 'uso_importacion', (select auth.uid()),
+          jsonb_build_object('filas', p_filas));
+end;
+$$;
+
+revoke all on function privado.registrar_uso_importacion(uuid, integer) from public, anon, authenticated;
 
 -- ===================================================================================================
 -- Cohortes en las que la sesión puede importar (no cerradas), para elegirla en la pantalla
@@ -253,13 +349,14 @@ comment on function public.contexto_importacion(uuid) is
   'Cohorte, Ciudades, grupos, tipos de documento, aliados y monitores para validar una importación.';
 
 -- ===================================================================================================
--- Vista previa: qué ya existe en la plataforma. Responde por fila solo sí o no y qué campos difieren de
--- la persona registrada, sin devolver datos de otras personas (que pueden estar fuera del alcance).
+-- Vista previa: qué ya existe en la plataforma. Responde por fila solo sí o no, sin devolver datos de
+-- otras personas. Qué campos difieren se dice solo de las personas en el alcance de quien importa; de
+-- las demás, solo si nombres, apellidos y fecha de nacimiento coinciden con el Excel. Cuenta para el
+-- límite de uso (por eso no es stable: registra el uso en la auditoría).
 -- ===================================================================================================
 create function public.verificar_importacion(p_cohorte_id uuid, p_filas jsonb)
 returns jsonb
 language plpgsql
-stable
 security definer
 set search_path = ''
 as $$
@@ -270,11 +367,20 @@ begin
   if jsonb_typeof(p_filas) <> 'array' or jsonb_array_length(p_filas) > 5000 then
     raise exception 'Una importación tiene como máximo 5.000 filas.' using errcode = '54000';
   end if;
+  if privado.filas_importacion_repetidas(p_filas) then
+    raise exception 'Las filas repiten un documento o un correo.' using errcode = '22023';
+  end if;
+  perform privado.registrar_uso_importacion(p_cohorte_id, jsonb_array_length(p_filas));
 
   return coalesce((
     select jsonb_agg(jsonb_build_object(
       'fila', f.fila,
       'personaExistente', p.id is not null,
+      'fueraDeAlcance', p.id is not null and not a.en_alcance,
+      'coincide', p.id is not null
+        and lower(f.nombres) = lower(p.nombres)
+        and lower(f.apellidos) = lower(p.apellidos)
+        and f.fecha_nacimiento is not distinct from p.fecha_nacimiento,
       'yaInscrita', p.id is not null and exists (
         select 1 from public.inscripciones i where i.persona_id = p.id and i.cohorte_id = p_cohorte_id
       ),
@@ -295,7 +401,7 @@ begin
         where o.id is distinct from p.id
           and (o.celular in (f.celular, f.celular_alterno) or o.celular_alterno in (f.celular, f.celular_alterno))
       ),
-      'difiere', case when p.id is null then '[]'::jsonb else to_jsonb(array_remove(array[
+      'difiere', case when p.id is null or not a.en_alcance then '[]'::jsonb else to_jsonb(array_remove(array[
         case when f.nombres is distinct from p.nombres then 'nombres' end,
         case when f.apellidos is distinct from p.apellidos then 'apellidos' end,
         case when f.correo is distinct from p.correo then 'correo' end,
@@ -309,17 +415,24 @@ begin
     )
     left join public.personas p
       on p.tipo_documento_id = f.tipo_documento_id and p.numero_documento = f.numero_documento
+    cross join lateral (
+      select p.id is not null and privado.persona_en_alcance_importacion(p.id) as en_alcance
+    ) a
   ), '[]');
 end;
 $$;
 
 comment on function public.verificar_importacion(uuid, jsonb) is
-  'Vista previa de una importación: por fila, si la persona ya existe, ya está inscrita o choca con otra. No guarda nada.';
+  'Vista previa de una importación: por fila, si la persona ya existe, ya está inscrita o choca con otra. Solo registra el uso.';
 
 -- ===================================================================================================
 -- Importar: todo en una transacción. Reutiliza a la persona que ya existe (mismo tipo y número) sin
--- cambiar sus datos y crea su inscripción. Las reglas las vuelve a exigir la base (restricciones y
--- disparadores), aunque la aplicación ya las validó.
+-- cambiar sus datos y crea su inscripción; si está fuera del alcance de quien importa, solo cuando
+-- nombres, apellidos y fecha de nacimiento coinciden. Las reglas las vuelve a exigir la base
+-- (restricciones y disparadores), aunque la aplicación ya las validó.
+--
+-- Si una fila falla no guarda nada y devuelve {error, fila} en lugar de lanzar el error: así el uso
+-- queda registrado para el límite y el mensaje de Postgres (que trae valores de la fila) no sale.
 -- ===================================================================================================
 create function public.importar_participantes(p_cohorte_id uuid, p_filas jsonb)
 returns jsonb
@@ -332,6 +445,7 @@ declare
   actual integer;
   lote uuid;
   persona uuid;
+  estado_cohorte public.estado_cohorte;
   creadas integer := 0;
   reutilizadas integer := 0;
   inscritas integer := 0;
@@ -339,13 +453,19 @@ begin
   if not privado.puede_importar(p_cohorte_id) then
     raise exception 'La cohorte no existe o no puedes importar en ella.' using errcode = 'P0002';
   end if;
-  if exists (select 1 from public.cohortes c where c.id = p_cohorte_id and c.estado = 'cerrada') then
+  -- "for share": la cohorte no se puede cerrar mientras esta importación guarda.
+  select c.estado into estado_cohorte from public.cohortes c where c.id = p_cohorte_id for share;
+  if estado_cohorte = 'cerrada' then
     raise exception 'La cohorte está cerrada: no se importan participantes.' using errcode = '55000';
   end if;
   if jsonb_typeof(p_filas) <> 'array' or jsonb_array_length(p_filas) = 0
      or jsonb_array_length(p_filas) > 5000 then
     raise exception 'Una importación tiene de 1 a 5.000 filas.' using errcode = '54000';
   end if;
+  if privado.filas_importacion_repetidas(p_filas) then
+    raise exception 'Las filas repiten un documento o un correo.' using errcode = '22023';
+  end if;
+  perform privado.registrar_uso_importacion(p_cohorte_id, jsonb_array_length(p_filas));
 
   begin
     insert into public.importaciones (cohorte_id, usuario_id)
@@ -383,6 +503,15 @@ begin
         )
         returning id into persona;
         creadas := creadas + 1;
+      elsif not privado.persona_en_alcance_importacion(persona) and not exists (
+        select 1 from public.personas p
+        where p.id = persona
+          and lower(p.nombres) = lower(f.nombres)
+          and lower(p.apellidos) = lower(f.apellidos)
+          and p.fecha_nacimiento is not distinct from f.fecha_nacimiento
+      ) then
+        raise exception 'El documento ya es de una persona de otro programa con otros datos.'
+          using errcode = '23505';
       else
         reutilizadas := reutilizadas + 1;
       end if;
@@ -399,12 +528,12 @@ begin
     where id = lote;
     perform set_config('plataforma.motivo', '', true);
   exception when others then
-    -- Una sola subtransacción para todo el lote: si una fila falla, no queda nada. El mensaje dice la
-    -- fila y la regla, sin el detalle de Postgres (que trae los valores de la fila).
+    -- Una sola subtransacción para todo el lote: si una fila falla, no queda nada del lote (sí el
+    -- registro de uso, que está fuera). Solo el código y la fila, sin el detalle de Postgres.
     if actual is null then
       raise;
     end if;
-    raise exception 'Fila %: %', actual, sqlerrm using errcode = sqlstate;
+    return jsonb_build_object('error', sqlstate, 'fila', actual);
   end;
 
   return jsonb_build_object(

@@ -97,10 +97,20 @@ export function mapearSeguimiento(encabezados: readonly string[]): MapaSeguimien
 export const pareceEncabezadoSeguimiento = (celdas: readonly string[]) =>
   mapearSeguimiento(celdas).faltantes.length <= 2;
 
+/** Columnas que se leen de cada fila (las de Q10 nunca están aquí). */
+export const columnasLeidas = (mapa: MapaSeguimiento): number[] => [
+  ...new Set([...Object.values(mapa.indices), ...mapa.grados]),
+];
+
+/** Si "Grado" dice que ya terminó el colegio ("Ya soy bachiller", "Bachiller"). */
+const esBachiller = (grado: string) =>
+  ["ya soy bachiller", "bachiller", "soy bachiller"].includes(claveTexto(grado));
+
 /** Fecha como AAAA-MM-DD: de una fecha de Excel, un número de serie, "DD/MM/AAAA" o ya en ISO. */
 export function fechaIso(valor: unknown): string {
   if (typeof valor === "number" && valor > 0 && valor < 100000) {
-    return new Date(Date.UTC(1899, 11, 30) + Math.round(valor) * 86_400_000)
+    // La parte decimal es la hora: se descarta (una fecha con hora de la tarde no pasa al día siguiente).
+    return new Date(Date.UTC(1899, 11, 30) + Math.floor(valor) * 86_400_000)
       .toISOString()
       .slice(0, 10);
   }
@@ -126,7 +136,8 @@ export type FilaConvertida = { cruda: FilaCruda; cerosRecuperados: boolean };
  * - números de Excel (documento y celulares) a texto, sin ".0" y sin notación científica;
  * - si el documento venía como número y su tipo tiene longitud fija, recupera los ceros a la izquierda
  *   que Excel quitó (cédulas de Ecuador que empiezan por 0);
- * - "Grado" mezcla el grado con "Ya soy bachiller": de ahí sale la situación escolar;
+ * - "Grado" mezcla el grado con "Ya soy bachiller": de ahí sale la situación escolar (solo esa
+ *   frase o "Bachiller"; otro texto queda como grado y la validación lo revisa);
  * - el país se deduce de la Ciudad; programa y cohorte vienen de los parámetros;
  * - ruta y monitor de ciudad quedan vacíos (la hoja no los trae).
  */
@@ -141,7 +152,7 @@ export function convertirFila(
   const { indices } = mapa;
 
   const grado = mapa.grados.map(texto).find((g) => g !== "") ?? "";
-  const bachiller = claveTexto(grado).includes("bachiller");
+  const bachiller = esBachiller(grado);
   const ciudad = texto(indices.ciudad);
   const pais = parametros.paisDeCiudad(ciudad) ?? "";
   const tipo = texto(indices.tipo);

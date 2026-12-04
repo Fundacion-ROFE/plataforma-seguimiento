@@ -144,4 +144,24 @@ describe("leerPlantillaExcel", () => {
       motivo: "vacio",
     });
   });
+
+  it("una celda suelta al final de la hoja no hace recorrer el millón de filas", async () => {
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet("Plantilla importación");
+    ws.getRow(4).values = ENCABEZADOS;
+    ws.getRow(5).values = DATO as ExcelJS.CellValue[];
+    ws.getCell("A1048576").value = " ";
+    const inicio = Date.now();
+    const r = await leerPlantillaExcel((await wb.xlsx.writeBuffer()) as ArrayBuffer);
+    expect(Date.now() - inicio).toBeLessThan(3_000);
+    expect(r.ok && r.filas.map((f) => f.fila)).toEqual([5]);
+  });
+
+  it("rechaza más de 5.000 filas", async () => {
+    const filas = Array.from({ length: 5_001 }, () => DATO);
+    expect(await leerPlantillaExcel(await libro([ENCABEZADOS, ...filas]))).toEqual({
+      ok: false,
+      motivo: "demasiadas",
+    });
+  });
 });

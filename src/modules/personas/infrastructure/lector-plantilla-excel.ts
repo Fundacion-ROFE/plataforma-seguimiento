@@ -1,6 +1,7 @@
 import ExcelJS from "exceljs";
 
 import { textoCelda } from "@/shared/excel/celdas";
+import { comprobarXlsx } from "@/shared/excel/zip-seguro";
 
 import {
   MAXIMO_FILAS,
@@ -16,6 +17,7 @@ import {
 // Lee el Excel de la plantilla de importación (HU-04) con ExcelJS. Solo copia las columnas de la
 // plantilla: los valores de "Usuario Q10" y "Contraseña Q10" nunca se leen ni se guardan en memoria,
 // en la base ni en los registros. Usa la hoja "Plantilla importación" o, si no está, la primera.
+// Antes de cargarlo, comprobarXlsx revisa que no esconda una bomba zip ni demasiadas filas.
 
 const HOJA_PLANTILLA = claveTexto("Plantilla importación");
 /** Filas donde se busca el encabezado (la plantilla lo tiene en la 4). */
@@ -30,6 +32,8 @@ function celdas(fila: ExcelJS.Row): string[] {
 }
 
 export async function leerPlantillaExcel(archivo: ArrayBuffer): Promise<LecturaPlantilla> {
+  const comprobacion = comprobarXlsx(archivo);
+  if (!comprobacion.ok) return comprobacion;
   const libro = new ExcelJS.Workbook();
   try {
     await libro.xlsx.load(archivo);
@@ -56,22 +60,25 @@ export async function leerPlantillaExcel(archivo: ArrayBuffer): Promise<LecturaP
 
   const filas: FilaCruda[] = [];
   let filaEjemploIgnorada = false;
-  for (let n = filaEncabezado + 1; n <= hoja.rowCount; n++) {
-    const fila = hoja.getRow(n);
+  let demasiadas = false;
+  // Solo las filas que existen: una celda suelta en la fila 1.048.576 no hace recorrer el millón.
+  hoja.eachRow({ includeEmpty: false }, (fila, n) => {
+    if (n <= filaEncabezado || demasiadas) return;
     const valores: FilaCruda["valores"] = {};
     for (const [campo, indice] of indices) {
       const texto = textoCelda(fila.getCell(indice + 1).value);
       if (texto) valores[campo] = texto;
     }
-    if (Object.keys(valores).length === 0) continue;
+    if (Object.keys(valores).length === 0) return;
     const cruda = { fila: n, valores };
     if (esFilaDeEjemplo(cruda)) {
       filaEjemploIgnorada = true;
-      continue;
+      return;
     }
-    if (filas.length === MAXIMO_FILAS) return { ok: false, motivo: "demasiadas" };
-    filas.push(cruda);
-  }
+    if (filas.length === MAXIMO_FILAS) demasiadas = true;
+    else filas.push(cruda);
+  });
+  if (demasiadas) return { ok: false, motivo: "demasiadas" };
   if (filas.length === 0) return { ok: false, motivo: "vacio" };
   return { ok: true, filas, columnasQ10: mapa.columnasQ10, filaEjemploIgnorada };
 }

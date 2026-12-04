@@ -70,6 +70,8 @@ class RepoEnMemoria implements RepositorioImportacion {
       documentoOtroTipo: false,
       correoDeOtra: false,
       celularDeOtra: false,
+      fueraDeAlcance: false,
+      coincide: false,
       difiere: [],
     }));
   resultado: ResultadoImportacionRepositorio | null = null;
@@ -236,6 +238,8 @@ describe("confirmarImportacion", () => {
         documentoOtroTipo: false,
         correoDeOtra: false,
         celularDeOtra: false,
+        fueraDeAlcance: false,
+        coincide: false,
         difiere: [],
       }));
     const r = await confirmarImportacion(deps, ADMIN, {

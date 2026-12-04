@@ -19,13 +19,27 @@ export type ResultadoImportacionRepositorio =
       fila?: number;
     };
 
+/**
+ * La persona revisó demasiadas filas en la última hora (límite de uso de la base: verificar e importar
+ * dicen si un documento ya existe, y el límite evita que sirvan para recorrer documentos ajenos).
+ */
+export class LimiteDeUsoImportacion extends Error {
+  constructor() {
+    super("[personas] Límite de uso de la importación");
+    this.name = "LimiteDeUsoImportacion";
+  }
+}
+
 /** Importación con la sesión de quien importa: la base decide si puede y guarda todo o nada. */
 export interface RepositorioImportacion {
   /** Cohortes no cerradas en las que la sesión puede importar. Lanza un error si falla. */
   cohortes(): Promise<CohorteParaImportar[]>;
   /** Catálogos de la cohorte, o null si no existe o la sesión no puede importar en ella. */
   contexto(cohorteId: string): Promise<ContextoImportacion | null>;
-  /** Lo que la base sabe de cada fila. No guarda nada. Lanza un error si falla. */
+  /**
+   * Lo que la base sabe de cada fila. No guarda datos (solo registra el uso). Lanza
+   * LimiteDeUsoImportacion si se pasó el límite de uso, u otro error si falla.
+   */
   verificar(cohorteId: string, filas: readonly FilaNormalizada[]): Promise<VerificacionFila[]>;
   /** Guarda las filas en una sola transacción: si una falla, no se guarda ninguna. */
   importar(

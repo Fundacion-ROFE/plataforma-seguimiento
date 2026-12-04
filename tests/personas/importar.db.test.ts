@@ -20,7 +20,8 @@ import { alcanceDe, prepararAlcance, type AlcancePrueba } from "../soporte/alcan
 // HU-04 contra Supabase local real, con el lector de Excel, los casos de uso y la sesión de cada rol
 // (clave publicable, como el navegador). Criterio: "muestra filas válidas, duplicadas y con error antes
 // de guardar; nada se guarda sin confirmar". Además: la persona que ya existe se reutiliza sin cambiar
-// sus datos, las columnas de Q10 nunca llegan a la base y confirmar dos veces no duplica nada.
+// sus datos, una persona de otro programa con otros datos no se inscribe, las columnas de Q10 nunca
+// llegan a la base y confirmar dos veces no duplica nada.
 // Personas, cuentas y programa ficticios, únicos por corrida.
 
 const { url, clavePublicable, claveSecreta, urlBase } = inject("supabaseLocal");
@@ -38,6 +39,7 @@ const digitos = (n: number) =>
 const nueva1 = { documento: `9${digitos(9)}`, correo: `nueva1.${sufijo}@db-prueba.test` };
 const nueva2 = { documento: `9${digitos(9)}`, correo: `nueva2.${sufijo}@db-prueba.test` };
 const existente = { documento: `9${digitos(9)}`, correo: `existente.${sufijo}@db-prueba.test` };
+const ajena = { documento: `9${digitos(9)}`, correo: `ajena.${sufijo}@db-prueba.test` };
 
 let alcance: AlcancePrueba;
 let base: Client;
@@ -83,7 +85,10 @@ const archivo = (): ArchivoSubido => ({
   bytes: async () => excel.slice(0),
 });
 
-/** El Excel de la plantilla con 5 filas: 3 válidas, 1 duplicada en el archivo y 1 con error. */
+/**
+ * El Excel de la plantilla con 6 filas: 3 válidas, 1 duplicada en el archivo, 1 con error y 1 de una
+ * persona de otro programa con otros datos (duplicada).
+ */
 async function prepararExcel(): Promise<ArrayBuffer> {
   const libro = new ExcelJS.Workbook();
   const hoja = libro.addWorksheet("Plantilla importación");
@@ -129,6 +134,11 @@ async function prepararExcel(): Promise<ArrayBuffer> {
     "Con Error",
     "12345",
   );
+  hoja.getRow(10).values = fila(
+    { documento: ajena.documento, correo: `ajena-excel.${sufijo}@db-prueba.test` },
+    "Otro Nombre",
+    `3${digitos(9)}`,
+  );
   return (await libro.xlsx.writeBuffer()) as ArrayBuffer;
 }
 
@@ -159,13 +169,32 @@ beforeAll(async () => {
     `insert into public.grupos (cohorte_id, sede_id, codigo) values ($1, $2, 'BOG-01')`,
     [alcance.cohorteId, alcance.sedeId],
   );
-  // La persona que ya existe (sin inscripción en la cohorte), con otro nombre que el del Excel.
-  await base.query(
+  // La persona que ya existe, con otro nombre que el del Excel: inscrita en otra cohorte del mismo
+  // programa (está en el alcance del administrador), sin inscripción en la cohorte de la importación.
+  // La persona ajena no tiene inscripciones en el programa (fuera del alcance).
+  const personas = await base.query<{ id: string; correo: string }>(
     `insert into public.personas (tipo_documento_id, numero_documento, nombres, apellidos, correo)
-     select t.id, $1, 'Registrada', 'Ficticia', $2
-     from public.tipos_documento t join public.paises p on p.id = t.pais_id
-     where p.codigo = 'CO' and t.codigo = 'cc'`,
-    [existente.documento, existente.correo],
+     select t.id, d.numero, d.nombres, 'Ficticia', d.correo
+     from public.tipos_documento t join public.paises p on p.id = t.pais_id,
+          (values ($1, 'Registrada', $2), ($3, 'Ajena', $4)) as d (numero, nombres, correo)
+     where p.codigo = 'CO' and t.codigo = 'cc'
+     returning id, correo`,
+    [existente.documento, existente.correo, ajena.documento, ajena.correo],
+  );
+  await base.query(
+    `with otra as (
+       insert into public.cohortes (programa_id, anio, fecha_inicio, fecha_fin)
+       values ($1, 2031, '2031-03-01', '2031-11-29') returning id
+     ), enlace as (
+       insert into public.cohorte_sedes (cohorte_id, sede_id) select id, $2 from otra returning cohorte_id
+     )
+     insert into public.inscripciones (persona_id, cohorte_id, sede_id)
+     select $3, cohorte_id, $2 from enlace`,
+    [
+      alcance.programaId,
+      alcance.sedeId,
+      personas.rows.find((p) => p.correo === existente.correo)!.id,
+    ],
   );
   administracion = await cuentaCon("admin-importa", "administrador_programa");
   coordinacion = await cuentaCon("coordina-importa", "coordinador");
@@ -188,22 +217,27 @@ describe("HU-04 · importar participantes con vista previa", () => {
       { cohorteId: alcance.cohorteId, archivo: archivo() },
     );
     if (!r.ok) throw new Error(r.mensaje);
-    expect(r.vista.resumen).toEqual({ valida: 3, duplicada: 1, error: 1 });
+    expect(r.vista.resumen).toEqual({ valida: 3, duplicada: 2, error: 1 });
     expect(r.vista.filas.map((f) => [f.fila, f.estado])).toEqual([
       [5, "valida"],
       [6, "valida"],
       [7, "valida"],
       [8, "duplicada"],
       [9, "error"],
+      [10, "duplicada"],
     ]);
-    expect(r.vista.filas[2]!.avisos).toContain(
+    expect(r.vista.filas[2]!.avisos).toEqual([
       "La persona ya existe en la plataforma: se crea solo su inscripción.",
-    );
+      "Sus datos registrados difieren del Excel en: nombres, celular, fecha de nacimiento. No se sobrescriben.",
+    ]);
+    expect(r.vista.filas[5]!.problemas).toEqual([
+      "El documento ya es de una persona de otro programa con otros nombres o fecha de nacimiento: pide al superadministrador que lo revise.",
+    ]);
     expect(r.vista.avisos[0]).toContain("Usuario Q10 y Contraseña Q10 no se importan");
     expect(JSON.stringify(r.vista)).not.toContain(CLAVE_Q10);
     huella = r.vista.huella;
 
-    expect(await personasDeLaPrueba()).toBe(1);
+    expect(await personasDeLaPrueba()).toBe(2);
     expect(await inscripcionesDeLaCohorte()).toBe(0);
     expect(
       await contar(`select count(*) as n from public.importaciones where cohorte_id = $1`, [
@@ -224,7 +258,14 @@ describe("HU-04 · importar participantes con vista previa", () => {
       personasReutilizadas: 1,
       inscripcionesCreadas: 3,
     });
-    expect(await personasDeLaPrueba()).toBe(3);
+    expect(await personasDeLaPrueba()).toBe(4);
+    expect(
+      await contar(
+        `select count(*) as n from public.inscripciones i join public.personas p on p.id = i.persona_id
+         where i.cohorte_id = $1 and p.correo = $2`,
+        [alcance.cohorteId, ajena.correo],
+      ),
+    ).toBe(0);
     expect(
       await contar(
         `select count(*) as n from public.inscripciones
@@ -280,7 +321,7 @@ describe("HU-04 · importar participantes con vista previa", () => {
     );
     expect(r).toMatchObject({
       ok: false,
-      vista: { resumen: { valida: 0, duplicada: 4, error: 1 } },
+      vista: { resumen: { valida: 0, duplicada: 5, error: 1 } },
     });
     expect(await inscripcionesDeLaCohorte()).toBe(3);
   });
@@ -295,5 +336,15 @@ describe("HU-04 · importar participantes con vista previa", () => {
     expect(r).toEqual({ ok: false, mensaje: "Elige una cohorte en la que puedas importar." });
     const directo = await coordinacion.repo.importar(alcance.cohorteId, []);
     expect(directo).toMatchObject({ ok: false, motivo: "sin_permiso" });
+  });
+
+  it("cada vista previa y cada importación cuentan para el límite de uso, sin datos de las filas", async () => {
+    const { rows } = await base.query<{ filas: number[] }>(
+      `select array_agg((despues ->> 'filas')::int order by id) as filas from public.auditoria
+       where usuario_id = $1 and accion = 'uso_importacion'`,
+      [administracion.usuarioId],
+    );
+    // Vista previa (4 filas sin errores), confirmación (4, más 3 al guardar) y la segunda confirmación (4).
+    expect(rows[0]?.filas).toEqual([4, 4, 3, 4]);
   });
 });

@@ -1,23 +1,25 @@
 -- HU-04 · Importar participantes: quién importa, vista previa sin escritura, todo o nada, persona
--- existente reutilizada sin cambiar sus datos, monitor de ciudad y aliado válidos, duplicado de documento
--- en toda alta (pendiente #1 de HU-06), cohorte cerrada, límite de filas, traza y RLS de importaciones.
+-- existente reutilizada sin cambiar sus datos (y, fuera del alcance, solo si coincide), monitor de ciudad,
+-- aliado y grupo válidos, duplicado de documento en toda alta (pendiente #1 de HU-06), filas repetidas,
+-- límite de uso, cohorte cerrada, límite de filas, traza y RLS de importaciones.
 -- Usa sus propios usuarios, programas, cohortes y personas ficticios; las sedes y los tipos de documento
 -- vienen de los datos iniciales. Todo se deshace al final.
 begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(45);
+select plan(63);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Datos ficticios
 -- ---------------------------------------------------------------------------------------------------
 -- 01 superadministrador · 02 admin del programa A · 03 coordinador A/BOG · 04 monitor de sede A/BOG
 -- 05 admin del programa B · 06 monitor de sede A/MED · 07 monitor de sede A/BOG con el rol retirado
+-- 08 consulta del programa A · 09 admin del programa A con el usuario desactivado
 insert into auth.users (id, email, aud, role)
 select ('66666666-0000-4000-a000-0000000000' || n)::uuid, 'u' || n || '@importacion.pgtap.test',
        'authenticated', 'authenticated'
-from unnest(array['01', '02', '03', '04', '05', '06', '07']) as n;
+from unnest(array['01', '02', '03', '04', '05', '06', '07', '08', '09']) as n;
 
 insert into public.usuarios (id, correo, nombre)
 select id, email, 'Prueba ' || split_part(email, '@', 1)
@@ -72,9 +74,20 @@ create function pg_temp.fila(
     'ruta', ruta, 'monitor_sede_id', monitor
   );
 $$;
+-- Resultado de la vista previa para una fila (en el orden de las claves de verificar_importacion).
+create function pg_temp.v(
+  n integer, existente boolean default false, inscrita boolean default false, otro_tipo boolean default false,
+  correo_otra boolean default false, celular_otra boolean default false, difiere jsonb default '[]',
+  fuera boolean default false, coincide boolean default false
+) returns jsonb language sql as $$
+  select jsonb_build_object('fila', n, 'personaExistente', existente, 'fueraDeAlcance', fuera,
+    'coincide', coincide, 'yaInscrita', inscrita, 'documentoOtroTipo', otro_tipo,
+    'correoDeOtra', correo_otra, 'celularDeOtra', celular_otra, 'difiere', difiere);
+$$;
 grant execute on function pg_temp.sede(text), pg_temp.tipo(text, text), pg_temp.a1(), pg_temp.grupo(text),
   pg_temp.aliado(text), pg_temp.u(text),
-  pg_temp.fila(integer, text, text, text, uuid, text, text, uuid, text, text, text)
+  pg_temp.fila(integer, text, text, text, uuid, text, text, uuid, text, text, text),
+  pg_temp.v(integer, boolean, boolean, boolean, boolean, boolean, jsonb, boolean, boolean)
   to authenticated;
 
 insert into public.cohorte_sedes (cohorte_id, sede_id)
@@ -83,7 +96,9 @@ values
   (pg_temp.a1(), pg_temp.sede('MED')),
   ('77777777-0000-4000-a000-0000000000a2', pg_temp.sede('BOG'));
 insert into public.grupos (cohorte_id, sede_id, codigo)
-values (pg_temp.a1(), pg_temp.sede('BOG'), 'BOG-01'), (pg_temp.a1(), pg_temp.sede('MED'), 'MED-01');
+values (pg_temp.a1(), pg_temp.sede('BOG'), 'BOG-01'), (pg_temp.a1(), pg_temp.sede('MED'), 'MED-01'),
+       (pg_temp.a1(), pg_temp.sede('BOG'), 'BOG-99');
+update public.grupos set activo = false where codigo = 'BOG-99' and cohorte_id = pg_temp.a1();
 
 insert into public.aliados (nombre, activo) values ('Aliado pgTAP', true), ('Aliado pgTAP inactivo', false);
 
@@ -95,18 +110,32 @@ values
   (pg_temp.u('04'), 'monitor_sede', null, pg_temp.a1(), pg_temp.sede('BOG')),
   (pg_temp.u('05'), 'administrador_programa', '77777777-0000-4000-a000-00000000000b', null, null),
   (pg_temp.u('06'), 'monitor_sede', null, pg_temp.a1(), pg_temp.sede('MED')),
-  (pg_temp.u('07'), 'monitor_sede', null, pg_temp.a1(), pg_temp.sede('BOG'));
+  (pg_temp.u('07'), 'monitor_sede', null, pg_temp.a1(), pg_temp.sede('BOG')),
+  (pg_temp.u('08'), 'consulta', '77777777-0000-4000-a000-00000000000a', null, null),
+  (pg_temp.u('09'), 'administrador_programa', '77777777-0000-4000-a000-00000000000a', null, null);
 update public.roles_asignados set activo = false where usuario_id = pg_temp.u('07');
+update public.usuarios set activo = false where id = pg_temp.u('09');
 
--- E1: persona que ya existe (cédula), sin inscripción en a1 · E2: ya inscrita en a1
-insert into public.personas (id, tipo_documento_id, numero_documento, nombres, apellidos, correo, celular)
+-- E1: ya existe, inscrita en a2 (en el alcance del programa A), sin inscripción en a1
+-- E2: ya inscrita en a1 · E3, E4 y E5: sin inscripciones (fuera del alcance del admin del programa A);
+-- E3 tiene los mismos nombres, apellidos y fecha de nacimiento que pg_temp.fila; E5 no.
+insert into public.personas (id, tipo_documento_id, numero_documento, nombres, apellidos, correo, celular,
+                             fecha_nacimiento)
 values
   ('88888888-0000-4000-a000-0000000000e1', pg_temp.tipo('CO', 'cc'), '7780000001', 'Existente', 'Uno',
-   'e1@importacion.pgtap.test', '+573009990001'),
+   'e1@importacion.pgtap.test', '+573009990001', null),
   ('88888888-0000-4000-a000-0000000000e2', pg_temp.tipo('CO', 'cc'), '7780000002', 'Existente', 'Dos',
-   'e2@importacion.pgtap.test', '+573009990002');
+   'e2@importacion.pgtap.test', '+573009990002', null),
+  ('88888888-0000-4000-a000-0000000000e3', pg_temp.tipo('CO', 'cc'), '7780000003', 'Nombre', 'Prueba',
+   'e3@importacion.pgtap.test', '+573009990003', '2008-05-04'),
+  ('88888888-0000-4000-a000-0000000000e4', pg_temp.tipo('CO', 'cc'), '7780000004', 'Existente', 'Cuatro',
+   'e4@importacion.pgtap.test', '+573009990004', null),
+  ('88888888-0000-4000-a000-0000000000e5', pg_temp.tipo('CO', 'cc'), '7780000005', 'Ajena', 'Cinco',
+   'e5@importacion.pgtap.test', '+573009990005', '2001-01-01');
 insert into public.inscripciones (persona_id, cohorte_id, sede_id)
-values ('88888888-0000-4000-a000-0000000000e2', pg_temp.a1(), pg_temp.sede('BOG'));
+values
+  ('88888888-0000-4000-a000-0000000000e1', '77777777-0000-4000-a000-0000000000a2', pg_temp.sede('BOG')),
+  ('88888888-0000-4000-a000-0000000000e2', pg_temp.a1(), pg_temp.sede('BOG'));
 
 update public.cohortes set estado = 'en_curso' where id = '77777777-0000-4000-a000-0000000000a2';
 update public.cohortes set estado = 'cerrada' where id = '77777777-0000-4000-a000-0000000000a2';
@@ -129,7 +158,10 @@ select ok(
 select ok(
   not has_function_privilege('authenticated', 'privado.puede_importar(uuid)', 'EXECUTE')
   and not has_function_privilege('authenticated', 'privado.validar_documento_unico()', 'EXECUTE')
-  and not has_function_privilege('authenticated', 'privado.validar_inscripcion()', 'EXECUTE'),
+  and not has_function_privilege('authenticated', 'privado.validar_inscripcion()', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'privado.persona_en_alcance_importacion(uuid)', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'privado.filas_importacion_repetidas(jsonb)', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'privado.registrar_uso_importacion(uuid, integer)', 'EXECUTE'),
   'Las funciones de apoyo de la importación no se ejecutan desde la API'
 );
 select ok(
@@ -159,13 +191,45 @@ select throws_ok(
        jsonb_build_array(pg_temp.fila(1, '7780000101', 'n101@importacion.pgtap.test', '+573009990101'))) $$,
   'P0002', null, 'Coordinador: no importa'
 );
-reset role;
-
-select pg_temp.como('03');
-set local role authenticated;
 select is(
   (select count(*) from public.cohortes_para_importar()), 0::bigint,
   'Coordinador: no tiene cohortes para importar'
+);
+reset role;
+
+select pg_temp.como('04');
+set local role authenticated;
+select throws_ok(
+  $$ select public.verificar_importacion(pg_temp.a1(),
+       jsonb_build_array(pg_temp.fila(1, '7780000001', 'n101@importacion.pgtap.test', '+573009990101'))) $$,
+  'P0002', null, 'Monitor de sede: no verifica una importación'
+);
+select throws_ok(
+  $$ select public.importar_participantes(pg_temp.a1(),
+       jsonb_build_array(pg_temp.fila(1, '7780000101', 'n101@importacion.pgtap.test', '+573009990101'))) $$,
+  'P0002', null, 'Monitor de sede: no importa'
+);
+reset role;
+
+select pg_temp.como('08');
+set local role authenticated;
+select throws_ok(
+  $$ select public.verificar_importacion(pg_temp.a1(),
+       jsonb_build_array(pg_temp.fila(1, '7780000001', 'n101@importacion.pgtap.test', '+573009990101'))) $$,
+  'P0002', null, 'Consulta del programa: no verifica una importación'
+);
+select is(
+  (select count(*) from public.cohortes_para_importar()), 0::bigint,
+  'Consulta del programa: no tiene cohortes para importar'
+);
+reset role;
+
+select pg_temp.como('09');
+set local role authenticated;
+select throws_ok(
+  $$ select public.verificar_importacion(pg_temp.a1(),
+       jsonb_build_array(pg_temp.fila(1, '7780000001', 'n101@importacion.pgtap.test', '+573009990101'))) $$,
+  'P0002', null, 'Admin del programa con el usuario desactivado: no verifica una importación'
 );
 reset role;
 
@@ -217,28 +281,41 @@ select ok(
   ),
   'Contexto: los aliados inactivos no se ofrecen'
 );
+select ok(
+  not exists (
+    select 1 from jsonb_array_elements(public.contexto_importacion(pg_temp.a1()) -> 'grupos') g
+    where g ->> 'codigo' = 'BOG-99'
+  ),
+  'Contexto: los grupos inactivos no se ofrecen'
+);
 
 select is(
   public.verificar_importacion(pg_temp.a1(), jsonb_build_array(
     pg_temp.fila(1, '7780000101', 'n101@importacion.pgtap.test', '+573009990101'),
-    pg_temp.fila(2, '7780000001', 'e1@importacion.pgtap.test', '+573009990001', nombres => 'Otro'),
+    pg_temp.fila(2, '7780000001', 'n102@importacion.pgtap.test', '+573009990001', nombres => 'Otro'),
     pg_temp.fila(3, '7780000002', 'e2@importacion.pgtap.test', '+573009990002'),
-    pg_temp.fila(4, '7780000001', 'n104@importacion.pgtap.test', '+573009990104', tipo => pg_temp.tipo('CO', 'ti')),
+    pg_temp.fila(4, '7780000004', 'n104@importacion.pgtap.test', '+573009990104', tipo => pg_temp.tipo('CO', 'ti')),
     pg_temp.fila(5, '7780000105', 'e1@importacion.pgtap.test', '+573009990001')
   )),
   jsonb_build_array(
-    jsonb_build_object('fila', 1, 'personaExistente', false, 'yaInscrita', false, 'documentoOtroTipo', false,
-      'correoDeOtra', false, 'celularDeOtra', false, 'difiere', '[]'::jsonb),
-    jsonb_build_object('fila', 2, 'personaExistente', true, 'yaInscrita', false, 'documentoOtroTipo', false,
-      'correoDeOtra', false, 'celularDeOtra', false, 'difiere', '["nombres", "apellidos", "fecha_nacimiento"]'::jsonb),
-    jsonb_build_object('fila', 3, 'personaExistente', true, 'yaInscrita', true, 'documentoOtroTipo', false,
-      'correoDeOtra', false, 'celularDeOtra', false, 'difiere', '["nombres", "apellidos", "fecha_nacimiento"]'::jsonb),
-    jsonb_build_object('fila', 4, 'personaExistente', false, 'yaInscrita', false, 'documentoOtroTipo', true,
-      'correoDeOtra', false, 'celularDeOtra', false, 'difiere', '[]'::jsonb),
-    jsonb_build_object('fila', 5, 'personaExistente', false, 'yaInscrita', false, 'documentoOtroTipo', false,
-      'correoDeOtra', true, 'celularDeOtra', true, 'difiere', '[]'::jsonb)
+    pg_temp.v(1),
+    pg_temp.v(2, existente => true, difiere => '["nombres", "apellidos", "correo", "fecha_nacimiento"]'),
+    pg_temp.v(3, existente => true, inscrita => true, difiere => '["nombres", "apellidos", "fecha_nacimiento"]'),
+    pg_temp.v(4, otro_tipo => true),
+    pg_temp.v(5, correo_otra => true, celular_otra => true)
   ),
-  'Vista previa: nueva, existente con datos distintos, ya inscrita, mismo número con otro tipo y correo y celular de otra'
+  'Vista previa: nueva, existente en el alcance con datos distintos, ya inscrita, mismo número con otro tipo y correo y celular de otra'
+);
+select is(
+  public.verificar_importacion(pg_temp.a1(), jsonb_build_array(
+    pg_temp.fila(1, '7780000003', 'n103@importacion.pgtap.test', '+573009990103'),
+    pg_temp.fila(2, '7780000005', 'n105@importacion.pgtap.test', '+573009990105')
+  )),
+  jsonb_build_array(
+    pg_temp.v(1, existente => true, fuera => true, coincide => true),
+    pg_temp.v(2, existente => true, fuera => true, coincide => false)
+  ),
+  'Vista previa: de una persona fuera del alcance no dice en qué difiere, solo si coincide'
 );
 select is(
   (select count(*) from public.importaciones),
@@ -250,18 +327,49 @@ select throws_ok(
        (select jsonb_agg(jsonb_build_object('fila', n)) from generate_series(1, 5001) n)) $$,
   '54000', null, 'Vista previa: más de 5.000 filas se rechaza'
 );
+select throws_ok(
+  $$ select public.verificar_importacion(pg_temp.a1(), jsonb_build_array(
+       pg_temp.fila(1, '7780000301', 'n301@importacion.pgtap.test', '+573009990301'),
+       pg_temp.fila(2, '7780000301', 'n302@importacion.pgtap.test', '+573009990302', tipo => pg_temp.tipo('CO', 'ti'))
+     )) $$,
+  '22023', null, 'Vista previa: un lote que repite el documento (con otro tipo) se rechaza'
+);
+select throws_ok(
+  $$ select public.verificar_importacion(pg_temp.a1(), jsonb_build_array(
+       pg_temp.fila(1, '7780000303', 'repetido@importacion.pgtap.test', '+573009990303'),
+       pg_temp.fila(2, '7780000304', 'repetido@importacion.pgtap.test', '+573009990304')
+     )) $$,
+  '22023', null, 'Vista previa: un lote que repite el correo se rechaza'
+);
+reset role;
+select is(
+  (select count(*) || '/' || sum((a.despues ->> 'filas')::int) from public.auditoria a
+   where a.accion = 'uso_importacion' and a.usuario_id = pg_temp.u('02')),
+  '2/7',
+  'Límite de uso: cada vista previa queda registrada con cuántas filas revisó'
+);
+select ok(
+  not exists (
+    select 1 from public.auditoria a
+    where a.accion = 'uso_importacion' and (a.despues - 'filas') <> '{}'::jsonb
+  ),
+  'Límite de uso: el registro no guarda datos de las filas'
+);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Importar
 -- ---------------------------------------------------------------------------------------------------
+select pg_temp.como('02');
+set local role authenticated;
 select is(
   public.importar_participantes(pg_temp.a1(), jsonb_build_array(
     pg_temp.fila(1, '7780000101', 'n101@importacion.pgtap.test', '+573009990101'),
     pg_temp.fila(2, '7780000001', 'cambiado@importacion.pgtap.test', '+573009990199', nombres => 'Otro'),
-    pg_temp.fila(3, '7780000103', 'n103@importacion.pgtap.test', '+573009990002', ruta => null, monitor => null)
+    pg_temp.fila(3, '7780000103', 'n103@importacion.pgtap.test', '+573009990002', ruta => null, monitor => null),
+    pg_temp.fila(4, '7780000003', 'n104@importacion.pgtap.test', '+573009990104')
   )) - 'importacionId',
-  jsonb_build_object('personasCreadas', 2, 'personasReutilizadas', 1, 'inscripcionesCreadas', 3),
-  'Admin del programa: importa dos personas nuevas y reutiliza la existente'
+  jsonb_build_object('personasCreadas', 2, 'personasReutilizadas', 2, 'inscripcionesCreadas', 4),
+  'Admin del programa: importa dos personas nuevas y reutiliza la de su programa y la ajena que coincide'
 );
 select is(
   (select nombres || ' ' || apellidos || ' ' || correo from public.personas
@@ -273,14 +381,14 @@ select is(
   (select count(*) from public.inscripciones i
    where i.cohorte_id = pg_temp.a1() and i.importacion_id is not null
      and i.aliado_id = pg_temp.aliado('Aliado pgTAP') and i.grupo_id = pg_temp.grupo('BOG-01')),
-  3::bigint,
+  4::bigint,
   'Las inscripciones quedan con su grupo, aliado y la importación'
 );
 select is(
   (select count(*) from public.inscripciones i
    where i.cohorte_id = pg_temp.a1() and i.importacion_id is not null
      and i.ruta = 'basica' and i.monitor_sede_id = pg_temp.u('04')),
-  2::bigint,
+  3::bigint,
   'La ruta y el monitor de ciudad quedan guardados'
 );
 select is(
@@ -293,7 +401,7 @@ select is(
 select is(
   (select personas_creadas || '/' || personas_reutilizadas || '/' || inscripciones_creadas || '/' || usuario_id
    from public.importaciones),
-  '2/1/3/' || pg_temp.u('02'),
+  '2/2/4/' || pg_temp.u('02'),
   'La traza de la importación guarda quién y cuántas'
 );
 reset role;
@@ -301,7 +409,7 @@ select is(
   (select count(*) from public.auditoria a
    where a.tabla in ('personas', 'inscripciones') and a.accion = 'insercion'
      and a.usuario_id = pg_temp.u('02') and a.motivo like 'Importación de participantes (%'),
-  5::bigint,
+  6::bigint,
   'Auditoría: cada persona e inscripción creada queda con quién la importó y el motivo'
 );
 select pg_temp.como('02');
@@ -312,14 +420,27 @@ select is(
   'El motivo de la importación no queda puesto para otros cambios de la transacción'
 );
 
--- Todo o nada
-select throws_like(
-  $$ select public.importar_participantes(pg_temp.a1(), jsonb_build_array(
-       pg_temp.fila(1, '7780000201', 'n201@importacion.pgtap.test', '+573009990201'),
-       pg_temp.fila(2, '7780000202', 'n202@importacion.pgtap.test', '+573009990202', monitor => pg_temp.u('06'))
-     )) $$,
-  'Fila 2: %',
-  'El monitor de otra Ciudad se rechaza y el error dice la fila'
+-- Persona fuera del alcance que no coincide: no se inscribe (no sirve para traerla al programa).
+select is(
+  public.importar_participantes(pg_temp.a1(), jsonb_build_array(
+    pg_temp.fila(1, '7780000005', 'n105@importacion.pgtap.test', '+573009990105'))),
+  jsonb_build_object('error', '23505', 'fila', 1),
+  'Una persona de otro programa con otros datos no se inscribe'
+);
+select is(
+  (select count(*) from public.inscripciones where persona_id = '88888888-0000-4000-a000-0000000000e5'),
+  0::bigint,
+  'La persona de otro programa sigue sin inscripción'
+);
+
+-- Todo o nada: la fila que falla devuelve su código y su número, sin el detalle de Postgres.
+select is(
+  public.importar_participantes(pg_temp.a1(), jsonb_build_array(
+    pg_temp.fila(1, '7780000201', 'n201@importacion.pgtap.test', '+573009990201'),
+    pg_temp.fila(2, '7780000202', 'n202@importacion.pgtap.test', '+573009990202', monitor => pg_temp.u('06'))
+  )),
+  jsonb_build_object('error', '23514', 'fila', 2),
+  'El monitor de otra Ciudad se rechaza y el error dice solo el código y la fila'
 );
 select is(
   (select count(*) from public.personas where numero_documento in ('7780000201', '7780000202')),
@@ -331,40 +452,52 @@ select is(
   1::bigint,
   'Todo o nada: la importación fallida no deja traza a medias'
 );
-select throws_ok(
-  $$ select public.importar_participantes(pg_temp.a1(), jsonb_build_array(
-       pg_temp.fila(1, '7780000203', 'n203@importacion.pgtap.test', '+573009990203', monitor => pg_temp.u('07')))) $$,
-  '23514', null, 'Un monitor con el rol retirado se rechaza'
+select is(
+  public.importar_participantes(pg_temp.a1(), jsonb_build_array(
+    pg_temp.fila(1, '7780000203', 'n203@importacion.pgtap.test', '+573009990203', monitor => pg_temp.u('07')))) ->> 'error',
+  '23514', 'Un monitor con el rol retirado se rechaza'
+);
+select is(
+  public.importar_participantes(pg_temp.a1(), jsonb_build_array(
+    pg_temp.fila(1, '7780000204', 'n204@importacion.pgtap.test', '+573009990204', aliado => 'Aliado pgTAP inactivo'))) ->> 'error',
+  '23514', 'Un aliado inactivo se rechaza'
+);
+select is(
+  public.importar_participantes(pg_temp.a1(), jsonb_build_array(
+    pg_temp.fila(1, '7780000210', 'n210@importacion.pgtap.test', '+573009990210', grupo => 'BOG-99'))) ->> 'error',
+  '23514', 'Un grupo inactivo se rechaza'
+);
+select is(
+  public.importar_participantes(pg_temp.a1(), jsonb_build_array(
+    pg_temp.fila(1, '7780000205', 'n205@importacion.pgtap.test', '+573009990205', sede => 'MED', monitor => pg_temp.u('06')))) ->> 'error',
+  '23503', 'Un grupo de otra Ciudad se rechaza'
+);
+select is(
+  public.importar_participantes(pg_temp.a1(), jsonb_build_array(
+    pg_temp.fila(1, '7780000002', 'e2@importacion.pgtap.test', '+573009990002'))) ->> 'error',
+  '23505', 'Una persona ya inscrita en la cohorte no se inscribe dos veces'
+);
+select is(
+  public.importar_participantes(pg_temp.a1(), jsonb_build_array(
+    pg_temp.fila(1, '7780000004', 'n206@importacion.pgtap.test', '+573009990206', tipo => pg_temp.tipo('CO', 'ti')))) ->> 'error',
+  '23505', 'Pendiente #1 de HU-06: el mismo número con otro tipo del mismo país no crea otra persona'
+);
+select is(
+  public.importar_participantes(pg_temp.a1(), jsonb_build_array(
+    pg_temp.fila(1, '7780000207', 'e2@importacion.pgtap.test', '+573009990207'))) ->> 'error',
+  '23505', 'El correo de otra persona se rechaza'
+);
+select is(
+  public.importar_participantes(pg_temp.a1(), jsonb_build_array(
+    pg_temp.fila(1, '7780000208', 'n208@importacion.pgtap.test', '+573009990208', tipo => gen_random_uuid()))) ->> 'error',
+  '22023', 'Un tipo de documento que no existe se rechaza'
 );
 select throws_ok(
   $$ select public.importar_participantes(pg_temp.a1(), jsonb_build_array(
-       pg_temp.fila(1, '7780000204', 'n204@importacion.pgtap.test', '+573009990204', aliado => 'Aliado pgTAP inactivo'))) $$,
-  '23514', null, 'Un aliado inactivo se rechaza'
-);
-select throws_ok(
-  $$ select public.importar_participantes(pg_temp.a1(), jsonb_build_array(
-       pg_temp.fila(1, '7780000205', 'n205@importacion.pgtap.test', '+573009990205', sede => 'MED', monitor => pg_temp.u('06')))) $$,
-  '23503', null, 'Un grupo de otra Ciudad se rechaza'
-);
-select throws_ok(
-  $$ select public.importar_participantes(pg_temp.a1(), jsonb_build_array(
-       pg_temp.fila(1, '7780000002', 'e2@importacion.pgtap.test', '+573009990002'))) $$,
-  '23505', null, 'Una persona ya inscrita en la cohorte no se inscribe dos veces'
-);
-select throws_ok(
-  $$ select public.importar_participantes(pg_temp.a1(), jsonb_build_array(
-       pg_temp.fila(1, '7780000001', 'n206@importacion.pgtap.test', '+573009990206', tipo => pg_temp.tipo('CO', 'ti')))) $$,
-  '23505', null, 'Pendiente #1 de HU-06: el mismo número con otro tipo del mismo país no crea otra persona'
-);
-select throws_ok(
-  $$ select public.importar_participantes(pg_temp.a1(), jsonb_build_array(
-       pg_temp.fila(1, '7780000207', 'e2@importacion.pgtap.test', '+573009990207'))) $$,
-  '23505', null, 'El correo de otra persona se rechaza'
-);
-select throws_ok(
-  $$ select public.importar_participantes(pg_temp.a1(), jsonb_build_array(
-       pg_temp.fila(1, '7780000208', 'n208@importacion.pgtap.test', '+573009990208', tipo => gen_random_uuid()))) $$,
-  '22023', null, 'Un tipo de documento que no existe se rechaza'
+       pg_temp.fila(1, '7780000211', 'n211@importacion.pgtap.test', '+573009990211'),
+       pg_temp.fila(2, '7780000211', 'n212@importacion.pgtap.test', '+573009990212')
+     )) $$,
+  '22023', null, 'Un lote que repite el documento se rechaza'
 );
 select throws_ok(
   $$ select public.importar_participantes('77777777-0000-4000-a000-0000000000a2', jsonb_build_array(
@@ -386,6 +519,23 @@ select throws_ok(
 );
 reset role;
 
+-- Límite de uso: 50.000 filas por hora por persona (el superadministrador también lo tiene).
+insert into public.auditoria (tabla, registro_id, accion, usuario_id, despues)
+values ('importaciones', pg_temp.a1()::text, 'uso_importacion', pg_temp.u('01'), '{"filas": 49999}');
+select pg_temp.como('01');
+set local role authenticated;
+select lives_ok(
+  $$ select public.verificar_importacion(pg_temp.a1(), jsonb_build_array(
+       pg_temp.fila(1, '7780000401', 'n401@importacion.pgtap.test', '+573009990401'))) $$,
+  'Límite de uso: hasta 50.000 filas por hora se revisan'
+);
+select throws_ok(
+  $$ select public.verificar_importacion(pg_temp.a1(), jsonb_build_array(
+       pg_temp.fila(1, '7780000401', 'n401@importacion.pgtap.test', '+573009990401'))) $$,
+  '54000', null, 'Límite de uso: pasadas las 50.000 filas en la hora, se rechaza'
+);
+reset role;
+
 -- RLS de importaciones
 select pg_temp.como('05');
 set local role authenticated;
@@ -401,7 +551,7 @@ select is((select count(*) from public.importaciones), 1::bigint, 'Superadminist
 reset role;
 
 -- ---------------------------------------------------------------------------------------------------
--- El duplicado de documento aplica a toda alta, aun fuera de la importación (postgres)
+-- Reglas de la tabla personas que aplican a toda alta, aun fuera de la importación (postgres)
 -- ---------------------------------------------------------------------------------------------------
 select throws_ok(
   $$ insert into public.personas (tipo_documento_id, numero_documento, nombres, apellidos)
@@ -412,6 +562,11 @@ select lives_ok(
   $$ insert into public.personas (tipo_documento_id, numero_documento, nombres, apellidos)
      values (pg_temp.tipo('PA', 'pasaporte'), '7780000002', 'Directo', 'Prueba') $$,
   'Alta directa: el mismo número en otro país no es duplicado'
+);
+select throws_ok(
+  $$ insert into public.personas (tipo_documento_id, numero_documento, nombres, apellidos)
+     values (pg_temp.tipo('CO', 'cc'), '7780000501', repeat('a', 121), 'Prueba') $$,
+  '23514', null, 'Alta directa: unos nombres de más de 120 caracteres se rechazan'
 );
 
 select * from finish();

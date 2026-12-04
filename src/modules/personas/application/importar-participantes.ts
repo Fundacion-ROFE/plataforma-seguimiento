@@ -12,7 +12,11 @@ import {
   type ResumenRevision,
 } from "../domain/importacion";
 import type { LecturaPlantilla } from "../domain/plantilla-importacion";
-import type { LectorPlantilla, RepositorioImportacion } from "./puertos-importacion";
+import {
+  LimiteDeUsoImportacion,
+  type LectorPlantilla,
+  type RepositorioImportacion,
+} from "./puertos-importacion";
 
 // Casos de uso de la importación de participantes (HU-04). La vista previa lee el Excel, valida cada fila
 // con el dominio y pregunta a la base qué ya existe, sin guardar nada. Confirmar vuelve a hacer la vista
@@ -24,6 +28,8 @@ export const TAMANO_MAXIMO = 5 * 1024 * 1024;
 export const MENSAJE_SIN_PERMISO = "No tienes permiso para importar participantes.";
 const MENSAJE_COHORTE = "Elige una cohorte en la que puedas importar.";
 const MENSAJE_SERVICIO = "No pudimos revisar el archivo. Intenta de nuevo en unos minutos.";
+const MENSAJE_LIMITE_USO =
+  "Revisaste demasiadas filas en la última hora (máximo 50.000). Espera un rato e inténtalo de nuevo.";
 
 /** El archivo que sube quien importa (sus bytes se leen solo si pasa las comprobaciones). */
 export type ArchivoSubido = { nombre: string; tamano: number; bytes: () => Promise<ArrayBuffer> };
@@ -154,8 +160,11 @@ async function revisar(
         },
       },
     };
-  } catch {
-    return { ok: false, mensaje: MENSAJE_SERVICIO };
+  } catch (error) {
+    return {
+      ok: false,
+      mensaje: error instanceof LimiteDeUsoImportacion ? MENSAJE_LIMITE_USO : MENSAJE_SERVICIO,
+    };
   }
 }
 
@@ -175,7 +184,8 @@ const MENSAJES_IMPORTACION: Record<
 > = {
   sin_permiso: MENSAJE_SIN_PERMISO,
   cerrada: "La cohorte está cerrada: no se importan participantes.",
-  limite: "Una importación tiene de 1 a 5.000 filas.",
+  limite:
+    "Se pasó un límite: una importación tiene de 1 a 5.000 filas y cada persona revisa como máximo 50.000 filas por hora. No se guardó nada.",
   rechazada: "La base rechazó una fila: no se guardó nada. Revisa la vista previa de nuevo.",
   servicio:
     "No pudimos guardar la importación. No se guardó nada; intenta de nuevo en unos minutos.",

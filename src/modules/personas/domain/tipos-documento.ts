@@ -27,11 +27,18 @@ export type ReglaDocumento = {
  * - numérico: solo dígitos;
  * - alfanumérico: letras y dígitos en mayúsculas;
  * - cédula de Panamá: en mayúsculas, sin espacios ni puntos y con sus guiones (8-123-4567), porque
- *   quitarlos puede juntar dos cédulas distintas.
+ *   quitarlos puede juntar dos cédulas distintas. El tomo y el asiento van sin ceros a la izquierda
+ *   (8-0123-004567 es 8-123-4567), para que la misma cédula no quede dos veces.
  */
 export function normalizarNumeroDocumento(formato: FormatoDocumento, valor: string): string {
   if (formato === "numerico") return valor.replace(/\D/g, "");
-  if (formato === "cedula_pa") return valor.toUpperCase().replace(/[^0-9A-Z-]/g, "");
+  if (formato === "cedula_pa")
+    return valor
+      .toUpperCase()
+      .replace(/[^0-9A-Z-]/g, "")
+      .split("-")
+      .map((parte, i) => (i > 0 && /^\d+$/.test(parte) ? parte.replace(/^0+(?=\d)/, "") : parte))
+      .join("-");
   return valor.toUpperCase().replace(/[^0-9A-Z]/g, "");
 }
 
