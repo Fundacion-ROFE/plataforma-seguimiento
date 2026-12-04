@@ -6,9 +6,11 @@ import { abrirXlsx, LIMITES_ZIP } from "./zip-seguro";
 // libro y recorre celda por celda combinaciones, validaciones de datos, nombres definidos, columnas y
 // filas vacías: un archivo de pocos KB puede pedirle miles de millones de objetos. Aquí solo se leen el
 // libro (nombres de las hojas), los textos compartidos y la hoja elegida, en una pasada de XML con
-// saxes, y solo se guardan las celdas que existen: la memoria crece con el tamaño real del archivo, que
-// abrirXlsx ya acotó (bomba zip, filas y celdas). Estilos, combinaciones, validaciones, nombres definidos
-// y columnas se ignoran.
+// saxes, y solo se guardan las celdas que existen. Estilos, combinaciones, validaciones, nombres definidos
+// y columnas se ignoran. Además de los topes de abrirXlsx (bytes, filas y celdas), aquí se cuentan otra
+// vez las filas, celdas y textos compartidos que de verdad se leen, se ignoran las columnas después de
+// la 64 y se acota el largo de cada texto y el total de caracteres guardados: un solo texto largo
+// referido por miles de celdas no se multiplica.
 
 export type ValorLeido = string | number | boolean | null;
 /** Una fila de la hoja: `celdas[0]` es la columna A. Solo tiene las celdas que existen. */
@@ -17,11 +19,21 @@ export type LecturaHoja =
   | { ok: true; hoja: string; filas: FilaLeida[]; fecha1904: boolean }
   | { ok: false; motivo: "formato" | "demasiadas" | "vacio" };
 
+export const LIMITES_HOJA = {
+  /** Columnas que se guardan (la plantilla tiene 24): las demás se validan y se ignoran. */
+  columnas: 64,
+  /** Caracteres de un texto (de una celda o compartido). */
+  largoTexto: 2_000,
+  /** Caracteres de todas las celdas guardadas. */
+  caracteres: 10_000_000,
+};
+
 const MAX_FILA = 1_048_576;
 const MAX_COLUMNA = 16_384;
 const FORMATO = { ok: false, motivo: "formato" } as const;
 
 class LibroInvalido extends Error {}
+class Demasiadas extends Error {}
 
 /** Nombre del elemento sin el prefijo del espacio de nombres ("x:row" → "row"). */
 const sinPrefijo = (nombre: string) => nombre.slice(nombre.indexOf(":") + 1);
@@ -79,7 +91,9 @@ function enteroEntre(texto: string | undefined, maximo: number): number | null {
   return n <= maximo ? n : null;
 }
 
-function textosCompartidos(xml: Buffer | undefined): string[] {
+type Limites = typeof LIMITES_ZIP & typeof LIMITES_HOJA;
+
+function textosCompartidos(xml: Buffer | undefined, limites: Limites): string[] {
   const textos: string[] = [];
   if (!xml) return textos;
   let actual: string | null = null;
@@ -92,12 +106,15 @@ function textosCompartidos(xml: Buffer | undefined): string[] {
       else if (nombre === "t") enTexto = true;
     },
     texto: (t) => {
-      if (actual !== null && enTexto && enFonetica === 0) actual += t;
+      if (actual === null || !enTexto || enFonetica > 0) return;
+      if (actual.length + t.length > limites.largoTexto) throw new Demasiadas();
+      actual += t;
     },
     cierra: (nombre) => {
       if (nombre === "t") enTexto = false;
       else if (nombre === "rPh") enFonetica -= 1;
       else if (nombre === "si" && actual !== null) {
+        if (textos.length === limites.textosYEstilos) throw new Demasiadas();
         textos.push(actual);
         actual = null;
       }
@@ -106,8 +123,11 @@ function textosCompartidos(xml: Buffer | undefined): string[] {
   return textos;
 }
 
-function leerFilas(xml: Buffer, compartidos: readonly string[]): FilaLeida[] {
+function leerFilas(xml: Buffer, compartidos: readonly string[], limites: Limites): FilaLeida[] {
   const filas: FilaLeida[] = [];
+  let filasLeidas = 0;
+  let celdasLeidas = 0;
+  let caracteres = 0;
   let fila: FilaLeida | null = null;
   let ultimaFila = 0;
   let columna = 0;
@@ -131,7 +151,17 @@ function leerFilas(xml: Buffer, compartidos: readonly string[]): FilaLeida[] {
       const n = Number(valor);
       leido = Number.isFinite(n) ? n : null;
     }
-    if (leido !== null && leido !== "") fila.celdas[columna - 1] = leido;
+    // Solo las primeras columnas: un arreglo con huecos grandes reservaría memoria por cada hueco.
+    if (leido === null || leido === "" || columna > limites.columnas) return;
+    if (typeof leido === "string") {
+      caracteres += leido.length;
+      if (caracteres > limites.caracteres) throw new Demasiadas();
+    }
+    fila.celdas[columna - 1] = leido;
+  };
+  const sumar = (actual: string, t: string) => {
+    if (actual.length + t.length > limites.largoTexto) throw new Demasiadas();
+    return actual + t;
   };
 
   recorrer(xml, {
@@ -142,6 +172,7 @@ function leerFilas(xml: Buffer, compartidos: readonly string[]): FilaLeida[] {
         // En orden y sin repetir, como las escribe Excel: así cada fila sale una sola vez.
         if (numero === null || numero > MAX_FILA || numero <= ultimaFila)
           throw new LibroInvalido("fila");
+        if (++filasLeidas > limites.filas) throw new Demasiadas();
         ultimaFila = numero;
         fila = { numero, celdas: [] };
         columna = 0;
@@ -149,6 +180,7 @@ function leerFilas(xml: Buffer, compartidos: readonly string[]): FilaLeida[] {
         const r = atributo(atributos, "r");
         const siguiente = r === undefined ? columna + 1 : columnaDe(r);
         if (siguiente === null || siguiente > MAX_COLUMNA) throw new LibroInvalido("celda");
+        if (++celdasLeidas > limites.celdas) throw new Demasiadas();
         columna = siguiente;
         tipo = atributo(atributos, "t");
         valor = null;
@@ -159,8 +191,8 @@ function leerFilas(xml: Buffer, compartidos: readonly string[]): FilaLeida[] {
       } else if (nombre === "is") enTextoEnLinea = true;
     },
     texto: (t) => {
-      if (enValor) valor = (valor ?? "") + t;
-      else if (enTextoEnLinea) textoEnLinea += t;
+      if (enValor) valor = sumar(valor ?? "", t);
+      else if (enTextoEnLinea) textoEnLinea = sumar(textoEnLinea, t);
     },
     cierra: (nombre) => {
       if (nombre === "v") enValor = false;
@@ -183,9 +215,11 @@ function leerFilas(xml: Buffer, compartidos: readonly string[]): FilaLeida[] {
 export function leerHojaXlsx(
   datos: ArrayBuffer | Uint8Array,
   elegir: (nombres: readonly string[]) => number,
-  limites = LIMITES_ZIP,
+  limitesZip = LIMITES_ZIP,
+  limitesHoja = LIMITES_HOJA,
 ): LecturaHoja {
-  const apertura = abrirXlsx(datos, limites);
+  const limites: Limites = { ...limitesZip, ...limitesHoja };
+  const apertura = abrirXlsx(datos, limitesZip);
   if (!apertura.ok) return apertura;
   const { entradas } = apertura;
   try {
@@ -225,9 +259,11 @@ export function leerHojaXlsx(
     const compartidos = [...destinos.values()].find((d) => d.tipo.endsWith("/sharedStrings"));
     const textos = textosCompartidos(
       compartidos ? entradas.get(rutaDe(compartidos.destino)) : undefined,
+      limites,
     );
-    return { ok: true, hoja: hoja.nombre, filas: leerFilas(xmlHoja, textos), fecha1904 };
-  } catch {
+    return { ok: true, hoja: hoja.nombre, filas: leerFilas(xmlHoja, textos, limites), fecha1904 };
+  } catch (error) {
+    if (error instanceof Demasiadas) return { ok: false, motivo: "demasiadas" };
     // XML mal formado, referencias de fila o de celda inválidas.
     return FORMATO;
   }

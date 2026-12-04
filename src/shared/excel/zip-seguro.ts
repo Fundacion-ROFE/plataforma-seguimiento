@@ -38,9 +38,10 @@ const FIRMA_LOCAL = 0x04034b50;
 const FIRMA_LOCALIZADOR_ZIP64 = 0x07064b50;
 const MAX_16 = 0xffff;
 const MAX_32 = 0xffffffff;
-const FILA = /<(?:\w+:)?row[\s>/]/g;
-const CELDA = /<(?:\w+:)?c[\s>/]/g;
-const TEXTO_O_ESTILO = /<(?:\w+:)?(?:si|xf)[\s>/]/g;
+/** Cualquier prefijo de espacio de nombres ("x:", "a-b:", "é:"), como lo lee el analizador XML. */
+const FILA = /<(?:[^\s<>/:]+:)?row[\s>/]/g;
+const CELDA = /<(?:[^\s<>/:]+:)?c[\s>/]/g;
+const TEXTO_O_ESTILO = /<(?:[^\s<>/:]+:)?(?:si|xf)[\s>/]/g;
 /** Rangos que ExcelJS recorre celda por celda. */
 const COMBINACION = /<(?:\w+:)?mergeCell\b[^>]*?\sref="([^"]*)"/g;
 const VALIDACION = /<(?:\w+:)?dataValidation\b[^>]*?\ssqref="([^"]*)"/g;
@@ -63,6 +64,14 @@ export function areaDeRangos(texto: string): number {
     area += columnas * filas;
   }
   return area;
+}
+
+/** Coincidencias de un patrón, sin pasar de `maximo` + 1 (no arma la lista de todas). */
+function contar(xml: string, patron: RegExp, maximo: number): number {
+  const coincidencias = xml.matchAll(patron);
+  let n = 0;
+  while (n <= maximo && !coincidencias.next().done) n++;
+  return n;
 }
 
 function areaEn(xml: string, patron: RegExp): number {
@@ -152,9 +161,9 @@ export function abrirXlsx(datos: ArrayBuffer | Uint8Array, limites = LIMITES_ZIP
 
       leidas.set(nombre.toString("utf8"), salida);
       const xml = salida.toString("utf8");
-      filas += xml.match(FILA)?.length ?? 0;
-      celdas += xml.match(CELDA)?.length ?? 0;
-      textosYEstilos += xml.match(TEXTO_O_ESTILO)?.length ?? 0;
+      filas += contar(xml, FILA, limites.filas - filas);
+      celdas += contar(xml, CELDA, limites.celdas - celdas);
+      textosYEstilos += contar(xml, TEXTO_O_ESTILO, limites.textosYEstilos - textosYEstilos);
       areaRangos +=
         areaEn(xml, COMBINACION) + areaEn(xml, VALIDACION) + areaEn(xml, NOMBRE_DEFINIDO);
       if (

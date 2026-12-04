@@ -126,6 +126,93 @@ describe("leerHojaXlsx", () => {
     expect(leerHojaXlsx(zip, primera)).toEqual({ ok: false, motivo: "formato" });
   });
 
+  // Quinta revisión de seguridad de HU-04: textos largos repetidos, columnas lejanas y prefijos que el
+  // conteo de abrirXlsx no reconocía.
+  const SIN_TOPE_ZIP = {
+    totalDescomprimido: 10_000_000,
+    entradas: 10,
+    filas: 100,
+    celdas: 1_000,
+    textosYEstilos: 10,
+    areaRangos: 10,
+  };
+  const HOJA = { columnas: 64, largoTexto: 100, caracteres: 1_000 };
+
+  it("rechaza un texto compartido o en línea más largo que el tope", () => {
+    const largo = "x".repeat(101);
+    const compartido = xlsxDe(
+      [{ nombre: "H", xml: datos('<row r="1"><c r="A1" t="s"><v>0</v></c></row>') }],
+      {
+        compartidos: `<si><t>${largo}</t></si>`,
+      },
+    );
+    const enLinea = xlsxDe([
+      {
+        nombre: "H",
+        xml: datos(`<row r="1"><c r="A1" t="inlineStr"><is><t>${largo}</t></is></c></row>`),
+      },
+    ]);
+    const valor = xlsxDe([
+      { nombre: "H", xml: datos(`<row r="1"><c r="A1" t="str"><v>${largo}</v></c></row>`) },
+    ]);
+    for (const zip of [compartido, enLinea, valor])
+      expect(leerHojaXlsx(zip, primera, SIN_TOPE_ZIP, HOJA)).toEqual({
+        ok: false,
+        motivo: "demasiadas",
+      });
+  });
+
+  it("no multiplica un texto compartido referido por muchas celdas: suma los caracteres guardados", () => {
+    const celdas = Array.from(
+      { length: 11 },
+      (_, i) => `<c r="${String.fromCharCode(65 + i)}1" t="s"><v>0</v></c>`,
+    );
+    const zip = xlsxDe([{ nombre: "H", xml: datos(`<row r="1">${celdas.join("")}</row>`) }], {
+      compartidos: `<si><t>${"x".repeat(100)}</t></si>`,
+    });
+    expect(leerHojaXlsx(zip, primera, SIN_TOPE_ZIP, HOJA)).toEqual({
+      ok: false,
+      motivo: "demasiadas",
+    });
+  });
+
+  it("ignora las columnas después de la 64 (sin arreglos con huecos grandes)", () => {
+    const zip = xlsxDe([
+      {
+        nombre: "H",
+        xml: datos(
+          '<row r="1"><c r="B1"><v>1</v></c><c r="AMJ1" t="b"><v>1</v></c><c r="CRV1" t="b"><v>1</v></c></row>',
+        ),
+      },
+    ]);
+    const r = leerHojaXlsx(zip, primera, SIN_TOPE_ZIP, HOJA);
+    expect(r).toMatchObject({ ok: true, filas: [{ numero: 1, celdas: [undefined, 1] }] });
+    expect(r.ok && r.filas[0]!.celdas.length).toBe(2);
+  });
+
+  it.each([
+    ["<a-b:row/>", "a-b:"],
+    ["<é:row/>", "é:"],
+  ])("cuenta las filas con prefijos como %s, en el ZIP y al leer", (fila) => {
+    const zip = xlsxDe([{ nombre: "H", xml: `<sheetData>${fila.repeat(101)}</sheetData>` }]);
+    expect(leerHojaXlsx(zip, primera, SIN_TOPE_ZIP, HOJA)).toEqual({
+      ok: false,
+      motivo: "demasiadas",
+    });
+    expect(
+      leerHojaXlsx(zip, primera, { ...SIN_TOPE_ZIP, filas: Number.POSITIVE_INFINITY }, { ...HOJA }),
+    ).toMatchObject({ ok: true });
+  });
+
+  it("cuenta las filas y celdas con prefijos que llevan punto", () => {
+    const filas = "<x.y:row><x.y:c><x.y:v>1</x.y:v></x.y:c></x.y:row>".repeat(101);
+    const zip = xlsxDe([{ nombre: "H", xml: `<sheetData>${filas}</sheetData>` }]);
+    expect(leerHojaXlsx(zip, primera, SIN_TOPE_ZIP, HOJA)).toEqual({
+      ok: false,
+      motivo: "demasiadas",
+    });
+  });
+
   it("rechaza XML mal formado, un libro sin hojas o sin la parte de la hoja", () => {
     expect(leerHojaXlsx(xlsxDe([{ nombre: "H", xml: "<sheetData><row>" }]), primera)).toEqual({
       ok: false,

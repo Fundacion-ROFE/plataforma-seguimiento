@@ -83,6 +83,12 @@ describe("comprobarXlsx", () => {
     expect(comprobarXlsx(zip, LIMITES)).toEqual({ ok: false, motivo: "demasiadas" });
   });
 
+  it.each(["a-b", "é", "x.y"])("cuenta las filas con el prefijo %s:", (prefijo) => {
+    const filas = `<${prefijo}:row/>`.repeat(6);
+    const zip = zipDe([{ nombre: "xl/worksheets/s1.xml", datos: Buffer.from(`<w>${filas}</w>`) }]);
+    expect(comprobarXlsx(zip, LIMITES)).toEqual({ ok: false, motivo: "demasiadas" });
+  });
+
   it("rechaza demasiados textos compartidos o estilos", () => {
     const zip = zipDe([{ nombre: "xl/sharedStrings.xml", datos: Buffer.from("<si/>".repeat(9)) }]);
     expect(comprobarXlsx(zip, LIMITES)).toEqual({ ok: false, motivo: "demasiadas" });
