@@ -16,6 +16,14 @@ export {
 } from "./domain/tipos-documento";
 export type { ResultadoBusqueda } from "./application/buscar-personas";
 export type { DatosCorreccion, ResultadoCorreccion } from "./application/corregir-documento";
-export { personas } from "./infrastructure/servicios";
+export type {
+  ArchivoSubido,
+  ResultadoConfirmacion,
+  ResultadoVistaPrevia,
+  VistaPrevia,
+} from "./application/importar-participantes";
+export type { CohorteParaImportar } from "./application/puertos-importacion";
+export { importacionParticipantes, personas } from "./infrastructure/servicios";
 export { BuscadorPersonas, type AccionBuscarPersonas } from "./ui/buscador-personas";
 export { CorreccionDocumento } from "./ui/correccion-documento";
+export { ImportadorParticipantes, type AccionesImportacion } from "./ui/importador-participantes";

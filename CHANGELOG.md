@@ -8,6 +8,22 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Agregado
 
+- HU-04 · Importar el Excel de participantes con vista previa (decisión 0009):
+  - Migración `importacion_participantes`: `inscripciones` completa con aliado, ruta y monitor de ciudad (validados por la base; ruta y monitor pueden quedar vacíos para asignarlos después), tabla `importaciones` (traza sin datos personales, solo lectura con RLS) y funciones `cohortes_para_importar`, `contexto_importacion`, `verificar_importacion` e `importar_participantes` (superadministrador o administrador del programa de la cohorte; cohortes cerradas no reciben participantes; máximo 5.000 filas; todo o nada).
+  - Pendiente #1 de HU-06: el disparador `privado.validar_documento_unico` aplica en toda alta o cambio de documento la regla de no repetir un número entre personas del mismo país, con cualquier tipo, con su candado.
+  - Vista previa en `/importar` con filas válidas, duplicadas (en el archivo o en la plataforma) y con error, avisos (sugerencia de correo, celular de otra persona, persona existente que se reutiliza sin sobrescribir sus datos, columnas de Q10 ignoradas) y descarga en `.xlsx` con `sinFormula`. Confirmar rehace la vista previa con el mismo archivo y no guarda si cambió.
+  - Lector de la plantilla en flujo, sin ExcelJS (`src/shared/excel/lector-hoja.ts`, con saxes), que nunca copia las columnas de Q10; utilidades `src/shared/excel/` (texto de celda y exportación segura).
+  - Script `scripts/importar-2026.ts` (solo Supabase local) para cargar la hoja Seguimiento del 2026 con las mismas reglas; imprime solo conteos y números de fila.
+  - Correcciones de la revisión de seguridad y de la prueba con libros inventados:
+    - Una persona de otro programa (fuera del alcance de quien importa) solo se reutiliza si nombres, apellidos y fecha de nacimiento coinciden; la vista previa no dice en qué difieren sus datos.
+    - Límite de uso de 50.000 filas revisadas por hora por persona, registrado en la auditoría sin datos de las filas. La base rechaza lotes que repiten documento o correo.
+    - `importar_participantes` devuelve solo el código y la fila que falló, y lee la cohorte con `for share` para que no se cierre mientras guarda. La base exige grupo activo y largos máximos de nombres, apellidos, grado e institución.
+    - El lector comprueba el .xlsx antes de cargarlo (`src/shared/excel/zip-seguro.ts`: bomba zip, entradas, filas, celdas, textos, estilos y el área de combinaciones, validaciones y nombres definidos, y una estructura que JSZip lea igual, sin ZIP64 ni bytes de más) y solo recorre las filas que existen.
+    - La base rechaza lotes vacíos o nulos y filas sin número entero, y nunca relanza el error de una fila: el registro de uso no se deshace. Sin fecha de nacimiento, una persona de otro programa no coincide.
+    - Datos que Excel o la digitación dañan: se quita el «.0» de un documento escrito como texto (con aviso) y se rechazan los decimales; la cédula de Panamá se guarda sin ceros a la izquierda en tomo y asiento; un correo con espacios o con un punto al inicio o al final de la parte local es un error; se avisa un celular de otro país o repetido en el archivo.
+    - El lector de la pantalla deja ExcelJS: lee en flujo solo la hoja de la plantilla, sin expandir columnas, combinaciones, validaciones ni filas, y rechaza números de fila o de columna inválidos. Vuelve a contar filas, celdas y textos, guarda solo 64 columnas y acota el largo de los textos y el total de caracteres.
+    - Script del 2026: lee solo las columnas mapeadas, acepta `[::1]`, solo «Ya soy bachiller» o «Bachiller» cuentan como bachiller y la hora de una fecha no la pasa al día siguiente.
+  - Pruebas: unitarias (dominio, lector, zip seguro, casos de uso, formato del 2026), pgTAP (`importacion`, con todos los roles, alcance, límite de uso y filas repetidas) y contra Supabase local del criterio.
 - HU-06 · Corregir el documento de una persona sin perder su historial (decisión 0008):
   - Migración `personas_correccion_documento`: función `corregir_documento` (security invoker) con motivo obligatorio que queda en la auditoría con el valor anterior y el nuevo; permiso de cambiar solo el tipo y el número del documento; RLS para el superadministrador, el administrador de su programa y el coordinador de su Ciudad (consulta y monitores no corrigen).
   - Posible duplicado: si el número ya es de otra persona del mismo país, con cualquier tipo, no se guarda y se avisa. Pasar de tarjeta de identidad a cédula con el mismo número en la misma persona se guarda sin aviso. Cada intento rechazado queda en la auditoría (sin el número) y, con 5 en una hora, la sesión no corrige más documentos hasta que pase la hora (también con intentos en paralelo).
@@ -73,6 +89,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Corregido
 
+- Corrección del documento (pendiente de seguridad de HU-06 #2): el coordinador solo corrige a personas con una inscripción vigente (seleccionada o activa) en su cohorte y Ciudad; el administrador de programa y el superadministrador siguen corrigiendo también a egresados.
 - Usuarios (pendiente de seguridad de HU-05 #4): si guardar el usuario lanza una excepción después de que la base ya lo guardó (por ejemplo, un timeout), `crearUsuario` lo comprueba y no borra la cuenta ni anota un falso `cuenta_sin_usuario`.
 - Pruebas (pendientes de seguridad de HU-05 #2 y #3): la búsqueda con el rol retirado no encuentra a nadie, y `buscar_personas` solo devuelve llenas, en su lugar, las columnas que la API puede leer.
 - Pruebas: `limite_intentos.test.sql` parte de una tabla de intentos vacía y cuenta solo sus propios intentos, así `npm run db:probar` pasa también después de `npm run test:db`.

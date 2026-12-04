@@ -61,7 +61,16 @@ npm run dev
 
 Atajo sin `.env.local`: `npm run dev:local` toma la URL y la clave publicable de Supabase local (`supabase status`) y arranca la app con ellas. Solo funciona contra Supabase local.
 
-La app queda en http://localhost:3000. El superadministrador y el administrador de programa administran la estructura en `/estructura` (cohortes, sedes de cada cohorte y grupos); el superadministrador, además, los programas, sedes y aliados en `/estructura/catalogos`. Los usuarios y sus roles se administran en `/usuarios` (el superadministrador, todo; el administrador de programa, los roles de coordinación, monitoría y dirección de sus programas). En `/personas` se busca a alguien por documento, correo o celular, entre las personas inscritas en el alcance de cada rol; el superadministrador, el administrador de programa y el coordinador corrigen desde ahí el documento de una persona, con un motivo. Son pantallas mínimas hasta que lleguen las aprobadas. Sin sesión, cualquier página lleva a `/ingresar`; al entrar, cada rol llega a su vista inicial (ver [`docs/decisiones/0004`](docs/decisiones/0004-autenticacion-y-roles.md)).
+La app queda en http://localhost:3000. El superadministrador y el administrador de programa administran la estructura en `/estructura` (cohortes, sedes de cada cohorte y grupos); el superadministrador, además, los programas, sedes y aliados en `/estructura/catalogos`. Los usuarios y sus roles se administran en `/usuarios` (el superadministrador, todo; el administrador de programa, los roles de coordinación, monitoría y dirección de sus programas). En `/personas` se busca a alguien por documento, correo o celular, entre las personas inscritas en el alcance de cada rol; el superadministrador, el administrador de programa y el coordinador corrigen desde ahí el documento de una persona, con un motivo. En `/importar` el superadministrador y el administrador de programa cargan el Excel de participantes de una cohorte con el formato de la hoja «Plantilla importación» de la especificación: primero ven la vista previa (filas válidas, duplicadas y con error) y nada se guarda hasta confirmar. Son pantallas mínimas hasta que lleguen las aprobadas. Sin sesión, cualquier página lleva a `/ingresar`; al entrar, cada rol llega a su vista inicial (ver [`docs/decisiones/0004`](docs/decisiones/0004-autenticacion-y-roles.md)).
+
+### Carga de los participantes del 2026 (solo Supabase local)
+
+`scripts/importar-2026.ts` carga la hoja «Seguimiento» de la copia exportada del Google Sheets del 2026 con las mismas reglas de la importación (ruta y monitor de ciudad quedan vacíos para asignarlos después). Guarda el archivo **fuera del repositorio**. El script solo se conecta a Supabase local (se niega si `supabase status` no es localhost), descarta las columnas Usuario y Credencial sin leerlas e imprime solo conteos y números de fila. Por defecto simula; con `--aplicar` guarda las filas válidas, todo o nada. La cohorte tiene que estar abierta (en la semilla local, la 2026 está cerrada: reábrela antes en Estructura).
+
+```powershell
+npx tsx scripts/importar-2026.ts --archivo "C:
+utauera-del-repo\copia-2026.xlsx" --programa "Jóvenes creaTIvos" --cohorte 2026
+```
 
 ## Calidad y pruebas
 

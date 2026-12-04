@@ -66,7 +66,13 @@ export function normalizarCorreo(valor: string): string {
 
 /** Formato de un correo ya normalizado. */
 export function correoValido(correo: string): boolean {
-  return correo.length <= 120 && FORMATO.test(correo) && !correo.includes("..");
+  return (
+    correo.length <= 120 &&
+    FORMATO.test(correo) &&
+    !correo.includes("..") &&
+    // La parte antes de la @ no empieza ni termina en punto (".ana@", "ana.@").
+    !/^\.|\.@/.test(correo)
+  );
 }
 
 function levenshtein(a: string, b: string): number {

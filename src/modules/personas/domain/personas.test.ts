@@ -76,6 +76,9 @@ describe("tipos de documento", () => {
     ["alfanumerico", "ab-000 007", "AB000007"],
     ["cedula_pa", " 8-100-1004 ", "8-100-1004"],
     ["cedula_pa", "pe.12-345", "PE12-345"],
+    ["cedula_pa", "8-0123-004567", "8-123-4567"],
+    ["cedula_pa", "PE-012-0345", "PE-12-345"],
+    ["cedula_pa", "8-0-4567", "8-0-4567"],
   ] as const)("normaliza %s %j como %j", (formato, valor, esperado) => {
     expect(normalizarNumeroDocumento(formato, valor)).toBe(esperado);
   });

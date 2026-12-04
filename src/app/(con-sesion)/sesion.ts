@@ -91,3 +91,14 @@ export async function exigirAdministracionDeUsuarios() {
   const sesion = await exigirAlgunRol(["superadministrador", "administrador_programa"]);
   return { sesion, quien: await usuarios.quienAdministra(sesion) };
 }
+
+/**
+ * Quién importa participantes (HU-04): el superadministrador o el administrador de programa. La base
+ * decide en qué cohortes (las de sus programas) y lo vuelve a exigir al guardar.
+ */
+export const ROLES_QUE_IMPORTAN: readonly Rol[] = ["superadministrador", "administrador_programa"];
+
+export async function exigirImportacionDeParticipantes() {
+  const sesion = await exigirAlgunRol(ROLES_QUE_IMPORTAN);
+  return { sesion, quien: { puedeImportar: true } };
+}

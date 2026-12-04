@@ -129,19 +129,51 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"inscripciones": {
+                },"importaciones": {
                   Row: {
-                    "cohorte_id": string,"creado_en": string,"estado": Database["public"]['Enums']["estado_inscripcion"],"grupo_id": string | null,"id": string,"persona_id": string,"sede_id": string
+                    "cohorte_id": string,"creado_en": string,"id": string,"inscripciones_creadas": number,"personas_creadas": number,"personas_reutilizadas": number,"usuario_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "cohorte_id": string,"creado_en"?: string,"estado"?: Database["public"]['Enums']["estado_inscripcion"],"grupo_id"?: string | null,"id"?: string,"persona_id": string,"sede_id": string
+                    "cohorte_id": string,"creado_en"?: string,"id"?: string,"inscripciones_creadas"?: number,"personas_creadas"?: number,"personas_reutilizadas"?: number,"usuario_id"?: string | null
                   }
                   Update: {
-                    "cohorte_id"?: string,"creado_en"?: string,"estado"?: Database["public"]['Enums']["estado_inscripcion"],"grupo_id"?: string | null,"id"?: string,"persona_id"?: string,"sede_id"?: string
+                    "cohorte_id"?: string,"creado_en"?: string,"id"?: string,"inscripciones_creadas"?: number,"personas_creadas"?: number,"personas_reutilizadas"?: number,"usuario_id"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "importaciones_cohorte_id_fkey"
+      columns: ["cohorte_id"]
+isOneToOne: false
+      referencedRelation: "cohortes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "importaciones_usuario_id_fkey"
+      columns: ["usuario_id"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"inscripciones": {
+                  Row: {
+                    "aliado_id": string | null,"cohorte_id": string,"creado_en": string,"estado": Database["public"]['Enums']["estado_inscripcion"],"grupo_id": string | null,"id": string,"importacion_id": string | null,"monitor_sede_id": string | null,"persona_id": string,"ruta": Database["public"]['Enums']["ruta_inscripcion"] | null,"sede_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "aliado_id"?: string | null,"cohorte_id": string,"creado_en"?: string,"estado"?: Database["public"]['Enums']["estado_inscripcion"],"grupo_id"?: string | null,"id"?: string,"importacion_id"?: string | null,"monitor_sede_id"?: string | null,"persona_id": string,"ruta"?: Database["public"]['Enums']["ruta_inscripcion"] | null,"sede_id": string
+                  }
+                  Update: {
+                    "aliado_id"?: string | null,"cohorte_id"?: string,"creado_en"?: string,"estado"?: Database["public"]['Enums']["estado_inscripcion"],"grupo_id"?: string | null,"id"?: string,"importacion_id"?: string | null,"monitor_sede_id"?: string | null,"persona_id"?: string,"ruta"?: Database["public"]['Enums']["ruta_inscripcion"] | null,"sede_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "inscripciones_aliado_id_fkey"
+      columns: ["aliado_id"]
+isOneToOne: false
+      referencedRelation: "aliados"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "inscripciones_cohorte_id_fkey"
       columns: ["cohorte_id"]
 isOneToOne: false
@@ -153,6 +185,18 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "grupos"
       referencedColumns: ["id","cohorte_id","sede_id"]
+    },{
+      foreignKeyName: "inscripciones_importacion_id_fkey"
+      columns: ["importacion_id"]
+isOneToOne: false
+      referencedRelation: "importaciones"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "inscripciones_monitor_sede_id_fkey"
+      columns: ["monitor_sede_id"]
+isOneToOne: false
+      referencedRelation: "usuarios"
+      referencedColumns: ["id"]
     },{
       foreignKeyName: "inscripciones_persona_id_fkey"
       columns: ["persona_id"]
@@ -361,21 +405,35 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"cohortes_para_importar":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "anio": number,"estado": Database["public"]['Enums']["estado_cohorte"],"id": string,"programa": string
+            }[]
+                           },
+"contexto_importacion":
+{ Args: { "p_cohorte_id": string }; Returns: Json
+                           },
 "corregir_documento":
 { Args: { "p_motivo": string,"p_numero_documento": string,"p_persona_id": string,"p_tipo_documento_id": string }; Returns: string
                            },
 "crear_cohorte":
 { Args: { "p_anio": number,"p_fecha_corte_inicio"?: string,"p_fecha_fin": string,"p_fecha_inicio": string,"p_programa_id": string,"p_sede_ids": (string)[] }; Returns: string
                            },
+"importar_participantes":
+{ Args: { "p_cohorte_id": string,"p_filas": Json }; Returns: Json
+                           },
 "reabrir_cohorte":
 { Args: { "p_cohorte_id": string,"p_motivo": string }; Returns: undefined
                            },
 "registrar_intento_ingreso":
 { Args: { "p_correo": string,"p_ip": string,"p_metodo": string }; Returns: boolean
+                           },
+"verificar_importacion":
+{ Args: { "p_cohorte_id": string,"p_filas": Json }; Returns: Json
                            }
           }
           Enums: {
-            "estado_cohorte": "planeada"|"en_curso"|"cerrada","estado_inscripcion": "seleccionado"|"activo"|"revocado"|"retirado"|"egresado","genero_persona": "femenino"|"masculino"|"no_binario","rol_plataforma": "superadministrador"|"administrador_programa"|"coordinador"|"monitor_sede"|"monitor_sesion"|"consulta","situacion_escolar": "colegio"|"bachiller"
+            "estado_cohorte": "planeada"|"en_curso"|"cerrada","estado_inscripcion": "seleccionado"|"activo"|"revocado"|"retirado"|"egresado","genero_persona": "femenino"|"masculino"|"no_binario","rol_plataforma": "superadministrador"|"administrador_programa"|"coordinador"|"monitor_sede"|"monitor_sesion"|"consulta","ruta_inscripcion": "basica"|"avanzada"|"sin_ruta","situacion_escolar": "colegio"|"bachiller"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -495,7 +553,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "estado_cohorte": ["planeada", "en_curso", "cerrada"],"estado_inscripcion": ["seleccionado", "activo", "revocado", "retirado", "egresado"],"genero_persona": ["femenino", "masculino", "no_binario"],"rol_plataforma": ["superadministrador", "administrador_programa", "coordinador", "monitor_sede", "monitor_sesion", "consulta"],"situacion_escolar": ["colegio", "bachiller"]
+            "estado_cohorte": ["planeada", "en_curso", "cerrada"],"estado_inscripcion": ["seleccionado", "activo", "revocado", "retirado", "egresado"],"genero_persona": ["femenino", "masculino", "no_binario"],"rol_plataforma": ["superadministrador", "administrador_programa", "coordinador", "monitor_sede", "monitor_sesion", "consulta"],"ruta_inscripcion": ["basica", "avanzada", "sin_ruta"],"situacion_escolar": ["colegio", "bachiller"]
           }
         }
 } as const

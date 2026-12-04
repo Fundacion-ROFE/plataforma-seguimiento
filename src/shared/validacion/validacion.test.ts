@@ -69,6 +69,8 @@ describe("correo", () => {
     expect(correoValido("ana@gmail.com")).toBe(true);
     expect(correoValido("ana@@gmail.com")).toBe(false);
     expect(correoValido("ana..p@gmail.com")).toBe(false);
+    expect(correoValido(".ana@gmail.com")).toBe(false);
+    expect(correoValido("ana.@gmail.com")).toBe(false);
   });
 
   it("sugiere el dominio en tipeos comunes", () => {
