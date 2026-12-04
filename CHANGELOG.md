@@ -68,6 +68,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Corregido
 
+- Usuarios (pendiente de seguridad de HU-05 #4): si guardar el usuario lanza una excepción después de que la base ya lo guardó (por ejemplo, un timeout), `crearUsuario` lo comprueba y no borra la cuenta ni anota un falso `cuenta_sin_usuario`.
+- Pruebas (pendientes de seguridad de HU-05 #2 y #3): la búsqueda con el rol retirado no encuentra a nadie, y `buscar_personas` solo devuelve llenas, en su lugar, las columnas que la API puede leer.
 - Pruebas: `limite_intentos.test.sql` parte de una tabla de intentos vacía y cuenta solo sus propios intentos, así `npm run db:probar` pasa también después de `npm run test:db`.
 - Usuarios (pendiente de seguridad de HU-02 #2): si al crear un usuario falla el guardado, aunque sea con una excepción, se borra la cuenta de Auth recién creada; si ese borrado falla, queda el evento `cuenta_sin_usuario` en el registro del servidor (solo el id de la cuenta) en vez de ignorarse.
 - Estructura (pendientes de seguridad de HU-03 #1 y #3, migración `estructura_cierre_concurrente_e_inactivos`):

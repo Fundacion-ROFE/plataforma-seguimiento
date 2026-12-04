@@ -6,7 +6,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(52);
+select plan(55);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Datos ficticios
@@ -89,6 +89,11 @@ values
   ('88888888-0000-4000-a000-000000000004', pg_temp.tipo('CO', 'pasaporte'), 'AB900004', 'P4', 'Prueba', 'p4@personas.pgtap.test', null),
   ('88888888-0000-4000-a000-000000000005', pg_temp.tipo('PA', 'cedula'), '8-900-9005', 'P5', 'Prueba', 'p5@personas.pgtap.test', '+50760009005');
 update public.personas set celular_alterno = '+573990000009' where id = '88888888-0000-4000-a000-000000000003';
+-- P1 con todas las columnas llenas, para comprobar qué devuelve buscar_personas (más abajo).
+update public.personas
+set celular_alterno = '+573990000011', fecha_nacimiento = '2010-01-01', genero = 'femenino',
+    situacion_escolar = 'colegio', grado = '9', institucion = 'Colegio Ficticio'
+where id = '88888888-0000-4000-a000-000000000001';
 
 insert into public.inscripciones (persona_id, cohorte_id, sede_id, grupo_id)
 values
@@ -288,6 +293,7 @@ reset role;
 select pg_temp.como('10');
 set local role authenticated;
 select is(pg_temp.vistas(), '{}'::text[], 'Coordinador con el rol retirado: no ve personas');
+select is(pg_temp.halladas('9000000001', null, null), '{}'::text[], 'Coordinador con el rol retirado: la búsqueda no lo encuentra');
 reset role;
 
 select pg_temp.como('09');
@@ -357,6 +363,26 @@ select pg_temp.como('05');
 set local role authenticated;
 select is(pg_temp.halladas('9000000001', null, null), '{}'::text[], 'Monitor de sede de otra ciudad: no encuentra a P1');
 reset role;
+
+-- ---------------------------------------------------------------------------------------------------
+-- buscar_personas devuelve las columnas por posición (setof personas): solo deben llegar llenas, y en su
+-- lugar, las que authenticated puede leer. Si se agrega una columna a personas, llénala en P1 arriba.
+-- ---------------------------------------------------------------------------------------------------
+select is(
+  (select array_agg(e.key order by e.key)
+   from public.personas p, jsonb_each(to_jsonb(p)) e
+   where p.id = '88888888-0000-4000-a000-000000000001' and e.value = 'null'::jsonb),
+  null::text[],
+  'La persona de prueba P1 tiene todas las columnas llenas'
+);
+select is(
+  (select jsonb_strip_nulls(to_jsonb(b)) from public.buscar_personas('9000000001', null, null) b),
+  (select jsonb_object_agg(e.key, e.value)
+   from public.personas p, jsonb_each(to_jsonb(p)) e
+   where p.id = '88888888-0000-4000-a000-000000000001'
+     and has_column_privilege('authenticated', 'public.personas', e.key, 'SELECT')),
+  'buscar_personas devuelve llenas, en su lugar, exactamente las columnas que authenticated puede leer'
+);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Auditoría (RF-61)
