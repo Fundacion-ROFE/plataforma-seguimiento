@@ -55,14 +55,14 @@ El aviso de duplicado responde si un número de documento ya está registrado en
 
 ### Quién corrige
 
-| Rol                       | Corrige a…                                          |
-| ------------------------- | --------------------------------------------------- |
-| Superadministrador        | Cualquier persona, también sin inscripción          |
-| Administrador de programa | Personas inscritas en cohortes de su programa       |
-| Coordinador               | Personas inscritas en su cohorte y Ciudad           |
-| Consulta                  | Nadie                                               |
-| Monitor de sede           | Nadie: propondrá el cambio con una novedad (fase 5) |
-| Monitor de sesión         | Nadie                                               |
+| Rol                       | Corrige a…                                                                          |
+| ------------------------- | ----------------------------------------------------------------------------------- |
+| Superadministrador        | Cualquier persona, también sin inscripción                                          |
+| Administrador de programa | Personas inscritas en cohortes de su programa                                       |
+| Coordinador               | Personas con una inscripción vigente (seleccionada o activa) en su cohorte y Ciudad |
+| Consulta                  | Nadie                                                                               |
+| Monitor de sede           | Nadie: propondrá el cambio con una novedad (fase 5)                                 |
+| Monitor de sesión         | Nadie                                                                               |
 
 - Lo decide RLS: `grant update` solo de `tipo_documento_id` y `numero_documento`, y la política "personas: corregir el documento en su alcance".
 - Las funciones de apoyo nuevas `privado.cohortes_que_administra()` y `privado.cohorte_sedes_que_coordina()` toman solo los roles que corrigen. Las de HU-05 también incluyen a consulta y al monitor de sede, que ven personas pero no corrigen. Excluyen a los usuarios inactivos y los roles retirados.

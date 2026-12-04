@@ -6,7 +6,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(44);
+select plan(47);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Datos ficticios
@@ -84,7 +84,9 @@ values
   (pg_temp.p('04'), pg_temp.tipo('CO', 'cc'), '7770000004', 'P4', 'Prueba', 'p4@correccion.pgtap.test'),
   (pg_temp.p('05'), pg_temp.tipo('PA', 'cedula'), '8-12-3456', 'P5', 'Prueba', 'p5@correccion.pgtap.test'),
   (pg_temp.p('06'), pg_temp.tipo('CO', 'cc'), '7770000006', 'P6', 'Prueba', 'p6@correccion.pgtap.test'),
-  (pg_temp.p('07'), pg_temp.tipo('PA', 'cedula'), '81-2-3456', 'P7', 'Prueba', 'p7@correccion.pgtap.test');
+  (pg_temp.p('07'), pg_temp.tipo('PA', 'cedula'), '81-2-3456', 'P7', 'Prueba', 'p7@correccion.pgtap.test'),
+  (pg_temp.p('08'), pg_temp.tipo('CO', 'cc'), '7770000008', 'P8', 'Prueba', 'p8@correccion.pgtap.test'),
+  (pg_temp.p('09'), pg_temp.tipo('CO', 'cc'), '7770000009', 'P9', 'Prueba', 'p9@correccion.pgtap.test');
 
 insert into public.inscripciones (persona_id, cohorte_id, sede_id)
 values
@@ -93,6 +95,11 @@ values
   (pg_temp.p('03'), '44444444-0000-4000-a000-0000000000b1', pg_temp.sede('BOG')),
   (pg_temp.p('05'), '44444444-0000-4000-a000-0000000000a1', pg_temp.sede('BOG')),
   (pg_temp.p('06'), '44444444-0000-4000-a000-0000000000a2', pg_temp.sede('BOG'));
+-- P8 egresada y P9 retirada en A/BOG: su inscripción ya no está vigente.
+insert into public.inscripciones (persona_id, cohorte_id, sede_id, estado)
+values
+  (pg_temp.p('08'), '44444444-0000-4000-a000-0000000000a1', pg_temp.sede('BOG'), 'egresado'),
+  (pg_temp.p('09'), '44444444-0000-4000-a000-0000000000a1', pg_temp.sede('BOG'), 'retirado');
 
 update public.cohortes set estado = 'en_curso' where id = '44444444-0000-4000-a000-0000000000a2';
 update public.cohortes set estado = 'cerrada' where id = '44444444-0000-4000-a000-0000000000a2';
@@ -202,6 +209,16 @@ select throws_ok(
        'Número mal digitado en el Excel') $$,
   'P0002', null, 'Coordinador: no corrige a una persona sin inscripción'
 );
+select throws_ok(
+  $$ select public.corregir_documento(pg_temp.p('08'), pg_temp.tipo('CO', 'cc'), '7770000088',
+       'Número mal digitado en el Excel') $$,
+  'P0002', null, 'Coordinador: no corrige a una persona egresada (inscripción no vigente)'
+);
+select throws_ok(
+  $$ select public.corregir_documento(pg_temp.p('09'), pg_temp.tipo('CO', 'cc'), '7770000089',
+       'Número mal digitado en el Excel') $$,
+  'P0002', null, 'Coordinador: no corrige a una persona retirada (inscripción no vigente)'
+);
 do $$ begin perform set_config('plataforma.motivo', 'Un motivo puesto por otra función', true); end $$;
 select throws_ok(
   $$ update public.personas set numero_documento = '7770000095' where id = pg_temp.p('01') $$,
@@ -290,6 +307,11 @@ select lives_ok(
   $$ select public.corregir_documento(pg_temp.p('06'), pg_temp.tipo('CO', 'cc'), '7770000066',
        'Número mal digitado en el Excel') $$,
   'Cohorte cerrada: el documento se corrige igual (es un dato de identidad, no de la estructura)'
+);
+select lives_ok(
+  $$ select public.corregir_documento(pg_temp.p('08'), pg_temp.tipo('CO', 'cc'), '7770000080',
+       'Número mal digitado en el Excel') $$,
+  'Administrador de programa: corrige también a una persona egresada de su programa'
 );
 reset role;
 

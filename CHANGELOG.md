@@ -73,6 +73,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Corregido
 
+- Corrección del documento (pendiente de seguridad de HU-06 #2): el coordinador solo corrige a personas con una inscripción vigente (seleccionada o activa) en su cohorte y Ciudad; el administrador de programa y el superadministrador siguen corrigiendo también a egresados.
 - Usuarios (pendiente de seguridad de HU-05 #4): si guardar el usuario lanza una excepción después de que la base ya lo guardó (por ejemplo, un timeout), `crearUsuario` lo comprueba y no borra la cuenta ni anota un falso `cuenta_sin_usuario`.
 - Pruebas (pendientes de seguridad de HU-05 #2 y #3): la búsqueda con el rol retirado no encuentra a nadie, y `buscar_personas` solo devuelve llenas, en su lugar, las columnas que la API puede leer.
 - Pruebas: `limite_intentos.test.sql` parte de una tabla de intentos vacía y cuenta solo sus propios intentos, así `npm run db:probar` pasa también después de `npm run test:db`.
