@@ -85,13 +85,20 @@ create index auditoria_correcciones_rechazadas on public.auditoria (usuario_id, 
 
 create function privado.registrar_correccion_rechazada(p_persona_id uuid, p_motivo text)
 returns void
-language sql
+language plpgsql
 security definer
 set search_path = ''
 as $$
+begin
+  -- Solo desde corregir_documento (su señal) y con un motivo válido: nadie más llena la auditoría.
+  if coalesce(current_setting('plataforma.correccion_documento', true), '') <> 'si'
+     or char_length(coalesce(p_motivo, '')) not between 10 and 500 then
+    raise exception 'Solo corregir_documento registra un intento rechazado.' using errcode = '42501';
+  end if;
   insert into public.auditoria (tabla, registro_id, accion, usuario_id, motivo, despues)
   values ('personas', p_persona_id::text, 'correccion_rechazada', (select auth.uid()), p_motivo,
           jsonb_build_object('causa', 'posible_duplicado'));
+end;
 $$;
 
 -- Intentos rechazados de la sesión en la última hora.
@@ -193,6 +200,10 @@ begin
     raise exception 'La corrección del documento exige un motivo de 10 a 500 caracteres.'
       using errcode = '22023';
   end if;
+  -- Las correcciones de una misma sesión van en fila: varias en paralelo no saltan el límite.
+  perform pg_advisory_xact_lock(
+    hashtextextended('correccion_documento/' || coalesce((select auth.uid())::text, ''), 0)
+  );
   if (select privado.correcciones_rechazadas_recientes()) >= 5 then
     raise exception 'Demasiados intentos con documentos que ya existen. Intenta de nuevo en una hora.'
       using errcode = '54000';
@@ -209,9 +220,9 @@ begin
     end if;
   exception when unique_violation then
     -- Solo llega aquí si la sesión pudo corregir a la persona (la fila pasó RLS).
+    perform privado.registrar_correccion_rechazada(p_persona_id, motivo);
     perform set_config('plataforma.motivo', '', true);
     perform set_config('plataforma.correccion_documento', '', true);
-    perform privado.registrar_correccion_rechazada(p_persona_id, motivo);
     return 'posible_duplicado';
   end;
   perform set_config('plataforma.motivo', '', true);

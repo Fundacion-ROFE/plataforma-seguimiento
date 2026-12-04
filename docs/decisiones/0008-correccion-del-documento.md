@@ -48,8 +48,10 @@ El aviso de duplicado responde si un número de documento ya está registrado en
 
 - Solo puede intentarlo quien corrige a una persona de su alcance (superadministrador, administrador de programa o coordinador).
 - Cada intento rechazado queda en la auditoría, sin el número.
-- Con 5 intentos rechazados en una hora, la sesión no corrige más documentos hasta que pase la hora.
+- Con 5 intentos rechazados en una hora, la sesión no corrige más documentos hasta que pase la hora. Las correcciones de una misma sesión van en fila (un bloqueo por usuario), así varias en paralelo no saltan el límite.
 - El aviso no revela nombre, correo ni ningún otro dato de la otra persona.
+- Lo contrario (saber que un número **no** existe) no tiene límite, porque ese intento sí se guarda: cambia el documento de una persona real y queda en la auditoría con el valor anterior y el nuevo. Se acepta: es visible y deja rastro de quién lo hizo.
+- Cuando la ficha (HU-11) muestre el historial, no debe mostrar los `correccion_rechazada` a quien no sea superadministrador: el motivo es texto libre y podría contener el número probado.
 
 ### Quién corrige
 

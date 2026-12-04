@@ -6,6 +6,7 @@ import type { Rol } from "@/modules/acceso";
 import { buscarPersonas } from "@/modules/personas/application/buscar-personas";
 import {
   MENSAJE_DUPLICADO,
+  MENSAJE_LIMITE_CORRECCION,
   MENSAJE_NO_ENCONTRADA,
   corregirDocumento,
 } from "@/modules/personas/application/corregir-documento";
@@ -241,6 +242,28 @@ describe("HU-06 · los intentos rechazados quedan registrados", () => {
       { usuario_id: usuarioCoordinacion, despues: { causa: "posible_duplicado" } },
     ]);
     expect(JSON.stringify(rows)).not.toContain(nora.documento);
+  });
+});
+
+describe("HU-06 · límite de intentos rechazados", () => {
+  it("8 intentos en paralelo con un número que ya existe: solo 5 responden, el resto espera una hora", async () => {
+    const insistente = await cuentaCon("coordinacion-limite", "coordinador");
+
+    const resultados = await Promise.all(
+      Array.from({ length: 8 }, () =>
+        corregirDocumento(insistente.repo, {
+          personaId: ids.nora,
+          tipoDocumentoId: tipo("cc"),
+          numero: lucia.documento,
+          motivo: "Número mal digitado en el Excel",
+        }),
+      ),
+    );
+
+    const mensajes = resultados.map((r) => r.mensaje);
+    expect(mensajes.filter((m) => m === MENSAJE_DUPLICADO)).toHaveLength(5);
+    expect(mensajes.filter((m) => m === MENSAJE_LIMITE_CORRECCION)).toHaveLength(3);
+    expect(await documentoDe(ids.nora)).toEqual({ tipo: "cc", numero: nora.documento });
   });
 });
 

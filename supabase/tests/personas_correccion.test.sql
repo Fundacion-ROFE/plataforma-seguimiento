@@ -6,7 +6,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(41);
+select plan(44);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Datos ficticios
@@ -127,6 +127,11 @@ select ok(
   not has_function_privilege('authenticated', 'privado.validar_correccion_documento()', 'EXECUTE'),
   'El disparador de la corrección no se ejecuta desde la API'
 );
+select ok(
+  not has_function_privilege('anon', 'privado.registrar_correccion_rechazada(uuid, text)', 'EXECUTE')
+  and not has_function_privilege('anon', 'privado.correcciones_rechazadas_recientes()', 'EXECUTE'),
+  'anon no ejecuta las funciones de los intentos rechazados'
+);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Coordinador de A/BOG
@@ -155,6 +160,11 @@ select is(
     'Número mal digitado en el Excel'),
   'posible_duplicado',
   'Posible duplicado: el número ya es de otra persona con el mismo tipo'
+);
+select is(
+  current_setting('plataforma.motivo', true) || '|' || current_setting('plataforma.correccion_documento', true),
+  '|',
+  'Después de un posible duplicado no quedan puestos ni el motivo ni la señal de la corrección'
 );
 select is(
   public.corregir_documento(pg_temp.p('01'), pg_temp.tipo('CO', 'ti'), '7770000003',
@@ -198,6 +208,11 @@ select throws_ok(
   '22023', null, 'Tampoco basta poner un motivo: el cambio tiene que venir de corregir_documento'
 );
 do $$ begin perform set_config('plataforma.motivo', '', true); end $$;
+
+select throws_ok(
+  $$ select privado.registrar_correccion_rechazada(pg_temp.p('01'), 'Un intento rechazado falso') $$,
+  '42501', null, 'Nadie registra intentos rechazados fuera de corregir_documento'
+);
 
 -- Límite: con 5 intentos rechazados en una hora, la sesión no corrige más (el aviso de duplicado
 -- responde si un número existe, también fuera de su alcance).
