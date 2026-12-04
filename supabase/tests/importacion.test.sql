@@ -8,7 +8,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(69);
+select plan(73);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Datos ficticios
@@ -483,6 +483,21 @@ select throws_ok(
   $$ select public.verificar_importacion(pg_temp.a1(), '[]'::jsonb) $$,
   '54000', null, 'Una vista previa vacía se rechaza (no deja registros de uso vacíos)'
 );
+select throws_ok(
+  $$ select public.verificar_importacion(pg_temp.a1(), null) $$,
+  '54000', null, 'Una vista previa sin lote (null) se rechaza'
+);
+select throws_ok(
+  $$ select public.importar_participantes(pg_temp.a1(), null) $$,
+  '54000', null, 'Una importación sin lote (null) se rechaza y no deja traza vacía'
+);
+select throws_ok(
+  $$ select public.verificar_importacion(pg_temp.a1(), jsonb_build_array(
+       pg_temp.fila(1048577, '7780000606', 'n606@importacion.pgtap.test', '+573009990606'),
+       pg_temp.fila(2, '7780000607', 'n607@importacion.pgtap.test', '+573009990607') || '{"fila": 2.0}'::jsonb
+     )) $$,
+  '22023', null, 'Un número de fila mayor que 1.048.576, o escrito con decimales, se rechaza'
+);
 
 -- Todo o nada: la fila que falla devuelve su código y su número, sin el detalle de Postgres.
 select is(
@@ -595,6 +610,10 @@ reset role;
 select pg_temp.como('03');
 set local role authenticated;
 select is((select count(*) from public.importaciones), 0::bigint, 'Coordinador: no ve las importaciones');
+reset role;
+select pg_temp.como('02');
+set local role authenticated;
+select is((select count(*) from public.importaciones), 1::bigint, 'Admin del programa: ve la importación de su cohorte');
 reset role;
 select pg_temp.como('01');
 set local role authenticated;

@@ -6,7 +6,11 @@ import { inflateRawSync } from "node:zlib";
 // con un tope de salida, así que nunca se reserva más de lo permitido. Solo en el servidor (node:zlib).
 //
 // La estructura tiene que ser la de un ZIP simple, sin ambigüedad: si JSZip pudiera leer otras entradas
-// que las revisadas aquí (bytes antes del ZIP, más entradas que las declaradas, ZIP64), se rechaza.
+// que las revisadas aquí (bytes antes del ZIP, más entradas que las declaradas, ZIP64, otro nombre en el
+// encabezado local), se rechaza. Los topes se cuentan en todas las entradas, sin mirar su nombre: así una
+// hoja no se esconde con una ruta distinta. Además se suma el área de los rangos que ExcelJS recorre
+// celda por celda (celdas combinadas, validaciones de datos y nombres definidos): una sola combinación
+// A1:XFD1048576 en un archivo de 2 KB serían 17.000 millones de celdas.
 
 export const LIMITES_ZIP = {
   /** Bytes descomprimidos en total. Una plantilla de 5.000 filas ocupa unos 5 MB. */
@@ -16,6 +20,10 @@ export const LIMITES_ZIP = {
   filas: 20_000,
   /** Celdas en todas las hojas juntas (5.000 filas × 22 columnas de la plantilla son 110.000). */
   celdas: 200_000,
+  /** Textos compartidos y estilos (cada uno es un objeto en ExcelJS). */
+  textosYEstilos: 200_000,
+  /** Celdas que abarcan las combinaciones, validaciones de datos y nombres definidos. */
+  areaRangos: 500_000,
 };
 
 export type ComprobacionZip = { ok: true } | { ok: false; motivo: "formato" | "demasiadas" };
@@ -26,10 +34,38 @@ const FIRMA_LOCAL = 0x04034b50;
 const FIRMA_LOCALIZADOR_ZIP64 = 0x07064b50;
 const MAX_16 = 0xffff;
 const MAX_32 = 0xffffffff;
-/** Como ExcelJS, sin anclar: cualquier entrada que él trataría como hoja cuenta para los topes. */
-const HOJA = /worksheets\/[^/]*\.xml/i;
 const FILA = /<(?:\w+:)?row[\s>/]/g;
 const CELDA = /<(?:\w+:)?c[\s>/]/g;
+const TEXTO_O_ESTILO = /<(?:\w+:)?(?:si|xf)[\s>/]/g;
+/** Rangos que ExcelJS recorre celda por celda. */
+const COMBINACION = /<(?:\w+:)?mergeCell\b[^>]*?\sref="([^"]*)"/g;
+const VALIDACION = /<(?:\w+:)?dataValidation\b[^>]*?\ssqref="([^"]*)"/g;
+const NOMBRE_DEFINIDO = /<(?:\w+:)?definedName\b[^>]*>([^<]*)</g;
+const RANGO = /\$?([A-Za-z]{1,3})\$?(\d{1,7})(?::\$?([A-Za-z]{1,3})\$?(\d{1,7}))?/g;
+
+const numeroDeColumna = (letras: string) =>
+  [...letras.toUpperCase()].reduce((n, l) => n * 26 + (l.charCodeAt(0) - 64), 0);
+
+/** Celdas que abarcan las referencias de un texto ("A1:C3 E5" son 10). */
+export function areaDeRangos(texto: string): number {
+  let area = 0;
+  for (const [, c1, f1, c2, f2] of texto.matchAll(RANGO)) {
+    if (!c2 || !f2) {
+      area += 1;
+      continue;
+    }
+    const columnas = Math.abs(numeroDeColumna(c2) - numeroDeColumna(c1!)) + 1;
+    const filas = Math.abs(Number(f2) - Number(f1)) + 1;
+    area += columnas * filas;
+  }
+  return area;
+}
+
+function areaEn(xml: string, patron: RegExp): number {
+  let area = 0;
+  for (const [, referencias] of xml.matchAll(patron)) area += areaDeRangos(referencias ?? "");
+  return area;
+}
 
 const FORMATO: ComprobacionZip = { ok: false, motivo: "formato" };
 const DEMASIADAS: ComprobacionZip = { ok: false, motivo: "demasiadas" };
@@ -69,6 +105,8 @@ export function comprobarXlsx(
     let total = 0;
     let filas = 0;
     let celdas = 0;
+    let textosYEstilos = 0;
+    let areaRangos = 0;
     let p = inicio;
     for (let n = 0; n < entradas; n++) {
       if (p + 46 > fin || zip.readUInt32LE(p) !== FIRMA_CENTRAL) return FORMATO;
@@ -78,12 +116,15 @@ export function comprobarXlsx(
       const largoExtra = zip.readUInt16LE(p + 30);
       const largoComentarioEntrada = zip.readUInt16LE(p + 32);
       const local = zip.readUInt32LE(p + 42);
-      const nombre = zip.toString("utf8", p + 46, p + 46 + largoNombre);
+      const nombre = zip.subarray(p + 46, p + 46 + largoNombre);
       p += 46 + largoNombre + largoExtra + largoComentarioEntrada;
       if (comprimido === MAX_32 || local === MAX_32) return FORMATO;
 
       if (local + 30 > inicio || zip.readUInt32LE(local) !== FIRMA_LOCAL) return FORMATO;
-      const datosDesde = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28);
+      const largoNombreLocal = zip.readUInt16LE(local + 26);
+      // JSZip usa el nombre del encabezado local: tiene que ser el mismo del directorio central.
+      if (!zip.subarray(local + 30, local + 30 + largoNombreLocal).equals(nombre)) return FORMATO;
+      const datosDesde = local + 30 + largoNombreLocal + zip.readUInt16LE(local + 28);
       // Los datos de cada entrada están antes del directorio central.
       if (datosDesde + comprimido > inicio) return FORMATO;
       const contenido = zip.subarray(datosDesde, datosDesde + comprimido);
@@ -98,12 +139,19 @@ export function comprobarXlsx(
       total += salida.length;
       if (total > limites.totalDescomprimido) return FORMATO;
 
-      if (HOJA.test(nombre)) {
-        const xml = salida.toString("utf8");
-        filas += xml.match(FILA)?.length ?? 0;
-        celdas += xml.match(CELDA)?.length ?? 0;
-        if (filas > limites.filas || celdas > limites.celdas) return DEMASIADAS;
-      }
+      const xml = salida.toString("utf8");
+      filas += xml.match(FILA)?.length ?? 0;
+      celdas += xml.match(CELDA)?.length ?? 0;
+      textosYEstilos += xml.match(TEXTO_O_ESTILO)?.length ?? 0;
+      areaRangos +=
+        areaEn(xml, COMBINACION) + areaEn(xml, VALIDACION) + areaEn(xml, NOMBRE_DEFINIDO);
+      if (
+        filas > limites.filas ||
+        celdas > limites.celdas ||
+        textosYEstilos > limites.textosYEstilos ||
+        areaRangos > limites.areaRangos
+      )
+        return DEMASIADAS;
     }
     // Ni una entrada más que las declaradas: JSZip las leería hasta el fin del directorio.
     if (p !== fin) return FORMATO;

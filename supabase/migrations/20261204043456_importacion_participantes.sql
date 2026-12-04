@@ -219,13 +219,14 @@ begin
     select 1 from jsonb_array_elements(p_filas) e
     where jsonb_typeof(e) <> 'object'
        or jsonb_typeof(e -> 'fila') is distinct from 'number'
-       or (e ->> 'fila')::numeric <> trunc((e ->> 'fila')::numeric)
-       or (e ->> 'fila')::numeric not between 1 and 1048576
+       -- Entero escrito sin decimales ("1.0" no se convierte a integer después).
+       or (e ->> 'fila') !~ '^[1-9][0-9]{0,6}$'
+       or (e ->> 'fila')::integer > 1048576
   ) then
     return true;
   end if;
   return exists (
-    select 1 from jsonb_array_elements(p_filas) e group by (e ->> 'fila')::numeric having count(*) > 1
+    select 1 from jsonb_array_elements(p_filas) e group by (e ->> 'fila')::integer having count(*) > 1
   ) or exists (
     select 1
     from jsonb_to_recordset(p_filas) as f (tipo_documento_id uuid, numero_documento text)
@@ -260,6 +261,9 @@ as $$
 declare
   usadas bigint;
 begin
+  if p_filas is null or p_filas < 1 then
+    raise exception 'El uso se registra con al menos una fila.' using errcode = '22023';
+  end if;
   -- Un candado por persona: dos pestañas a la vez no se saltan el límite.
   perform pg_advisory_xact_lock(hashtextextended('uso_importacion:' || (select auth.uid())::text, 0));
   select coalesce(sum((a.despues ->> 'filas')::integer), 0) into usadas
@@ -378,8 +382,8 @@ begin
   if not privado.puede_importar(p_cohorte_id) then
     raise exception 'La cohorte no existe o no puedes importar en ella.' using errcode = 'P0002';
   end if;
-  if jsonb_typeof(p_filas) <> 'array' or jsonb_array_length(p_filas) = 0
-     or jsonb_array_length(p_filas) > 5000 then
+  if p_filas is null or jsonb_typeof(p_filas) is distinct from 'array'
+     or jsonb_array_length(p_filas) = 0 or jsonb_array_length(p_filas) > 5000 then
     raise exception 'Una importación tiene de 1 a 5.000 filas.' using errcode = '54000';
   end if;
   if privado.lote_importacion_invalido(p_filas) then
@@ -478,8 +482,8 @@ begin
   if estado_cohorte = 'cerrada' then
     raise exception 'La cohorte está cerrada: no se importan participantes.' using errcode = '55000';
   end if;
-  if jsonb_typeof(p_filas) <> 'array' or jsonb_array_length(p_filas) = 0
-     or jsonb_array_length(p_filas) > 5000 then
+  if p_filas is null or jsonb_typeof(p_filas) is distinct from 'array'
+     or jsonb_array_length(p_filas) = 0 or jsonb_array_length(p_filas) > 5000 then
     raise exception 'Una importación tiene de 1 a 5.000 filas.' using errcode = '54000';
   end if;
   if privado.lote_importacion_invalido(p_filas) then

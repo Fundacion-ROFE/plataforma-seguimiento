@@ -3,7 +3,7 @@ import { deflateRawSync } from "node:zlib";
 import ExcelJS from "exceljs";
 import { describe, expect, it } from "vitest";
 
-import { comprobarXlsx } from "./zip-seguro";
+import { areaDeRangos, comprobarXlsx } from "./zip-seguro";
 
 // ZIP mínimo armado a mano (sin CRC: comprobarXlsx no lo revisa; ExcelJS sí).
 type Entrada = { nombre: string; datos: Buffer; metodo?: 0 | 8 | 12 };
@@ -59,7 +59,14 @@ const hojaCon = (filas: number) =>
     `<worksheet><sheetData>${Array.from({ length: filas }, (_, i) => `<row r="${i + 1}"><c/></row>`).join("")}</sheetData></worksheet>`,
   );
 
-const LIMITES = { totalDescomprimido: 10_000, entradas: 10, filas: 5, celdas: 8 };
+const LIMITES = {
+  totalDescomprimido: 10_000,
+  entradas: 10,
+  filas: 5,
+  celdas: 8,
+  textosYEstilos: 8,
+  areaRangos: 100,
+};
 
 describe("comprobarXlsx", () => {
   it("acepta un libro de Excel real", async () => {
@@ -96,6 +103,45 @@ describe("comprobarXlsx", () => {
       { nombre: "xl/worksheets/sheet2.xml", datos: hojaCon(3) },
     ]);
     expect(comprobarXlsx(zip, LIMITES)).toEqual({ ok: false, motivo: "demasiadas" });
+  });
+
+  it.each([
+    ["A1", 1],
+    ["A1:C3", 9],
+    ["$A$4:$V$5", 44],
+    ["E4:L9 N4:U9", 96],
+    ["'Hoja 1'!$A$1:$B$2,'Hoja 1'!$D$1", 5],
+    ["A1:XFD1048576", 16384 * 1048576],
+  ])("areaDeRangos(%j) = %d", (texto, area) => {
+    expect(areaDeRangos(texto)).toBe(area);
+  });
+
+  it.each([
+    ['<mergeCells><mergeCell ref="A1:XFD1048576"/></mergeCells>', "combinación de celdas"],
+    [
+      '<dataValidations><dataValidation type="list" sqref="A1:XFD1048576"/></dataValidations>',
+      "validación de datos",
+    ],
+    [
+      '<definedNames><definedName name="x">Hoja!$A$1:$XFD$1048576</definedName></definedNames>',
+      "nombre definido",
+    ],
+  ])("rechaza un rango enorme en %s (aunque el archivo pese 1 KB)", (xml) => {
+    const zip = zipDe([{ nombre: "xl/cualquier.xml", datos: Buffer.from(xml) }]);
+    expect(zip.length).toBeLessThan(1_000);
+    expect(comprobarXlsx(zip, LIMITES)).toEqual({ ok: false, motivo: "demasiadas" });
+  });
+
+  it("rechaza demasiados textos compartidos o estilos", () => {
+    const zip = zipDe([{ nombre: "xl/sharedStrings.xml", datos: Buffer.from("<si/>".repeat(9)) }]);
+    expect(comprobarXlsx(zip, LIMITES)).toEqual({ ok: false, motivo: "demasiadas" });
+  });
+
+  it("rechaza un nombre local distinto del central (JSZip usaría el local)", () => {
+    const zip = zipDe([{ nombre: "a.bin", datos: hojaCon(1) }]);
+    const local = Buffer.from("xl/worksheets/s1.xml".slice(0, 5));
+    local.copy(zip, 30);
+    expect(comprobarXlsx(zip, LIMITES)).toEqual({ ok: false, motivo: "formato" });
   });
 
   it("rechaza demasiadas celdas, y cuenta las hojas aunque su ruta no empiece por xl/", () => {
