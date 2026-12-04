@@ -28,6 +28,10 @@ export const LIMITES_ZIP = {
 
 export type ComprobacionZip = { ok: true } | { ok: false; motivo: "formato" | "demasiadas" };
 
+/** Entradas descomprimidas del libro (por nombre), ya dentro de los límites. */
+export type AperturaXlsx =
+  { ok: true; entradas: Map<string, Buffer> } | { ok: false; motivo: "formato" | "demasiadas" };
+
 const FIRMA_FIN = 0x06054b50;
 const FIRMA_CENTRAL = 0x02014b50;
 const FIRMA_LOCAL = 0x04034b50;
@@ -67,8 +71,8 @@ function areaEn(xml: string, patron: RegExp): number {
   return area;
 }
 
-const FORMATO: ComprobacionZip = { ok: false, motivo: "formato" };
-const DEMASIADAS: ComprobacionZip = { ok: false, motivo: "demasiadas" };
+const FORMATO: { ok: false; motivo: "formato" } = { ok: false, motivo: "formato" };
+const DEMASIADAS: { ok: false; motivo: "demasiadas" } = { ok: false, motivo: "demasiadas" };
 
 function finDelDirectorio(zip: Buffer): number {
   const desde = Math.max(0, zip.length - 22 - MAX_16);
@@ -81,6 +85,12 @@ export function comprobarXlsx(
   datos: ArrayBuffer | Uint8Array,
   limites = LIMITES_ZIP,
 ): ComprobacionZip {
+  const apertura = abrirXlsx(datos, limites);
+  return apertura.ok ? { ok: true } : apertura;
+}
+
+/** Como comprobarXlsx, y además devuelve las entradas descomprimidas para leerlas sin ExcelJS. */
+export function abrirXlsx(datos: ArrayBuffer | Uint8Array, limites = LIMITES_ZIP): AperturaXlsx {
   const zip = Buffer.from(datos instanceof Uint8Array ? datos : new Uint8Array(datos));
   try {
     const fin = finDelDirectorio(zip);
@@ -107,6 +117,7 @@ export function comprobarXlsx(
     let celdas = 0;
     let textosYEstilos = 0;
     let areaRangos = 0;
+    const leidas = new Map<string, Buffer>();
     let p = inicio;
     for (let n = 0; n < entradas; n++) {
       if (p + 46 > fin || zip.readUInt32LE(p) !== FIRMA_CENTRAL) return FORMATO;
@@ -139,6 +150,7 @@ export function comprobarXlsx(
       total += salida.length;
       if (total > limites.totalDescomprimido) return FORMATO;
 
+      leidas.set(nombre.toString("utf8"), salida);
       const xml = salida.toString("utf8");
       filas += xml.match(FILA)?.length ?? 0;
       celdas += xml.match(CELDA)?.length ?? 0;
@@ -155,7 +167,7 @@ export function comprobarXlsx(
     }
     // Ni una entrada más que las declaradas: JSZip las leería hasta el fin del directorio.
     if (p !== fin) return FORMATO;
-    return { ok: true };
+    return { ok: true, entradas: leidas };
   } catch {
     // Lecturas fuera del archivo, datos comprimidos dañados o salida más grande que el tope.
     return FORMATO;

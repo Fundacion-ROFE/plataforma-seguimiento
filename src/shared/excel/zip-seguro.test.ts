@@ -1,58 +1,9 @@
-import { deflateRawSync } from "node:zlib";
-
 import ExcelJS from "exceljs";
 import { describe, expect, it } from "vitest";
 
+import { zipDe } from "../../../tests/soporte/zip-de-prueba";
+
 import { areaDeRangos, comprobarXlsx } from "./zip-seguro";
-
-// ZIP mínimo armado a mano (sin CRC: comprobarXlsx no lo revisa; ExcelJS sí).
-type Entrada = { nombre: string; datos: Buffer; metodo?: 0 | 8 | 12 };
-
-type Trampa = {
-  zip64?: boolean;
-  /** Entradas que declara el fin del directorio (por defecto, todas). */
-  declaradas?: number;
-  tamanoDirectorio?: number;
-  /** Bytes antes del ZIP (con los desplazamientos sin corregir). */
-  prefijo?: number;
-};
-
-function zipDe(
-  entradas: Entrada[],
-  { zip64 = false, declaradas, tamanoDirectorio, prefijo = 0 }: Trampa = {},
-): Buffer {
-  const locales: Buffer[] = [];
-  const centrales: Buffer[] = [];
-  let desplazamiento = 0;
-  for (const { nombre, datos, metodo = 8 } of entradas) {
-    const contenido = metodo === 8 ? deflateRawSync(datos) : datos;
-    const n = Buffer.from(nombre, "utf8");
-    const local = Buffer.alloc(30);
-    local.writeUInt32LE(0x04034b50, 0);
-    local.writeUInt16LE(metodo, 8);
-    local.writeUInt32LE(contenido.length, 18);
-    local.writeUInt32LE(datos.length, 22);
-    local.writeUInt16LE(n.length, 26);
-    const central = Buffer.alloc(46);
-    central.writeUInt32LE(0x02014b50, 0);
-    central.writeUInt16LE(metodo, 10);
-    central.writeUInt32LE(contenido.length, 20);
-    central.writeUInt32LE(datos.length, 24);
-    central.writeUInt16LE(n.length, 28);
-    central.writeUInt32LE(desplazamiento, 42);
-    locales.push(local, n, contenido);
-    centrales.push(central, n);
-    desplazamiento += 30 + n.length + contenido.length;
-  }
-  const directorio = Buffer.concat(centrales);
-  const fin = Buffer.alloc(22);
-  fin.writeUInt32LE(0x06054b50, 0);
-  fin.writeUInt16LE(zip64 ? 0xffff : (declaradas ?? entradas.length), 8);
-  fin.writeUInt16LE(zip64 ? 0xffff : (declaradas ?? entradas.length), 10);
-  fin.writeUInt32LE(tamanoDirectorio ?? directorio.length, 12);
-  fin.writeUInt32LE(desplazamiento, 16);
-  return Buffer.concat([Buffer.alloc(prefijo), ...locales, directorio, fin]);
-}
 
 const hojaCon = (filas: number) =>
   Buffer.from(

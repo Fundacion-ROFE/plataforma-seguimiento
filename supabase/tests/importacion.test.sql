@@ -8,7 +8,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(73);
+select plan(75);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Datos ficticios
@@ -476,8 +476,14 @@ select throws_ok(
 select throws_ok(
   $$ select public.verificar_importacion(pg_temp.a1(), jsonb_build_array(
        pg_temp.fila(1, '7780000605', 'n605@importacion.pgtap.test', '+573009990605')
-         || '{"fila": 1.5}'::jsonb, '"texto"'::jsonb)) $$,
-  '22023', null, 'Un número de fila que no es entero, o un elemento que no es una fila, se rechaza'
+         || '{"fila": 1.5}'::jsonb)) $$,
+  '22023', null, 'Un número de fila que no es entero se rechaza'
+);
+select throws_ok(
+  $$ select public.verificar_importacion(pg_temp.a1(), jsonb_build_array(
+       pg_temp.fila(1, '7780000605', 'n605@importacion.pgtap.test', '+573009990605'),
+       '"texto"'::jsonb)) $$,
+  '22023', null, 'Un elemento que no es una fila se rechaza'
 );
 select throws_ok(
   $$ select public.verificar_importacion(pg_temp.a1(), '[]'::jsonb) $$,
@@ -493,10 +499,15 @@ select throws_ok(
 );
 select throws_ok(
   $$ select public.verificar_importacion(pg_temp.a1(), jsonb_build_array(
-       pg_temp.fila(1048577, '7780000606', 'n606@importacion.pgtap.test', '+573009990606'),
+       pg_temp.fila(1048577, '7780000606', 'n606@importacion.pgtap.test', '+573009990606')
+     )) $$,
+  '22023', null, 'Un número de fila mayor que 1.048.576 se rechaza'
+);
+select throws_ok(
+  $$ select public.verificar_importacion(pg_temp.a1(), jsonb_build_array(
        pg_temp.fila(2, '7780000607', 'n607@importacion.pgtap.test', '+573009990607') || '{"fila": 2.0}'::jsonb
      )) $$,
-  '22023', null, 'Un número de fila mayor que 1.048.576, o escrito con decimales, se rechaza'
+  '22023', null, 'Un número de fila escrito con decimales (2.0) se rechaza'
 );
 
 -- Todo o nada: la fila que falla devuelve su código y su número, sin el detalle de Postgres.
