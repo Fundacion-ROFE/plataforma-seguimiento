@@ -8,7 +8,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(63);
+select plan(69);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Datos ficticios
@@ -118,7 +118,8 @@ update public.usuarios set activo = false where id = pg_temp.u('09');
 
 -- E1: ya existe, inscrita en a2 (en el alcance del programa A), sin inscripción en a1
 -- E2: ya inscrita en a1 · E3, E4 y E5: sin inscripciones (fuera del alcance del admin del programa A);
--- E3 tiene los mismos nombres, apellidos y fecha de nacimiento que pg_temp.fila; E5 no.
+-- E3 tiene los mismos nombres, apellidos y fecha de nacimiento que pg_temp.fila; E5 no; E6 tiene los
+-- mismos nombres y apellidos, pero sin fecha de nacimiento; E7 es como E3 (para probar el Excel sin fecha).
 insert into public.personas (id, tipo_documento_id, numero_documento, nombres, apellidos, correo, celular,
                              fecha_nacimiento)
 values
@@ -131,7 +132,11 @@ values
   ('88888888-0000-4000-a000-0000000000e4', pg_temp.tipo('CO', 'cc'), '7780000004', 'Existente', 'Cuatro',
    'e4@importacion.pgtap.test', '+573009990004', null),
   ('88888888-0000-4000-a000-0000000000e5', pg_temp.tipo('CO', 'cc'), '7780000005', 'Ajena', 'Cinco',
-   'e5@importacion.pgtap.test', '+573009990005', '2001-01-01');
+   'e5@importacion.pgtap.test', '+573009990005', '2001-01-01'),
+  ('88888888-0000-4000-a000-0000000000e6', pg_temp.tipo('CO', 'cc'), '7780000006', 'Nombre', 'Prueba',
+   'e6@importacion.pgtap.test', '+573009990006', null),
+  ('88888888-0000-4000-a000-0000000000e7', pg_temp.tipo('CO', 'cc'), '7780000007', 'Nombre', 'Prueba',
+   'e7@importacion.pgtap.test', '+573009990007', '2008-05-04');
 insert into public.inscripciones (persona_id, cohorte_id, sede_id)
 values
   ('88888888-0000-4000-a000-0000000000e1', '77777777-0000-4000-a000-0000000000a2', pg_temp.sede('BOG')),
@@ -152,7 +157,8 @@ select ok(
 select ok(
   not has_function_privilege('anon', 'public.importar_participantes(uuid, jsonb)', 'EXECUTE')
   and not has_function_privilege('anon', 'public.verificar_importacion(uuid, jsonb)', 'EXECUTE')
-  and not has_function_privilege('anon', 'public.contexto_importacion(uuid)', 'EXECUTE'),
+  and not has_function_privilege('anon', 'public.contexto_importacion(uuid)', 'EXECUTE')
+  and not has_function_privilege('anon', 'public.cohortes_para_importar()', 'EXECUTE'),
   'anon no ejecuta las funciones de la importación'
 );
 select ok(
@@ -160,7 +166,7 @@ select ok(
   and not has_function_privilege('authenticated', 'privado.validar_documento_unico()', 'EXECUTE')
   and not has_function_privilege('authenticated', 'privado.validar_inscripcion()', 'EXECUTE')
   and not has_function_privilege('authenticated', 'privado.persona_en_alcance_importacion(uuid)', 'EXECUTE')
-  and not has_function_privilege('authenticated', 'privado.filas_importacion_repetidas(jsonb)', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'privado.lote_importacion_invalido(jsonb)', 'EXECUTE')
   and not has_function_privilege('authenticated', 'privado.registrar_uso_importacion(uuid, integer)', 'EXECUTE'),
   'Las funciones de apoyo de la importación no se ejecutan desde la API'
 );
@@ -431,6 +437,51 @@ select is(
   (select count(*) from public.inscripciones where persona_id = '88888888-0000-4000-a000-0000000000e5'),
   0::bigint,
   'La persona de otro programa sigue sin inscripción'
+);
+select is(
+  public.verificar_importacion(pg_temp.a1(), jsonb_build_array(
+    pg_temp.fila(1, '7780000006', 'n106@importacion.pgtap.test', '+573009990106'),
+    pg_temp.fila(2, '7780000007', 'n107@importacion.pgtap.test', '+573009990107')
+      || '{"fecha_nacimiento": null}'::jsonb
+  )),
+  jsonb_build_array(
+    pg_temp.v(1, existente => true, fuera => true, coincide => false),
+    pg_temp.v(2, existente => true, fuera => true, coincide => false)
+  ),
+  'Sin fecha de nacimiento (en la persona o en el Excel) no coincide: no bastan los nombres'
+);
+select is(
+  public.importar_participantes(pg_temp.a1(), jsonb_build_array(
+    pg_temp.fila(1, '7780000006', 'n106@importacion.pgtap.test', '+573009990106')
+      || '{"fecha_nacimiento": null}'::jsonb)),
+  jsonb_build_object('error', '23505', 'fila', 1),
+  'Una persona de otro programa sin fecha de nacimiento no se inscribe solo con los nombres'
+);
+
+-- Forma del lote: cada fila lleva su número, sin repetirlo (antes de registrar el uso).
+select throws_ok(
+  $$ select public.importar_participantes(pg_temp.a1(), jsonb_build_array(
+       pg_temp.fila(1, '7780000601', 'n601@importacion.pgtap.test', '+573009990601') - 'fila',
+       pg_temp.fila(2, '7780000602', 'n602@importacion.pgtap.test', '+573009990602', sede => 'XXX')
+     )) $$,
+  '22023', null, 'Una fila sin número se rechaza antes de tocar nada'
+);
+select throws_ok(
+  $$ select public.verificar_importacion(pg_temp.a1(), jsonb_build_array(
+       pg_temp.fila(1, '7780000603', 'n603@importacion.pgtap.test', '+573009990603'),
+       pg_temp.fila(1, '7780000604', 'n604@importacion.pgtap.test', '+573009990604')
+     )) $$,
+  '22023', null, 'Un número de fila repetido se rechaza'
+);
+select throws_ok(
+  $$ select public.verificar_importacion(pg_temp.a1(), jsonb_build_array(
+       pg_temp.fila(1, '7780000605', 'n605@importacion.pgtap.test', '+573009990605')
+         || '{"fila": 1.5}'::jsonb, '"texto"'::jsonb)) $$,
+  '22023', null, 'Un número de fila que no es entero, o un elemento que no es una fila, se rechaza'
+);
+select throws_ok(
+  $$ select public.verificar_importacion(pg_temp.a1(), '[]'::jsonb) $$,
+  '54000', null, 'Una vista previa vacía se rechaza (no deja registros de uso vacíos)'
 );
 
 -- Todo o nada: la fila que falla devuelve su código y su número, sin el detalle de Postgres.

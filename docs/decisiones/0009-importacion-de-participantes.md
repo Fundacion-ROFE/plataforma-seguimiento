@@ -52,11 +52,11 @@ El navegador nunca manda filas ya validadas: el servidor no confía en lo que re
 - **Celular.** Se interpreta con el país de la fila. Un celular que ya tiene otra persona solo se avisa (decisión 0007).
 - **Persona que ya existe** (mismo tipo y número): se reutiliza y se crea solo su inscripción. No se sobrescriben sus datos.
   - **En el alcance** de quien importa (superadministrador, o persona con una inscripción en una cohorte del programa que administra): se avisa qué campos del Excel difieren.
-  - **Fuera del alcance** (de otro programa): la base no dice en qué difieren sus datos. Solo se reutiliza si nombres, apellidos y fecha de nacimiento coinciden con el Excel; si no, la fila es duplicada y se remite al superadministrador. Así importar no sirve para traer a cualquier persona al programa propio.
+  - **Fuera del alcance** (de otro programa): la base no dice en qué difieren sus datos. Solo se reutiliza si nombres, apellidos y fecha de nacimiento coinciden con el Excel (sin fecha, en el Excel o en la persona, no coincide); si no, la fila es duplicada y se remite al superadministrador. Así importar no sirve para traer a cualquier persona al programa propio.
 - **Documento.** Se quita el «.0» que Excel agrega a un número escrito como texto (con un aviso) y se rechazan los decimales. La cédula de Panamá se guarda sin ceros a la izquierda en el tomo y el asiento (`8-0123-004567` es `8-123-4567`).
 - **Correo con espacios** dentro o con un punto al inicio o al final de la parte local: es un error, no se corrige solo.
-- **Máximo 5.000 filas y 5 MB.** El límite de las Server Actions queda en 6 MB (`next.config.ts`). Antes de cargar el libro, `src/shared/excel/zip-seguro.ts` revisa el ZIP sin descomprimirlo entero: como máximo 50 MB descomprimidos, 1.000 entradas y 20.000 filas en todas las hojas, sin ZIP64. El lector recorre solo las filas que existen.
-- **Columnas "Usuario Q10" y "Contraseña Q10".** Se reconocen solo para avisar que se ignoran: el lector nunca copia sus valores. Las credenciales cifradas llegan con su propia historia.
+- **Máximo 5.000 filas y 5 MB.** El límite de las Server Actions queda en 6 MB (`next.config.ts`). Antes de cargar el libro, `src/shared/excel/zip-seguro.ts` revisa el ZIP sin descomprimirlo entero: como máximo 20 MB descomprimidos, 1.000 entradas, 20.000 filas y 200.000 celdas en todas las hojas. Exige un ZIP simple que JSZip (el que usa ExcelJS) lea igual: un solo disco, sin ZIP64, sin bytes antes del ZIP y sin entradas fuera de las declaradas. En el peor caso aceptado (unas 200.000 celdas en menos de 400 KB), la lectura usa unos 75 MB de memoria y tarda alrededor de 1 s. El lector recorre solo las filas que existen.
+- **Columnas "Usuario Q10" y "Contraseña Q10".** Se reconocen solo para avisar que se ignoran: el lector nunca copia sus valores ni los guarda en la base ni en los registros (ExcelJS sí carga el libro entero en memoria mientras dura la lectura). Las credenciales cifradas llegan con su propia historia.
 - **Fila de ejemplo.** La fila de ejemplo ficticia de la plantilla se ignora con un aviso.
 
 ### Duplicado de documento en toda alta (pendiente #1 de HU-06)
@@ -68,7 +68,7 @@ El disparador `privado.validar_documento_unico` corre antes de insertar o de cam
 Importan el superadministrador y el administrador del programa de la cohorte. Las funciones (`security definer`) lo comprueban con `privado.puede_importar`. Además:
 
 - **Límite de uso.** `verificar_importacion` e `importar_participantes` dicen si un documento, correo o celular ya existe. Para que no sirvan para recorrer documentos ajenos, cada persona revisa como máximo 50.000 filas por hora (una importación de 5.000 filas usa 15.000: vista previa, confirmación y guardado). Cada uso queda en la auditoría (`uso_importacion`) con la cohorte y el número de filas, sin datos de las filas.
-- **Lotes sin repetidos.** La base rechaza un lote que repite documento (mismo número en el mismo país) o correo.
+- **Forma del lote.** Antes de registrar el uso, la base rechaza un lote vacío, una fila sin número (entero, sin repetir) y un lote que repite documento (mismo número en el mismo país) o correo. Así toda fila que falle tiene su número y el error vuelve como `{error, fila}` sin deshacer el registro de uso.
 - **Errores sin detalle.** Si una fila falla, `importar_participantes` no guarda nada y devuelve solo el código y la fila (`{error, fila}`), sin el mensaje de Postgres, que trae valores de la fila.
 - **Cohorte cerrada en paralelo.** La importación lee la cohorte con `for share`: no se puede cerrar mientras guarda.
 

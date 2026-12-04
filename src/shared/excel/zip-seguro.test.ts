@@ -8,7 +8,19 @@ import { comprobarXlsx } from "./zip-seguro";
 // ZIP mínimo armado a mano (sin CRC: comprobarXlsx no lo revisa; ExcelJS sí).
 type Entrada = { nombre: string; datos: Buffer; metodo?: 0 | 8 | 12 };
 
-function zipDe(entradas: Entrada[], { zip64 = false } = {}): Buffer {
+type Trampa = {
+  zip64?: boolean;
+  /** Entradas que declara el fin del directorio (por defecto, todas). */
+  declaradas?: number;
+  tamanoDirectorio?: number;
+  /** Bytes antes del ZIP (con los desplazamientos sin corregir). */
+  prefijo?: number;
+};
+
+function zipDe(
+  entradas: Entrada[],
+  { zip64 = false, declaradas, tamanoDirectorio, prefijo = 0 }: Trampa = {},
+): Buffer {
   const locales: Buffer[] = [];
   const centrales: Buffer[] = [];
   let desplazamiento = 0;
@@ -35,11 +47,11 @@ function zipDe(entradas: Entrada[], { zip64 = false } = {}): Buffer {
   const directorio = Buffer.concat(centrales);
   const fin = Buffer.alloc(22);
   fin.writeUInt32LE(0x06054b50, 0);
-  fin.writeUInt16LE(zip64 ? 0xffff : entradas.length, 8);
-  fin.writeUInt16LE(zip64 ? 0xffff : entradas.length, 10);
-  fin.writeUInt32LE(directorio.length, 12);
+  fin.writeUInt16LE(zip64 ? 0xffff : (declaradas ?? entradas.length), 8);
+  fin.writeUInt16LE(zip64 ? 0xffff : (declaradas ?? entradas.length), 10);
+  fin.writeUInt32LE(tamanoDirectorio ?? directorio.length, 12);
   fin.writeUInt32LE(desplazamiento, 16);
-  return Buffer.concat([...locales, directorio, fin]);
+  return Buffer.concat([Buffer.alloc(prefijo), ...locales, directorio, fin]);
 }
 
 const hojaCon = (filas: number) =>
@@ -47,7 +59,7 @@ const hojaCon = (filas: number) =>
     `<worksheet><sheetData>${Array.from({ length: filas }, (_, i) => `<row r="${i + 1}"><c/></row>`).join("")}</sheetData></worksheet>`,
   );
 
-const LIMITES = { totalDescomprimido: 10_000, entradas: 10, filas: 5 };
+const LIMITES = { totalDescomprimido: 10_000, entradas: 10, filas: 5, celdas: 8 };
 
 describe("comprobarXlsx", () => {
   it("acepta un libro de Excel real", async () => {
@@ -84,6 +96,32 @@ describe("comprobarXlsx", () => {
       { nombre: "xl/worksheets/sheet2.xml", datos: hojaCon(3) },
     ]);
     expect(comprobarXlsx(zip, LIMITES)).toEqual({ ok: false, motivo: "demasiadas" });
+  });
+
+  it("rechaza demasiadas celdas, y cuenta las hojas aunque su ruta no empiece por xl/", () => {
+    const celdas = zipDe([
+      { nombre: "xl/worksheets/sheet1.xml", datos: Buffer.from(`<row>${"<c/>".repeat(9)}</row>`) },
+    ]);
+    expect(comprobarXlsx(celdas, LIMITES)).toEqual({ ok: false, motivo: "demasiadas" });
+    const escondida = zipDe([{ nombre: "x/xl/worksheets/sheet1.xml", datos: hojaCon(6) }]);
+    expect(comprobarXlsx(escondida, LIMITES)).toEqual({ ok: false, motivo: "demasiadas" });
+  });
+
+  it("rechaza los ZIP que JSZip leería distinto: entradas de más, ZIP64 por otro campo, bytes antes", () => {
+    const bomba = { nombre: "xl/sharedStrings.xml", datos: Buffer.alloc(50_000) };
+    const inocente = { nombre: "a.xml", datos: Buffer.from("<a/>") };
+    expect(comprobarXlsx(zipDe([inocente, bomba], { declaradas: 1 }), LIMITES)).toEqual({
+      ok: false,
+      motivo: "formato",
+    });
+    expect(comprobarXlsx(zipDe([inocente], { tamanoDirectorio: 0xffffffff }), LIMITES)).toEqual({
+      ok: false,
+      motivo: "formato",
+    });
+    expect(comprobarXlsx(zipDe([inocente], { prefijo: 64 }), LIMITES)).toEqual({
+      ok: false,
+      motivo: "formato",
+    });
   });
 
   it("rechaza demasiadas entradas, ZIP64, métodos desconocidos y archivos dañados", () => {

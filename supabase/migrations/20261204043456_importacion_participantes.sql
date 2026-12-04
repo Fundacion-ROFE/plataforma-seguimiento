@@ -203,28 +203,42 @@ $$;
 
 revoke all on function privado.persona_en_alcance_importacion(uuid) from public, anon, authenticated;
 
--- Un lote no repite documento (mismo número en el mismo país, con cualquier tipo) ni correo: la base lo
--- exige aunque la aplicación ya marca esas filas como duplicadas.
-create function privado.filas_importacion_repetidas(p_filas jsonb)
+-- Forma del lote, antes de registrar el uso: cada elemento es un objeto con su número de fila (entero de
+-- 1 a 1.048.576, sin repetir), y el lote no repite documento (mismo número en el mismo país, con cualquier
+-- tipo) ni correo. Sin número de fila, un error no se podría devolver como {error, fila} y se perdería
+-- el registro de uso.
+create function privado.lote_importacion_invalido(p_filas jsonb)
 returns boolean
-language sql
+language plpgsql
 stable
 security definer
 set search_path = ''
 as $$
-  with f as (
-    select x.tipo_documento_id, x.numero_documento, x.correo
-    from jsonb_to_recordset(p_filas) as x (tipo_documento_id uuid, numero_documento text, correo text)
-  )
-  select exists (
-    select 1 from f join public.tipos_documento t on t.id = f.tipo_documento_id
+begin
+  if exists (
+    select 1 from jsonb_array_elements(p_filas) e
+    where jsonb_typeof(e) <> 'object'
+       or jsonb_typeof(e -> 'fila') is distinct from 'number'
+       or (e ->> 'fila')::numeric <> trunc((e ->> 'fila')::numeric)
+       or (e ->> 'fila')::numeric not between 1 and 1048576
+  ) then
+    return true;
+  end if;
+  return exists (
+    select 1 from jsonb_array_elements(p_filas) e group by (e ->> 'fila')::numeric having count(*) > 1
+  ) or exists (
+    select 1
+    from jsonb_to_recordset(p_filas) as f (tipo_documento_id uuid, numero_documento text)
+    join public.tipos_documento t on t.id = f.tipo_documento_id
     group by t.pais_id, f.numero_documento having count(*) > 1
   ) or exists (
-    select 1 from f where f.correo is not null group by f.correo having count(*) > 1
+    select 1 from jsonb_to_recordset(p_filas) as f (correo text)
+    where f.correo is not null group by f.correo having count(*) > 1
   );
+end;
 $$;
 
-revoke all on function privado.filas_importacion_repetidas(jsonb) from public, anon, authenticated;
+revoke all on function privado.lote_importacion_invalido(jsonb) from public, anon, authenticated;
 
 -- Límite de uso: verificar e importar dicen si un documento, correo o celular ya existe en la plataforma.
 -- Para que no sirvan para recorrer documentos ajenos, cada persona revisa como máximo 50.000 filas por
@@ -364,11 +378,13 @@ begin
   if not privado.puede_importar(p_cohorte_id) then
     raise exception 'La cohorte no existe o no puedes importar en ella.' using errcode = 'P0002';
   end if;
-  if jsonb_typeof(p_filas) <> 'array' or jsonb_array_length(p_filas) > 5000 then
-    raise exception 'Una importación tiene como máximo 5.000 filas.' using errcode = '54000';
+  if jsonb_typeof(p_filas) <> 'array' or jsonb_array_length(p_filas) = 0
+     or jsonb_array_length(p_filas) > 5000 then
+    raise exception 'Una importación tiene de 1 a 5.000 filas.' using errcode = '54000';
   end if;
-  if privado.filas_importacion_repetidas(p_filas) then
-    raise exception 'Las filas repiten un documento o un correo.' using errcode = '22023';
+  if privado.lote_importacion_invalido(p_filas) then
+    raise exception 'Cada fila lleva su número, sin repetirlo, y el lote no repite documento ni correo.'
+      using errcode = '22023';
   end if;
   perform privado.registrar_uso_importacion(p_cohorte_id, jsonb_array_length(p_filas));
 
@@ -377,10 +393,14 @@ begin
       'fila', f.fila,
       'personaExistente', p.id is not null,
       'fueraDeAlcance', p.id is not null and not a.en_alcance,
-      'coincide', p.id is not null
-        and lower(f.nombres) = lower(p.nombres)
-        and lower(f.apellidos) = lower(p.apellidos)
-        and f.fecha_nacimiento is not distinct from p.fecha_nacimiento,
+      -- Sin fecha de nacimiento (en el Excel o en la persona) no coincide: no basta con los nombres.
+      'coincide', coalesce(
+        p.id is not null
+          and lower(f.nombres) = lower(p.nombres)
+          and lower(f.apellidos) = lower(p.apellidos)
+          and f.fecha_nacimiento = p.fecha_nacimiento,
+        false
+      ),
       'yaInscrita', p.id is not null and exists (
         select 1 from public.inscripciones i where i.persona_id = p.id and i.cohorte_id = p_cohorte_id
       ),
@@ -462,8 +482,9 @@ begin
      or jsonb_array_length(p_filas) > 5000 then
     raise exception 'Una importación tiene de 1 a 5.000 filas.' using errcode = '54000';
   end if;
-  if privado.filas_importacion_repetidas(p_filas) then
-    raise exception 'Las filas repiten un documento o un correo.' using errcode = '22023';
+  if privado.lote_importacion_invalido(p_filas) then
+    raise exception 'Cada fila lleva su número, sin repetirlo, y el lote no repite documento ni correo.'
+      using errcode = '22023';
   end if;
   perform privado.registrar_uso_importacion(p_cohorte_id, jsonb_array_length(p_filas));
 
@@ -508,7 +529,7 @@ begin
         where p.id = persona
           and lower(p.nombres) = lower(f.nombres)
           and lower(p.apellidos) = lower(f.apellidos)
-          and p.fecha_nacimiento is not distinct from f.fecha_nacimiento
+          and p.fecha_nacimiento = f.fecha_nacimiento
       ) then
         raise exception 'El documento ya es de una persona de otro programa con otros datos.'
           using errcode = '23505';
@@ -529,11 +550,9 @@ begin
     perform set_config('plataforma.motivo', '', true);
   exception when others then
     -- Una sola subtransacción para todo el lote: si una fila falla, no queda nada del lote (sí el
-    -- registro de uso, que está fuera). Solo el código y la fila, sin el detalle de Postgres.
-    if actual is null then
-      raise;
-    end if;
-    return jsonb_build_object('error', sqlstate, 'fila', actual);
+    -- registro de uso, que está fuera). Nunca se relanza: solo el código y la fila (0 si falló antes de
+    -- la primera fila), sin el detalle de Postgres.
+    return jsonb_build_object('error', sqlstate, 'fila', coalesce(actual, 0));
   end;
 
   return jsonb_build_object(

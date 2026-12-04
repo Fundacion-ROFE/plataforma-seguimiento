@@ -15,9 +15,10 @@ import {
 } from "../domain/plantilla-importacion";
 
 // Lee el Excel de la plantilla de importación (HU-04) con ExcelJS. Solo copia las columnas de la
-// plantilla: los valores de "Usuario Q10" y "Contraseña Q10" nunca se leen ni se guardan en memoria,
-// en la base ni en los registros. Usa la hoja "Plantilla importación" o, si no está, la primera.
-// Antes de cargarlo, comprobarXlsx revisa que no esconda una bomba zip ni demasiadas filas.
+// plantilla: los valores de "Usuario Q10" y "Contraseña Q10" nunca se copian ni se guardan en la base ni
+// en los registros (ExcelJS sí carga el libro entero en memoria mientras dura la lectura). Usa la hoja
+// "Plantilla importación" o, si no está, la primera. Antes de cargarlo, comprobarXlsx revisa que no
+// esconda una bomba zip ni demasiadas filas o celdas.
 
 const HOJA_PLANTILLA = claveTexto("Plantilla importación");
 /** Filas donde se busca el encabezado (la plantilla lo tiene en la 4). */
