@@ -36,6 +36,8 @@ export class RepositorioUsuariosFalso implements RepositorioUsuarios {
 export class ProveedorCuentasFalso implements ProveedorCuentas {
   readonly llamadas: { metodo: string; args: unknown[] }[] = [];
   respuestaCrear: ResultadoCuenta = { ok: true, id: "cuenta-nueva" };
+  /** `Error`: el borrado lanza esa excepción. */
+  respuestaEliminar: boolean | Error = true;
   respuestaBloqueo = true;
 
   async crearCuenta(correo: string) {
@@ -44,7 +46,8 @@ export class ProveedorCuentasFalso implements ProveedorCuentas {
   }
   async eliminarCuenta(id: string) {
     this.llamadas.push({ metodo: "eliminarCuenta", args: [id] });
-    return true;
+    if (this.respuestaEliminar instanceof Error) throw this.respuestaEliminar;
+    return this.respuestaEliminar;
   }
   async bloquearIngreso(id: string) {
     this.llamadas.push({ metodo: "bloquearIngreso", args: [id] });

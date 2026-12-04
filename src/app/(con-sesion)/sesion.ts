@@ -49,6 +49,22 @@ export async function exigirAdministracionDeEstructura() {
 }
 
 /**
+ * Quién busca personas (HU-05): los roles que ven personas por sus inscripciones. El monitor de sesión
+ * no, hasta que existan las sesiones (fase 3). La base decide con RLS a quién encuentra cada uno.
+ */
+export const ROLES_QUE_BUSCAN_PERSONAS: readonly Rol[] = [
+  "superadministrador",
+  "administrador_programa",
+  "consulta",
+  "coordinador",
+  "monitor_sede",
+];
+
+export function exigirBusquedaDePersonas() {
+  return exigirAlgunRol(ROLES_QUE_BUSCAN_PERSONAS);
+}
+
+/**
  * Quién administra usuarios y roles: el superadministrador o el administrador de programa (con sus
  * programas). La base lo vuelve a exigir con RLS.
  */

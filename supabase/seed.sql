@@ -115,3 +115,54 @@ begin
     ('00000000-0000-4000-a000-000000000007', 'monitor_sesion', null, c2027, null, '00000000-0000-4000-a000-000000000001');
 end;
 $estructura$;
+
+-- ---------------------------------------------------------------------------------------------------
+-- Personas e inscripciones ficticias (HU-05). Documentos 10000000XX, correos @ejemplo.test y celulares
+-- con patrón de relleno. Ana y Bruno comparten celular (familia): el celular no es único.
+-- | Persona          | Documento              | Inscripción                | La ve la coordinación de prueba |
+-- | Ana Ficticia     | CC 1000000001          | JC 2027 · BOG · BOG-01     | Sí                              |
+-- | Bruno Ficticio   | CC 1000000002          | JC 2027 · BOG              | Sí                              |
+-- | Carla Ficticia   | TI 10000000030         | JC 2027 · BAQ · BAQ-01     | No (otra ciudad)                |
+-- | Dario Ficticio   | Cédula PA 8-100-1004   | JC 2026 · PAN (cerrada)    | No                              |
+-- | Elena Ficticia   | Cédula EC 1000000005   | JC 2027 · GYL              | No                              |
+-- | Fabio Ficticio   | CI UY 1000006          | JC 2027 · PAY-UY           | No                              |
+-- | Gina Ficticia    | Pasaporte CO AB000007  | (sin inscripción)          | No (solo el superadministrador) |
+-- ---------------------------------------------------------------------------------------------------
+do $personas$
+declare
+  c2026 uuid := (select c.id from public.cohortes c join public.programas p on p.id = c.programa_id
+                 where p.codigo = 'JC' and c.anio = 2026);
+  c2027 uuid := (select c.id from public.cohortes c join public.programas p on p.id = c.programa_id
+                 where p.codigo = 'JC' and c.anio = 2027);
+begin
+  insert into public.personas (tipo_documento_id, numero_documento, nombres, apellidos, correo, celular,
+                               fecha_nacimiento, genero, situacion_escolar, grado)
+  select t.id, d.numero, d.nombres, d.apellidos, d.correo, d.celular, d.nacimiento::date,
+         d.genero::public.genero_persona, d.situacion::public.situacion_escolar, d.grado
+  from (values
+    ('CO', 'cc', '1000000001', 'Ana', 'Ficticia', 'ana.ficticia@ejemplo.test', '+573000000001', '2006-05-10', 'femenino', 'bachiller', null),
+    ('CO', 'cc', '1000000002', 'Bruno', 'Ficticio', 'bruno.ficticio@ejemplo.test', '+573000000001', '2007-01-20', 'masculino', 'bachiller', null),
+    ('CO', 'ti', '10000000030', 'Carla', 'Ficticia', 'carla.ficticia@ejemplo.test', '+573000000003', '2010-08-02', 'femenino', 'colegio', '10'),
+    ('PA', 'cedula', '8-100-1004', 'Dario', 'Ficticio', 'dario.ficticio@ejemplo.test', '+50760000004', '2008-03-15', 'masculino', 'colegio', '11'),
+    ('EC', 'cedula', '1000000005', 'Elena', 'Ficticia', 'elena.ficticia@ejemplo.test', '+593990000005', '2007-11-30', 'femenino', 'bachiller', null),
+    ('UY', 'ci', '1000006', 'Fabio', 'Ficticio', 'fabio.ficticio@ejemplo.test', '+59899000006', '2009-06-25', 'no_binario', 'colegio', '5'),
+    ('CO', 'pasaporte', 'AB000007', 'Gina', 'Ficticia', 'gina.ficticia@ejemplo.test', '+573000000007', '2006-12-01', 'femenino', 'bachiller', null)
+  ) as d (pais, tipo, numero, nombres, apellidos, correo, celular, nacimiento, genero, situacion, grado)
+  join public.paises pa on pa.codigo = d.pais
+  join public.tipos_documento t on t.pais_id = pa.id and t.codigo = d.tipo;
+
+  insert into public.inscripciones (persona_id, cohorte_id, sede_id, grupo_id, estado)
+  select p.id, i.cohorte, s.id, g.id, i.estado::public.estado_inscripcion
+  from (values
+    ('1000000001', c2027, 'BOG', 'BOG-01', 'activo'),
+    ('1000000002', c2027, 'BOG', null, 'seleccionado'),
+    ('10000000030', c2027, 'BAQ', 'BAQ-01', 'activo'),
+    ('8-100-1004', c2026, 'PAN', 'PAN-01', 'egresado'),
+    ('1000000005', c2027, 'GYL', null, 'seleccionado'),
+    ('1000006', c2027, 'PAY-UY', null, 'seleccionado')
+  ) as i (documento, cohorte, sede, grupo, estado)
+  join public.personas p on p.numero_documento = i.documento
+  join public.sedes s on s.codigo = i.sede
+  left join public.grupos g on g.cohorte_id = i.cohorte and g.sede_id = s.id and g.codigo = i.grupo;
+end;
+$personas$;

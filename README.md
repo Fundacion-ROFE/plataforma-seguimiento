@@ -50,7 +50,7 @@ Después de levantar Supabase, copia `API_URL` y `PUBLISHABLE_KEY` de `npm run d
 
 ### Usuarios de prueba locales
 
-`supabase/seed.sql` crea usuarios **ficticios** (dominio `.test`), uno por rol, más uno sin rol, uno con dos roles y uno desactivado; la tabla está al inicio del archivo, con la contraseña de prueba local. También puedes entrar con enlace: el correo llega a Mailpit (`http://127.0.0.1:54324`). Esa semilla es solo local: nunca la apliques en la nube. También crea la estructura ficticia de prueba: la cohorte Jóvenes creaTIvos 2026 (cerrada) y la 2027 (planeada), con sedes y grupos, y el alcance de cada usuario de prueba (por ejemplo, el administrador de programa administra Jóvenes creaTIvos).
+`supabase/seed.sql` crea usuarios **ficticios** (dominio `.test`), uno por rol, más uno sin rol, uno con dos roles y uno desactivado; la tabla está al inicio del archivo, con la contraseña de prueba local. También puedes entrar con enlace: el correo llega a Mailpit (`http://127.0.0.1:54324`). Esa semilla es solo local: nunca la apliques en la nube. También crea la estructura ficticia de prueba: la cohorte Jóvenes creaTIvos 2026 (cerrada) y la 2027 (planeada), con sedes y grupos, y el alcance de cada usuario de prueba (por ejemplo, el administrador de programa administra Jóvenes creaTIvos). Y siete personas ficticias con sus inscripciones (documentos `10000000XX`, correos `@ejemplo.test`); la tabla está en el archivo.
 
 ## Ejecución local
 
@@ -61,7 +61,7 @@ npm run dev
 
 Atajo sin `.env.local`: `npm run dev:local` toma la URL y la clave publicable de Supabase local (`supabase status`) y arranca la app con ellas. Solo funciona contra Supabase local.
 
-La app queda en http://localhost:3000. El superadministrador y el administrador de programa administran la estructura en `/estructura` (cohortes, sedes de cada cohorte y grupos); el superadministrador, además, los programas, sedes y aliados en `/estructura/catalogos`. Los usuarios y sus roles se administran en `/usuarios` (el superadministrador, todo; el administrador de programa, los roles de coordinación, monitoría y dirección de sus programas). Son pantallas mínimas hasta que lleguen las aprobadas. Sin sesión, cualquier página lleva a `/ingresar`; al entrar, cada rol llega a su vista inicial (ver [`docs/decisiones/0004`](docs/decisiones/0004-autenticacion-y-roles.md)).
+La app queda en http://localhost:3000. El superadministrador y el administrador de programa administran la estructura en `/estructura` (cohortes, sedes de cada cohorte y grupos); el superadministrador, además, los programas, sedes y aliados en `/estructura/catalogos`. Los usuarios y sus roles se administran en `/usuarios` (el superadministrador, todo; el administrador de programa, los roles de coordinación, monitoría y dirección de sus programas). En `/personas` se busca a alguien por documento, correo o celular, entre las personas inscritas en el alcance de cada rol. Son pantallas mínimas hasta que lleguen las aprobadas. Sin sesión, cualquier página lleva a `/ingresar`; al entrar, cada rol llega a su vista inicial (ver [`docs/decisiones/0004`](docs/decisiones/0004-autenticacion-y-roles.md)).
 
 ## Calidad y pruebas
 

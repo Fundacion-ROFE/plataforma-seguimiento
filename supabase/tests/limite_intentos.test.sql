@@ -21,6 +21,10 @@ $$;
 -- Las funciones nuevas no son ejecutables por PUBLIC (migración acceso_usuarios_y_roles): se da explícito.
 grant execute on function pg_temp.intento(text, text, text) to service_role;
 
+-- Estado propio: se parte de una tabla de intentos vacía (dentro de esta transacción, que se deshace al
+-- final), para que los conteos no dependan de lo que dejaron otras pruebas (por ejemplo, npm run test:db).
+delete from privado.intentos_ingreso;
+
 -- ---------------------------------------------------------------------------------------------------
 -- Permisos
 -- ---------------------------------------------------------------------------------------------------
@@ -131,7 +135,8 @@ select is(
 );
 reset role;
 select is(
-  (select count(*) from privado.intentos_ingreso where clave = 'confirmar_ip'),
+  (select count(*) from privado.intentos_ingreso
+   where clave = 'confirmar_ip' and sujeto = pg_temp.hash('10.0.5.1')),
   30::bigint,
   'Confirmar cuenta solo por IP (no registra correo)'
 );

@@ -49,7 +49,7 @@ HU-01 dejó `usuarios` y `roles_asignados` de solo lectura para la API y la auto
 ### Cuentas de Supabase Auth
 
 - El servidor crea la cuenta con la clave secreta (`auth.admin.createUser`), **confirmada y sin contraseña**. La persona entra pidiendo el enlace de ingreso (HU-01). Las invitaciones por correo llegarán con el SMTP propio.
-- La fila de `usuarios` la crea la sesión de quien administra, para que la auditoría sepa quién fue. Si esa fila no se puede guardar, el caso de uso borra la cuenta recién creada.
+- La fila de `usuarios` la crea la sesión de quien administra, para que la auditoría sepa quién fue. Si esa fila no se puede guardar, aunque sea por una excepción, el caso de uso borra la cuenta recién creada; si el borrado falla, deja el evento `cuenta_sin_usuario` (solo el id de la cuenta) en el registro del servidor para borrarla a mano.
 - Esto reemplaza lo que decía la decisión 0004 ("service_role crea cuentas en HU-02"): `service_role` conserva sus permisos solo para la semilla y las pruebas.
 
 ### Desactivar

@@ -8,6 +8,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Agregado
 
+- HU-05 · Buscar una persona por documento, correo o celular, con o sin puntos, espacios o mayúsculas (decisión 0007):
+  - Migración `personas_busqueda`: tablas `personas` (datos normalizados exigidos por la base; únicos: tipo + número de documento y correo; el celular se puede compartir) e `inscripciones` mínima (persona, cohorte, sede y grupo), con auditoría, GRANT de solo lectura (en personas, solo las columnas que usa la búsqueda: los datos de menores no se leen por la API) y RLS por el alcance de cada rol.
+  - Función `buscar_personas` (security invoker, coincidencia exacta, máximo 20 resultados y 5 celulares) y clave de búsqueda del documento sin puntos, espacios ni guiones.
+  - Utilidades portadas a `src/shared/validacion/`: normalizadores y validadores de documento (dígitos verificadores de Ecuador y Uruguay, cédula de Panamá), correo (con sugerencia de dominio) y celular E.164 por país; reglas por tipo de documento en `personas/domain/tipos-documento.ts`.
+  - Módulo `personas` y pantalla mínima `/personas` (búsqueda por POST, sin datos en la URL; la sede se muestra como "Ciudad").
+  - Pruebas: unitarias, pgTAP (`personas_rls`) y contra Supabase local del criterio con la sesión de cada rol. Semilla con personas ficticias.
 - HU-02 · Asignación de roles por programa, cohorte y sede (decisión 0006):
   - Migración `acceso_asignacion_de_roles`: alcance que exige cada rol (restricción y sede dentro de la cohorte), programa tomado de la cohorte, retiro definitivo con `retirado_en` y `retirado_por`, GRANT por columna y RLS para el superadministrador y el administrador de programa (roles delegables dentro de sus programas; ve solo a su equipo y a las cuentas sin rol).
   - Cohortes cerradas: no se asignan roles nuevos; retirar se permite siempre. La plataforma nunca se queda sin superadministrador activo y nadie desactiva su propia cuenta.
@@ -62,6 +68,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Corregido
 
+- Pruebas: `limite_intentos.test.sql` parte de una tabla de intentos vacía y cuenta solo sus propios intentos, así `npm run db:probar` pasa también después de `npm run test:db`.
+- Usuarios (pendiente de seguridad de HU-02 #2): si al crear un usuario falla el guardado, aunque sea con una excepción, se borra la cuenta de Auth recién creada; si ese borrado falla, queda el evento `cuenta_sin_usuario` en el registro del servidor (solo el id de la cuenta) en vez de ignorarse.
 - Estructura (pendientes de seguridad de HU-03 #1 y #3, migración `estructura_cierre_concurrente_e_inactivos`):
   - Cerrar una cohorte mientras otra sesión le agrega una sede o un grupo ya no deja estructura nueva en una cohorte cerrada: los disparadores bloquean la cohorte (`for share`) y uno espera al otro. Prueba con dos transacciones a la vez contra Postgres local (`pg`, solo en desarrollo).
   - Los programas y sedes desactivados no se usan al crear una cohorte ni al agregar sedes (en la base y en los casos de uso, con mensajes por campo). Las cohortes que ya los usan no cambian.
