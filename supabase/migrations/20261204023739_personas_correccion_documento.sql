@@ -1,0 +1,195 @@
+-- HU-06 · Corregir el documento de una persona sin perder su historial (RF-05, RF-02, RF-61).
+-- Ver docs/decisiones/0008-correccion-del-documento.md.
+--
+-- - La persona conserva su id: inscripciones, auditoría y todo lo que cuelga de ella sigue conectado.
+-- - Solo se corrigen el tipo y el número del documento, con public.corregir_documento y un motivo que
+--   queda en la auditoría con el valor anterior y el nuevo (disparador privado.registrar_auditoria).
+-- - Si el número ya pertenece a OTRA persona del mismo país, con cualquier tipo, no se guarda: puede ser
+--   un duplicado (en Colombia la tarjeta de identidad y la cédula comparten el número). Pasar de tarjeta
+--   de identidad a cédula con el mismo número en la misma persona sí se guarda.
+-- - Corrigen: superadministrador, administrador de programa (personas inscritas en su programa) y
+--   coordinador (personas inscritas en su cohorte y Ciudad). Consulta, monitor de sede y monitor de
+--   sesión no corrigen: el monitor de sede lo propondrá con una novedad (fase 5).
+-- - Se puede corregir aunque la cohorte esté cerrada: es un dato de identidad, no de la estructura.
+-- Patrón obligatorio: funciones de apoyo envueltas en (select ...) en las políticas.
+
+-- ===================================================================================================
+-- Funciones de apoyo de RLS: solo los roles que corrigen (excluyen a consulta y al monitor de sede, que
+-- sí ven personas) y, como las de HU-02 y HU-05, a los usuarios inactivos y los roles retirados.
+-- ===================================================================================================
+create function privado.cohortes_que_administra()
+returns uuid[]
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(array_agg(c.id), '{}')
+  from public.cohortes c
+  where c.programa_id in (
+    select r.programa_id
+    from public.roles_asignados r
+    join public.usuarios u on u.id = r.usuario_id
+    where r.usuario_id = (select auth.uid())
+      and r.rol = 'administrador_programa'
+      and r.activo
+      and u.activo
+  );
+$$;
+
+create function privado.cohorte_sedes_que_coordina()
+returns text[]
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(array_agg(distinct r.cohorte_id::text || '/' || r.sede_id::text), '{}')
+  from public.roles_asignados r
+  join public.usuarios u on u.id = r.usuario_id
+  where r.usuario_id = (select auth.uid())
+    and r.rol = 'coordinador'
+    and r.cohorte_id is not null
+    and r.sede_id is not null
+    and r.activo
+    and u.activo;
+$$;
+
+comment on function privado.cohortes_que_administra() is
+  'Cohortes de los programas donde la sesión es administradora de programa (vacío si está inactiva).';
+comment on function privado.cohorte_sedes_que_coordina() is
+  'Pares "cohorte/sede" donde la sesión es coordinadora (vacío si está inactiva).';
+
+revoke all on function privado.cohortes_que_administra() from public, anon;
+revoke all on function privado.cohorte_sedes_que_coordina() from public, anon;
+grant execute on function privado.cohortes_que_administra() to authenticated;
+grant execute on function privado.cohorte_sedes_que_coordina() to authenticated;
+
+-- ===================================================================================================
+-- Reglas de la corrección (antes de guardar). security definer: el posible duplicado se busca en todas
+-- las personas, también fuera del alcance de quien corrige (solo se responde sí o no).
+-- ===================================================================================================
+create function privado.validar_correccion_documento()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  motivo text := btrim(coalesce(current_setting('plataforma.motivo', true), ''));
+  tipo record;
+begin
+  if char_length(motivo) < 10 or char_length(motivo) > 500 then
+    raise exception 'La corrección del documento exige un motivo de 10 a 500 caracteres.'
+      using errcode = '22023', hint = 'Usa public.corregir_documento.';
+  end if;
+
+  select t.pais_id, t.activo into tipo from public.tipos_documento t where t.id = new.tipo_documento_id;
+  if not found or not tipo.activo then
+    raise exception 'El tipo de documento no existe o no está activo.' using errcode = '22023';
+  end if;
+
+  -- Una corrección a la vez por número y país: dos correcciones en paralelo no dejan un duplicado.
+  perform pg_advisory_xact_lock(hashtextextended(tipo.pais_id::text || '/' || new.numero_documento, 0));
+
+  if exists (
+    select 1
+    from public.personas p
+    join public.tipos_documento t on t.id = p.tipo_documento_id
+    where t.pais_id = tipo.pais_id
+      and p.numero_documento = new.numero_documento
+      and p.id <> new.id
+  ) then
+    raise exception 'El documento ya pertenece a otra persona: puede ser un duplicado.'
+      using errcode = '23505', constraint = 'personas_posible_duplicado';
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function privado.validar_correccion_documento() from public, anon, authenticated;
+
+create trigger personas_validar_correccion
+  before update of tipo_documento_id, numero_documento on public.personas
+  for each row
+  when (
+    old.tipo_documento_id is distinct from new.tipo_documento_id
+    or old.numero_documento is distinct from new.numero_documento
+  )
+  execute function privado.validar_correccion_documento();
+
+-- ===================================================================================================
+-- Corrección (HU-06). security invoker: RLS decide quién corrige a quién. El motivo llega a la auditoría
+-- por la variable de transacción plataforma.motivo, como en reabrir_cohorte.
+-- ===================================================================================================
+create function public.corregir_documento(
+  p_persona_id uuid,
+  p_tipo_documento_id uuid,
+  p_numero_documento text,
+  p_motivo text
+)
+returns void
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  motivo text := btrim(coalesce(p_motivo, ''));
+begin
+  if char_length(motivo) < 10 or char_length(motivo) > 500 then
+    raise exception 'La corrección del documento exige un motivo de 10 a 500 caracteres.'
+      using errcode = '22023';
+  end if;
+  perform set_config('plataforma.motivo', motivo, true);
+  update public.personas
+  set tipo_documento_id = p_tipo_documento_id, numero_documento = p_numero_documento
+  where id = p_persona_id;
+  if not found then
+    raise exception 'La persona no existe o no tienes permiso para corregir su documento.'
+      using errcode = 'P0002';
+  end if;
+  perform set_config('plataforma.motivo', '', true);
+end;
+$$;
+
+comment on function public.corregir_documento(uuid, uuid, text, text) is
+  'Corrige el tipo y el número del documento de una persona (mismo id) con un motivo auditado. Respeta RLS.';
+
+revoke all on function public.corregir_documento(uuid, uuid, text, text) from public, anon;
+grant execute on function public.corregir_documento(uuid, uuid, text, text) to authenticated;
+
+-- ===================================================================================================
+-- Permisos de la API: solo las dos columnas del documento. Sin motivo (por ejemplo, un cambio directo
+-- por la API) el disparador lo rechaza.
+-- ===================================================================================================
+grant update (tipo_documento_id, numero_documento) on public.personas to authenticated;
+
+-- ===================================================================================================
+-- RLS
+-- ===================================================================================================
+create policy "personas: corregir el documento en su alcance" on public.personas
+  for update to authenticated
+  using (
+    (select privado.es_superadministrador())
+    or exists (
+      select 1 from public.inscripciones i
+      where i.persona_id = personas.id
+        and (
+          i.cohorte_id = any (coalesce((select privado.cohortes_que_administra()), '{}'::uuid[]))
+          or (i.cohorte_id::text || '/' || i.sede_id::text)
+            = any (coalesce((select privado.cohorte_sedes_que_coordina()), '{}'::text[]))
+        )
+    )
+  )
+  with check (
+    (select privado.es_superadministrador())
+    or exists (
+      select 1 from public.inscripciones i
+      where i.persona_id = personas.id
+        and (
+          i.cohorte_id = any (coalesce((select privado.cohortes_que_administra()), '{}'::uuid[]))
+          or (i.cohorte_id::text || '/' || i.sede_id::text)
+            = any (coalesce((select privado.cohorte_sedes_que_coordina()), '{}'::text[]))
+        )
+    )
+  );

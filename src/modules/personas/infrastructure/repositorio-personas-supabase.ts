@@ -3,18 +3,22 @@ import "server-only";
 import type { ClienteSupabase } from "@/shared/supabase/servidor";
 
 import type { CriteriosBusqueda } from "../domain/busqueda";
+import type { TipoDocumentoDisponible } from "../domain/correccion-documento";
 import {
   ESTADOS_INSCRIPCION,
   type EstadoInscripcion,
   type InscripcionResumen,
   type PersonaEncontrada,
 } from "../domain/persona";
-import type { RepositorioPersonas } from "../application/puertos";
+import type { RepositorioPersonas, ResultadoCorreccionRepositorio } from "../application/puertos";
+import type { FormatoDocumento } from "../domain/tipos-documento";
 
-// Personas con la sesión de quien busca. La función buscar_personas es security invoker: RLS decide a
-// quién devuelve, y las inscripciones incrustadas también pasan por RLS (solo las de su alcance).
+// Personas con la sesión de quien busca o corrige. buscar_personas y corregir_documento son security
+// invoker: RLS decide a quién devuelven o corrigen, y las inscripciones incrustadas también pasan por RLS
+// (solo las de su alcance).
 
-const COLUMNAS = `id, nombres, apellidos, numero_documento, correo, celular, celular_alterno,
+const COLUMNAS = `id, nombres, apellidos, tipo_documento_id, numero_documento, correo, celular,
+  celular_alterno,
   tipo:tipos_documento!personas_tipo_documento_id_fkey(nombre, pais:paises(codigo)),
   inscripciones(estado,
     cohorte:cohortes!inscripciones_cohorte_id_fkey(anio, programa:programas(nombre)),
@@ -25,6 +29,7 @@ export type FilaPersona = {
   id: string;
   nombres: string;
   apellidos: string;
+  tipo_documento_id: string;
   numero_documento: string;
   correo: string | null;
   celular: string | null;
@@ -57,6 +62,7 @@ export function aPersona(fila: FilaPersona): PersonaEncontrada {
     id: fila.id,
     nombres: fila.nombres,
     apellidos: fila.apellidos,
+    tipoDocumentoId: fila.tipo_documento_id,
     tipoDocumento: fila.tipo ? `${fila.tipo.nombre}${pais ? ` (${pais})` : ""}` : "",
     numeroDocumento: fila.numero_documento,
     correo: fila.correo,
@@ -64,6 +70,33 @@ export function aPersona(fila: FilaPersona): PersonaEncontrada {
     celularAlterno: fila.celular_alterno,
     inscripciones,
   };
+}
+
+type FilaTipo = {
+  id: string;
+  codigo: string;
+  nombre: string;
+  formato: string;
+  minimo: number;
+  maximo: number;
+  pais: { codigo: string } | null;
+};
+
+const FORMATOS: readonly FormatoDocumento[] = ["numerico", "alfanumerico", "cedula_pa"];
+const esFormato = (v: string): v is FormatoDocumento => (FORMATOS as readonly string[]).includes(v);
+
+/** Errores de corregir_documento: posible duplicado, sin permiso o no existe, y datos que la base rechaza. */
+export function traducirErrorCorreccion(
+  codigo: string | undefined,
+): ResultadoCorreccionRepositorio {
+  const motivos: Record<string, Exclude<ResultadoCorreccionRepositorio, { ok: true }>["motivo"]> = {
+    "23505": "duplicado",
+    P0002: "no_encontrado",
+    "42501": "no_encontrado",
+    "22023": "invalido",
+    "23514": "invalido",
+  };
+  return { ok: false, motivo: (codigo && motivos[codigo]) || "servicio" };
 }
 
 export class RepositorioPersonasSupabase implements RepositorioPersonas {
@@ -80,5 +113,58 @@ export class RepositorioPersonasSupabase implements RepositorioPersonas {
       .overrideTypes<FilaPersona[], { merge: false }>();
     if (error) throw new Error(`[personas] No se pudo buscar: ${error.message}`);
     return (data ?? []).map(aPersona);
+  }
+
+  async obtener(id: string): Promise<PersonaEncontrada | null> {
+    const { data, error } = await this.supabase
+      .from("personas")
+      .select(COLUMNAS)
+      .eq("id", id)
+      .overrideTypes<FilaPersona[], { merge: false }>();
+    if (error) throw new Error(`[personas] No se pudo leer la persona: ${error.message}`);
+    const fila = data?.[0];
+    return fila ? aPersona(fila) : null;
+  }
+
+  async tiposDocumento(): Promise<TipoDocumentoDisponible[]> {
+    const { data, error } = await this.supabase
+      .from("tipos_documento")
+      .select("id, codigo, nombre, formato, minimo, maximo, pais:paises(codigo)")
+      .eq("activo", true)
+      .overrideTypes<FilaTipo[], { merge: false }>();
+    if (error)
+      throw new Error(`[personas] No se pudieron leer los tipos de documento: ${error.message}`);
+    return (data ?? [])
+      .flatMap((t) =>
+        t.pais && esFormato(t.formato)
+          ? [
+              {
+                id: t.id,
+                codigo: t.codigo,
+                nombre: t.nombre,
+                formato: t.formato,
+                minimo: t.minimo,
+                maximo: t.maximo,
+                pais: t.pais.codigo,
+              },
+            ]
+          : [],
+      )
+      .sort((a, b) => a.pais.localeCompare(b.pais) || a.nombre.localeCompare(b.nombre, "es"));
+  }
+
+  async corregirDocumento(c: {
+    personaId: string;
+    tipoDocumentoId: string;
+    numero: string;
+    motivo: string;
+  }): Promise<ResultadoCorreccionRepositorio> {
+    const { error } = await this.supabase.rpc("corregir_documento", {
+      p_persona_id: c.personaId,
+      p_tipo_documento_id: c.tipoDocumentoId,
+      p_numero_documento: c.numero,
+      p_motivo: c.motivo,
+    });
+    return error ? traducirErrorCorreccion(error.code) : { ok: true };
   }
 }

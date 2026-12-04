@@ -361,6 +361,9 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"corregir_documento":
+{ Args: { "p_motivo": string,"p_numero_documento": string,"p_persona_id": string,"p_tipo_documento_id": string }; Returns: undefined
+                           },
 "crear_cohorte":
 { Args: { "p_anio": number,"p_fecha_corte_inicio"?: string,"p_fecha_fin": string,"p_fecha_inicio": string,"p_programa_id": string,"p_sede_ids": (string)[] }; Returns: string
                            },

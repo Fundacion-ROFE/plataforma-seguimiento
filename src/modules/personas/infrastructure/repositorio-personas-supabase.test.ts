@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { aPersona } from "./repositorio-personas-supabase";
+import { aPersona, traducirErrorCorreccion } from "./repositorio-personas-supabase";
 
 describe("aPersona", () => {
   it("arma el tipo de documento con su país y ordena las inscripciones de la más reciente", () => {
@@ -8,6 +8,7 @@ describe("aPersona", () => {
       id: "p-1",
       nombres: "Ana",
       apellidos: "Ficticia",
+      tipo_documento_id: "t-cc",
       numero_documento: "1000000001",
       correo: "ana.ficticia@ejemplo.test",
       celular: "+573000000001",
@@ -46,5 +47,19 @@ describe("aPersona", () => {
         estado: "egresado",
       },
     ]);
+  });
+});
+
+describe("traducirErrorCorreccion", () => {
+  it.each([
+    ["23505", "duplicado"],
+    ["P0002", "no_encontrado"],
+    ["42501", "no_encontrado"],
+    ["22023", "invalido"],
+    ["23514", "invalido"],
+    ["XX000", "servicio"],
+    [undefined, "servicio"],
+  ])("el código %s es %s", (codigo, motivo) => {
+    expect(traducirErrorCorreccion(codigo)).toEqual({ ok: false, motivo });
   });
 });

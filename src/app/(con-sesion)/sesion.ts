@@ -65,6 +65,25 @@ export function exigirBusquedaDePersonas() {
 }
 
 /**
+ * Quién corrige el documento de una persona (HU-06): superadministrador, administrador de programa y
+ * coordinador. El monitor de sede no edita datos personales: lo propondrá con una novedad (fase 5). La
+ * base decide con RLS a quién puede corregir cada uno.
+ */
+export const ROLES_QUE_CORRIGEN_DOCUMENTOS: readonly Rol[] = [
+  "superadministrador",
+  "administrador_programa",
+  "coordinador",
+];
+
+export function exigirCorreccionDeDocumentos() {
+  return exigirAlgunRol(ROLES_QUE_CORRIGEN_DOCUMENTOS);
+}
+
+/** Si la sesión tiene un rol que corrige documentos (solo orienta la pantalla; decide la base). */
+export const puedeCorregirDocumentos = (roles: readonly Rol[]) =>
+  ROLES_QUE_CORRIGEN_DOCUMENTOS.some((rol) => puedeVerVistaDe(roles, rol));
+
+/**
  * Quién administra usuarios y roles: el superadministrador o el administrador de programa (con sus
  * programas). La base lo vuelve a exigir con RLS.
  */

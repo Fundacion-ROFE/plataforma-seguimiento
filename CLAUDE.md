@@ -74,6 +74,7 @@ Reglas de importación (forzadas por ESLint con `eslint-plugin-boundaries`, ver 
 - **Auditoría (RF-61):** toda tabla editable conecta el disparador `privado.registrar_auditoria()` (`after insert or update`). Los cambios de personas se hacen con su sesión, nunca con la clave secreta, para que la auditoría sepa quién fue. Un motivo se pasa con `set_config('plataforma.motivo', …, true)` dentro de una función. Ver `docs/decisiones/0005`.
 - **Roles con alcance (HU-02):** cada rol exige su alcance (decisión 0006). Las pruebas y la semilla crean roles con programa, cohorte o sede según el rol; para preparar alcance en pruebas usa `tests/soporte/alcance-prueba.ts`.
 - **Personas (HU-05):** documento, correo y celular se guardan y se buscan normalizados con `src/shared/validacion/` (la base rechaza lo que no lo esté). A una persona la ve cada rol por sus inscripciones en su alcance (decisión 0007). El celular no es único. En la interfaz la sede se llama siempre **"Ciudad"**.
+- **Corrección del documento (HU-06):** solo con `public.corregir_documento` y un motivo; la persona conserva su `id`. Un número que ya es de otra persona del mismo país no se guarda (decisión 0008). El monitor de sede no edita datos personales: los propone con una novedad.
 - **Cohortes cerradas:** el cierre bloquea solo la estructura (cohorte, sus sedes y sus grupos). Cada historia que toque datos de una cohorte decide y deja escrito qué se puede editar después del cierre (`docs/decisiones/0005`).
 - Después de cambiar el esquema, regenera los tipos con `npm run db:tipos`.
 

@@ -1,27 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import type { CriteriosBusqueda } from "../domain/busqueda";
 import type { PersonaEncontrada } from "../domain/persona";
 import { MENSAJE_ERROR_BUSQUEDA, MENSAJE_NO_BUSCABLE, buscarPersonas } from "./buscar-personas";
-import type { RepositorioPersonas } from "./puertos";
-
-// Repositorio en memoria: registra los criterios y devuelve lo configurado (o falla).
-class RepositorioPersonasFalso implements RepositorioPersonas {
-  readonly consultas: CriteriosBusqueda[] = [];
-  personas: PersonaEncontrada[] = [];
-  falla = false;
-
-  async buscar(criterios: CriteriosBusqueda) {
-    this.consultas.push(criterios);
-    if (this.falla) throw new Error("base caída");
-    return this.personas;
-  }
-}
+import { RepositorioPersonasFalso } from "./falsos-personas";
 
 const ana: PersonaEncontrada = {
   id: "p-1",
   nombres: "Ana",
   apellidos: "Ficticia",
+  tipoDocumentoId: "00000000-0000-4000-8000-000000000001",
   tipoDocumento: "Cédula de Ciudadanía (CO)",
   numeroDocumento: "1000000001",
   correo: "ana.ficticia@ejemplo.test",
