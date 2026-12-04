@@ -4,7 +4,8 @@ import type { PersonaEncontrada } from "../domain/persona";
 
 /** Resultado de corregir el documento en la base. */
 export type ResultadoCorreccionRepositorio =
-  { ok: true } | { ok: false; motivo: "duplicado" | "no_encontrado" | "invalido" | "servicio" };
+  | { ok: true }
+  | { ok: false; motivo: "duplicado" | "no_encontrado" | "invalido" | "limite" | "servicio" };
 
 /** Personas con la sesión de quien consulta: RLS decide a quién ve y a quién corrige. */
 export interface RepositorioPersonas {

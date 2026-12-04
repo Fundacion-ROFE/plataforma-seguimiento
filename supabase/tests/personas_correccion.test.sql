@@ -6,7 +6,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(36);
+select plan(41);
 
 -- ---------------------------------------------------------------------------------------------------
 -- Datos ficticios
@@ -150,16 +150,16 @@ select throws_ok(
   $$ update public.personas set nombres = 'Cambio' where id = pg_temp.p('01') $$,
   '42501', null, 'Coordinador: no cambia otros datos personales'
 );
-select throws_ok(
-  $$ select public.corregir_documento(pg_temp.p('01'), pg_temp.tipo('CO', 'cc'), '7770000002',
-       'Número mal digitado en el Excel') $$,
-  '23505', 'El documento ya pertenece a otra persona: puede ser un duplicado.',
+select is(
+  public.corregir_documento(pg_temp.p('01'), pg_temp.tipo('CO', 'cc'), '7770000002',
+    'Número mal digitado en el Excel'),
+  'posible_duplicado',
   'Posible duplicado: el número ya es de otra persona con el mismo tipo'
 );
-select throws_ok(
-  $$ select public.corregir_documento(pg_temp.p('01'), pg_temp.tipo('CO', 'ti'), '7770000003',
-       'Número mal digitado en el Excel') $$,
-  '23505', 'El documento ya pertenece a otra persona: puede ser un duplicado.',
+select is(
+  public.corregir_documento(pg_temp.p('01'), pg_temp.tipo('CO', 'ti'), '7770000003',
+    'Número mal digitado en el Excel'),
+  'posible_duplicado',
   'Posible duplicado: el número ya es de otra persona con otro tipo del mismo país'
 );
 select throws_ok(
@@ -191,6 +191,26 @@ select throws_ok(
   $$ select public.corregir_documento(pg_temp.p('04'), pg_temp.tipo('CO', 'cc'), '7770000094',
        'Número mal digitado en el Excel') $$,
   'P0002', null, 'Coordinador: no corrige a una persona sin inscripción'
+);
+do $$ begin perform set_config('plataforma.motivo', 'Un motivo puesto por otra función', true); end $$;
+select throws_ok(
+  $$ update public.personas set numero_documento = '7770000095' where id = pg_temp.p('01') $$,
+  '22023', null, 'Tampoco basta poner un motivo: el cambio tiene que venir de corregir_documento'
+);
+do $$ begin perform set_config('plataforma.motivo', '', true); end $$;
+
+-- Límite: con 5 intentos rechazados en una hora, la sesión no corrige más (el aviso de duplicado
+-- responde si un número existe, también fuera de su alcance).
+select is(
+  (select array_agg(public.corregir_documento(pg_temp.p('01'), pg_temp.tipo('CO', 'cc'), '7770000003',
+     'Número mal digitado en el Excel')) from generate_series(1, 3)),
+  array['posible_duplicado', 'posible_duplicado', 'posible_duplicado'],
+  'Tres intentos más con números de otras personas: 5 rechazados en total'
+);
+select throws_ok(
+  $$ select public.corregir_documento(pg_temp.p('01'), pg_temp.tipo('CO', 'cc'), '7770000090',
+       'Número mal digitado en el Excel') $$,
+  '54000', null, 'Con 5 intentos rechazados en una hora, la sesión no corrige más documentos'
 );
 reset role;
 
@@ -288,9 +308,24 @@ select is(
   'La inscripción de P1 sigue conectada'
 );
 select is(
-  (select count(*) from public.auditoria where tabla = 'personas' and registro_id = pg_temp.p('01')::text),
+  (select count(*) from public.auditoria
+   where tabla = 'personas' and registro_id = pg_temp.p('01')::text and accion in ('insercion', 'actualizacion')),
   2::bigint,
-  'P1 tiene su alta y una sola corrección en el historial (los intentos rechazados no dejan rastro)'
+  'P1 tiene su alta y una sola corrección en el historial: los rechazos no cambian sus datos'
+);
+select is(
+  (select array_agg(distinct jsonb_build_object('usuario', usuario_id, 'motivo', motivo, 'despues', despues)::text)
+   from public.auditoria
+   where tabla = 'personas' and registro_id = pg_temp.p('01')::text and accion = 'correccion_rechazada'),
+  array[jsonb_build_object('usuario', pg_temp.u('04'), 'motivo', 'Número mal digitado en el Excel',
+                           'despues', jsonb_build_object('causa', 'posible_duplicado'))::text],
+  'Cada intento rechazado queda en la auditoría con quién y el motivo, sin el número probado'
+);
+select is(
+  (select count(*) from public.auditoria
+   where tabla = 'personas' and registro_id = pg_temp.p('01')::text and accion = 'correccion_rechazada'),
+  5::bigint,
+  'Los 5 intentos rechazados quedan registrados'
 );
 select is(
   (select jsonb_build_object('antes', antes, 'despues', despues, 'motivo', motivo, 'usuario', usuario_id)

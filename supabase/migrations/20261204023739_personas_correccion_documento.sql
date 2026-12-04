@@ -11,6 +11,9 @@
 --   coordinador (personas inscritas en su cohorte y Ciudad). Consulta, monitor de sede y monitor de
 --   sesión no corrigen: el monitor de sede lo propondrá con una novedad (fase 5).
 -- - Se puede corregir aunque la cohorte esté cerrada: es un dato de identidad, no de la estructura.
+-- - El aviso de duplicado responde si un número ya existe, también fuera del alcance de quien corrige:
+--   cada intento rechazado queda en la auditoría (sin el número) y, con 5 en una hora, la sesión no puede
+--   corregir más documentos hasta que pase la hora.
 -- Patrón obligatorio: funciones de apoyo envueltas en (select ...) en las políticas.
 
 -- ===================================================================================================
@@ -69,6 +72,53 @@ grant execute on function privado.cohorte_sedes_que_coordina() to authenticated;
 -- Reglas de la corrección (antes de guardar). security definer: el posible duplicado se busca en todas
 -- las personas, también fuera del alcance de quien corrige (solo se responde sí o no).
 -- ===================================================================================================
+-- ===================================================================================================
+-- Intentos rechazados por posible duplicado: quedan en la auditoría (quién, a qué persona, cuándo y con
+-- qué motivo, sin el número probado) y cuentan para el límite de intentos.
+-- ===================================================================================================
+alter table public.auditoria drop constraint auditoria_accion_valida;
+alter table public.auditoria add constraint auditoria_accion_valida
+  check (accion in ('insercion', 'actualizacion', 'correccion_rechazada'));
+
+create index auditoria_correcciones_rechazadas on public.auditoria (usuario_id, fecha)
+  where accion = 'correccion_rechazada';
+
+create function privado.registrar_correccion_rechazada(p_persona_id uuid, p_motivo text)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  insert into public.auditoria (tabla, registro_id, accion, usuario_id, motivo, despues)
+  values ('personas', p_persona_id::text, 'correccion_rechazada', (select auth.uid()), p_motivo,
+          jsonb_build_object('causa', 'posible_duplicado'));
+$$;
+
+-- Intentos rechazados de la sesión en la última hora.
+create function privado.correcciones_rechazadas_recientes()
+returns bigint
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select count(*)
+  from public.auditoria a
+  where a.accion = 'correccion_rechazada'
+    and a.usuario_id = (select auth.uid())
+    and a.fecha > now() - interval '1 hour';
+$$;
+
+comment on function privado.registrar_correccion_rechazada(uuid, text) is
+  'Deja en la auditoría un intento de corrección rechazado por posible duplicado (sin el número).';
+comment on function privado.correcciones_rechazadas_recientes() is
+  'Intentos de corrección de la sesión rechazados por posible duplicado en la última hora.';
+
+revoke all on function privado.registrar_correccion_rechazada(uuid, text) from public, anon;
+revoke all on function privado.correcciones_rechazadas_recientes() from public, anon;
+grant execute on function privado.registrar_correccion_rechazada(uuid, text) to authenticated;
+grant execute on function privado.correcciones_rechazadas_recientes() to authenticated;
+
 create function privado.validar_correccion_documento()
 returns trigger
 language plpgsql
@@ -79,7 +129,9 @@ declare
   motivo text := btrim(coalesce(current_setting('plataforma.motivo', true), ''));
   tipo record;
 begin
-  if char_length(motivo) < 10 or char_length(motivo) > 500 then
+  -- Solo corregir_documento pone esta señal; un motivo puesto por otra función no basta.
+  if coalesce(current_setting('plataforma.correccion_documento', true), '') <> 'si'
+     or char_length(motivo) < 10 or char_length(motivo) > 500 then
     raise exception 'La corrección del documento exige un motivo de 10 a 500 caracteres.'
       using errcode = '22023', hint = 'Usa public.corregir_documento.';
   end if;
@@ -120,7 +172,8 @@ create trigger personas_validar_correccion
 
 -- ===================================================================================================
 -- Corrección (HU-06). security invoker: RLS decide quién corrige a quién. El motivo llega a la auditoría
--- por la variable de transacción plataforma.motivo, como en reabrir_cohorte.
+-- por la variable de transacción plataforma.motivo, como en reabrir_cohorte. Devuelve 'corregido' o
+-- 'posible_duplicado'; el rechazo no lanza un error para que el intento quede registrado.
 -- ===================================================================================================
 create function public.corregir_documento(
   p_persona_id uuid,
@@ -128,7 +181,7 @@ create function public.corregir_documento(
   p_numero_documento text,
   p_motivo text
 )
-returns void
+returns text
 language plpgsql
 security invoker
 set search_path = ''
@@ -140,20 +193,35 @@ begin
     raise exception 'La corrección del documento exige un motivo de 10 a 500 caracteres.'
       using errcode = '22023';
   end if;
-  perform set_config('plataforma.motivo', motivo, true);
-  update public.personas
-  set tipo_documento_id = p_tipo_documento_id, numero_documento = p_numero_documento
-  where id = p_persona_id;
-  if not found then
-    raise exception 'La persona no existe o no tienes permiso para corregir su documento.'
-      using errcode = 'P0002';
+  if (select privado.correcciones_rechazadas_recientes()) >= 5 then
+    raise exception 'Demasiados intentos con documentos que ya existen. Intenta de nuevo en una hora.'
+      using errcode = '54000';
   end if;
+  perform set_config('plataforma.motivo', motivo, true);
+  perform set_config('plataforma.correccion_documento', 'si', true);
+  begin
+    update public.personas
+    set tipo_documento_id = p_tipo_documento_id, numero_documento = p_numero_documento
+    where id = p_persona_id;
+    if not found then
+      raise exception 'La persona no existe o no tienes permiso para corregir su documento.'
+        using errcode = 'P0002';
+    end if;
+  exception when unique_violation then
+    -- Solo llega aquí si la sesión pudo corregir a la persona (la fila pasó RLS).
+    perform set_config('plataforma.motivo', '', true);
+    perform set_config('plataforma.correccion_documento', '', true);
+    perform privado.registrar_correccion_rechazada(p_persona_id, motivo);
+    return 'posible_duplicado';
+  end;
   perform set_config('plataforma.motivo', '', true);
+  perform set_config('plataforma.correccion_documento', '', true);
+  return 'corregido';
 end;
 $$;
 
 comment on function public.corregir_documento(uuid, uuid, text, text) is
-  'Corrige el tipo y el número del documento de una persona (mismo id) con un motivo auditado. Respeta RLS.';
+  'Corrige el tipo y el número del documento de una persona (mismo id) con un motivo auditado. Respeta RLS. Devuelve corregido o posible_duplicado.';
 
 revoke all on function public.corregir_documento(uuid, uuid, text, text) from public, anon;
 grant execute on function public.corregir_documento(uuid, uuid, text, text) to authenticated;

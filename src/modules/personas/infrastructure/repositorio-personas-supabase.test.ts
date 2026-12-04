@@ -57,6 +57,7 @@ describe("traducirErrorCorreccion", () => {
     ["42501", "no_encontrado"],
     ["22023", "invalido"],
     ["23514", "invalido"],
+    ["54000", "limite"],
     ["XX000", "servicio"],
     [undefined, "servicio"],
   ])("el código %s es %s", (codigo, motivo) => {

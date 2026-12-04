@@ -28,7 +28,7 @@ La especificación tenía abierta la pregunta "¿El monitor de sede debe poder e
 ### Motivo y auditoría
 
 - El **motivo es obligatorio** (10 a 500 caracteres). Llega a la auditoría por la variable de transacción `plataforma.motivo`, como en `reabrir_cohorte` (decisión 0005).
-- El disparador `privado.validar_correccion_documento` rechaza cualquier cambio del documento sin motivo. Así, un cambio directo por la API (que no puede poner esa variable) no se guarda.
+- El disparador `privado.validar_correccion_documento` rechaza cualquier cambio del documento que no venga de `corregir_documento` (la señal `plataforma.correccion_documento`) con su motivo. Así, ni un cambio directo por la API ni otra función que ponga un motivo cambian el documento.
 - La auditoría existente (`privado.registrar_auditoria`) guarda el tipo, el número y la clave de búsqueda anteriores y nuevos, quién lo hizo y el motivo.
 - Por ahora solo el superadministrador lee la auditoría. El coordinador verá el cambio en la ficha del participante (HU-11, fase 3).
 
@@ -38,8 +38,18 @@ La especificación tenía abierta la pregunta "¿El monitor de sede debe poder e
 - Pasar de tarjeta de identidad a cédula **con el mismo número en la misma persona** (el caso más común, al cumplir 18 años) se guarda sin aviso.
 - La comparación es por el número guardado, no por la clave de búsqueda: en la cédula de Panamá, dos números que solo difieren en los guiones son cédulas distintas.
 - El duplicado se busca en todas las personas, también fuera del alcance de quien corrige. El aviso no dice quién es la otra persona.
+- `corregir_documento` devuelve `posible_duplicado` en vez de lanzar un error, para que el intento rechazado quede en la auditoría (`correccion_rechazada`: quién, a qué persona, cuándo y el motivo, sin el número probado).
 - Dos correcciones en paralelo al mismo número se esperan una a la otra (bloqueo por país y número), así no dejan un duplicado.
 - La unión de duplicados queda para más adelante.
+
+### Riesgo aceptado: el aviso dice si un número existe
+
+El aviso de duplicado responde si un número de documento ya está registrado en el país, aunque la otra persona esté fuera del alcance de quien corrige. Es lo que pide la historia (no guardar un duplicado y avisar). Para que no sirva para recorrer la base:
+
+- Solo puede intentarlo quien corrige a una persona de su alcance (superadministrador, administrador de programa o coordinador).
+- Cada intento rechazado queda en la auditoría, sin el número.
+- Con 5 intentos rechazados en una hora, la sesión no corrige más documentos hasta que pase la hora.
+- El aviso no revela nombre, correo ni ningún otro dato de la otra persona.
 
 ### Quién corrige
 

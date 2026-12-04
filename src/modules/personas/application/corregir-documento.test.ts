@@ -6,6 +6,7 @@ import {
   MENSAJE_DATOS_CORRECCION,
   MENSAJE_DUPLICADO,
   MENSAJE_ERROR_CORRECCION,
+  MENSAJE_LIMITE_CORRECCION,
   MENSAJE_NO_ENCONTRADA,
   corregirDocumento,
   datosParaCorregir,
@@ -191,6 +192,20 @@ describe("corregirDocumento (HU-06)", () => {
 
     expect(r).toEqual({ ok: false, mensaje: MENSAJE_NO_ENCONTRADA });
     expect(repo.correcciones).toEqual([]);
+  });
+
+  it("con demasiados intentos rechazados, pide esperar", async () => {
+    const repo = repositorio();
+    repo.respuestaCorreccion = { ok: false, motivo: "limite" };
+
+    const r = await corregirDocumento(repo, {
+      personaId: ana.id,
+      tipoDocumentoId: CC.id,
+      numero: "1000000001",
+      motivo: MOTIVO,
+    });
+
+    expect(r).toEqual({ ok: false, mensaje: MENSAJE_LIMITE_CORRECCION });
   });
 
   it("si la base no deja corregir (RLS), responde como no encontrada", async () => {

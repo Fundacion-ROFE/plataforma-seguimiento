@@ -20,6 +20,9 @@ export const MENSAJE_DATOS_CORRECCION = "Revisa los datos marcados.";
 export const MENSAJE_DUPLICADO =
   "Ese documento ya está registrado para otra persona. Puede ser un duplicado: no se guardó el " +
   "cambio. La unión de personas duplicadas llegará más adelante.";
+export const MENSAJE_LIMITE_CORRECCION =
+  "Hiciste varios intentos con documentos que ya están registrados. Por seguridad, espera una hora " +
+  "antes de corregir otro documento.";
 export const MENSAJE_ERROR_CORRECCION =
   "No pudimos guardar la corrección. Intenta de nuevo en unos minutos.";
 
@@ -98,6 +101,8 @@ export async function corregirDocumento(
       return { ok: false, mensaje: MENSAJE_DUPLICADO, errores: { numero: MENSAJE_DUPLICADO } };
     case "no_encontrado":
       return { ok: false, mensaje: MENSAJE_NO_ENCONTRADA };
+    case "limite":
+      return { ok: false, mensaje: MENSAJE_LIMITE_CORRECCION };
     case "invalido":
       return {
         ok: false,

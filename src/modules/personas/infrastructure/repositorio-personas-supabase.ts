@@ -95,6 +95,7 @@ export function traducirErrorCorreccion(
     "42501": "no_encontrado",
     "22023": "invalido",
     "23514": "invalido",
+    "54000": "limite",
   };
   return { ok: false, motivo: (codigo && motivos[codigo]) || "servicio" };
 }
@@ -159,12 +160,14 @@ export class RepositorioPersonasSupabase implements RepositorioPersonas {
     numero: string;
     motivo: string;
   }): Promise<ResultadoCorreccionRepositorio> {
-    const { error } = await this.supabase.rpc("corregir_documento", {
+    const { data, error } = await this.supabase.rpc("corregir_documento", {
       p_persona_id: c.personaId,
       p_tipo_documento_id: c.tipoDocumentoId,
       p_numero_documento: c.numero,
       p_motivo: c.motivo,
     });
-    return error ? traducirErrorCorreccion(error.code) : { ok: true };
+    if (error) return traducirErrorCorreccion(error.code);
+    // El posible duplicado no es un error: la base lo devuelve para dejar registrado el intento.
+    return data === "posible_duplicado" ? { ok: false, motivo: "duplicado" } : { ok: true };
   }
 }

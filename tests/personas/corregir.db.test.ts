@@ -228,6 +228,22 @@ describe("HU-06 · posible duplicado: solo si el número es de otra persona", ()
   });
 });
 
+describe("HU-06 · los intentos rechazados quedan registrados", () => {
+  it("cada aviso de duplicado queda en la auditoría con quién y el motivo, sin el número probado", async () => {
+    const { rows } = await base.query<{ usuario_id: string; despues: unknown }>(
+      `select usuario_id, despues from public.auditoria
+       where tabla = 'personas' and registro_id = $1 and accion = 'correccion_rechazada'`,
+      [ids.lucia],
+    );
+
+    expect(rows).toEqual([
+      { usuario_id: usuarioCoordinacion, despues: { causa: "posible_duplicado" } },
+      { usuario_id: usuarioCoordinacion, despues: { causa: "posible_duplicado" } },
+    ]);
+    expect(JSON.stringify(rows)).not.toContain(nora.documento);
+  });
+});
+
 describe("HU-06 · quién corrige", () => {
   it("el monitor de sede de la misma Ciudad no corrige datos personales (lo hará con una novedad)", async () => {
     const r = await corregirDocumento(monitorSede.repo, {
