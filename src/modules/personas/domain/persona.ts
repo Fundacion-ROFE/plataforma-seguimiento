@@ -30,6 +30,7 @@ export type PersonaEncontrada = {
   id: string;
   nombres: string;
   apellidos: string;
+  tipoDocumentoId: string;
   /** Tipo de documento con su país, p. ej. "Cédula de Ciudadanía (CO)". */
   tipoDocumento: string;
   numeroDocumento: string;

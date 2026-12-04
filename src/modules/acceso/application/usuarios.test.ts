@@ -91,6 +91,29 @@ describe("crearUsuario", () => {
     expect(d.registro.eventos).toEqual([]);
   });
 
+  it("si la excepción llega después de que la base guardó el usuario (timeout), no borra la cuenta ni anota nada", async () => {
+    const d = dependencias();
+    d.repo.crearUsuario = () => Promise.reject(new Error("timeout"));
+    d.repo.detalles = [usuarioFalso({ id: "cuenta-nueva" })];
+
+    const r = await crearUsuario(d, adminA, entrada);
+
+    expect(r.ok).toBe(true);
+    expect(d.cuentas.llamadas.map((l) => l.metodo)).toEqual(["crearCuenta"]);
+    expect(d.registro.eventos).toEqual([]);
+  });
+
+  it("si tampoco se puede comprobar si el usuario quedó guardado, compensa como un error", async () => {
+    const d = dependencias();
+    d.repo.crearUsuario = () => Promise.reject(new Error("red caída"));
+    d.repo.detalleUsuario = () => Promise.reject(new Error("red caída"));
+
+    const r = await crearUsuario(d, adminA, entrada);
+
+    expect(r.ok).toBe(false);
+    expect(d.cuentas.llamadas.map((l) => l.metodo)).toEqual(["crearCuenta", "eliminarCuenta"]);
+  });
+
   it.each([
     ["no se puede", false],
     ["lanza una excepción", new Error("Auth caído")],

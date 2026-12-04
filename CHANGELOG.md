@@ -8,6 +8,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Agregado
 
+- HU-06 · Corregir el documento de una persona sin perder su historial (decisión 0008):
+  - Migración `personas_correccion_documento`: función `corregir_documento` (security invoker) con motivo obligatorio que queda en la auditoría con el valor anterior y el nuevo; permiso de cambiar solo el tipo y el número del documento; RLS para el superadministrador, el administrador de su programa y el coordinador de su Ciudad (consulta y monitores no corrigen).
+  - Posible duplicado: si el número ya es de otra persona del mismo país, con cualquier tipo, no se guarda y se avisa. Pasar de tarjeta de identidad a cédula con el mismo número en la misma persona se guarda sin aviso. Cada intento rechazado queda en la auditoría (sin el número) y, con 5 en una hora, la sesión no corrige más documentos hasta que pase la hora (también con intentos en paralelo).
+  - Pantalla mínima `/personas/[id]/documento`, con enlace desde la búsqueda para los roles que corrigen.
+  - Pruebas: unitarias, pgTAP (`personas_correccion`) y contra Supabase local del criterio con la sesión del coordinador.
 - HU-05 · Buscar una persona por documento, correo o celular, con o sin puntos, espacios o mayúsculas (decisión 0007):
   - Migración `personas_busqueda`: tablas `personas` (datos normalizados exigidos por la base; únicos: tipo + número de documento y correo; el celular se puede compartir) e `inscripciones` mínima (persona, cohorte, sede y grupo), con auditoría, GRANT de solo lectura (en personas, solo las columnas que usa la búsqueda: los datos de menores no se leen por la API) y RLS por el alcance de cada rol.
   - Función `buscar_personas` (security invoker, coincidencia exacta, máximo 20 resultados y 5 celulares) y clave de búsqueda del documento sin puntos, espacios ni guiones.
@@ -68,6 +73,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Corregido
 
+- Usuarios (pendiente de seguridad de HU-05 #4): si guardar el usuario lanza una excepción después de que la base ya lo guardó (por ejemplo, un timeout), `crearUsuario` lo comprueba y no borra la cuenta ni anota un falso `cuenta_sin_usuario`.
+- Pruebas (pendientes de seguridad de HU-05 #2 y #3): la búsqueda con el rol retirado no encuentra a nadie, y `buscar_personas` solo devuelve llenas, en su lugar, las columnas que la API puede leer.
 - Pruebas: `limite_intentos.test.sql` parte de una tabla de intentos vacía y cuenta solo sus propios intentos, así `npm run db:probar` pasa también después de `npm run test:db`.
 - Usuarios (pendiente de seguridad de HU-02 #2): si al crear un usuario falla el guardado, aunque sea con una excepción, se borra la cuenta de Auth recién creada; si ese borrado falla, queda el evento `cuenta_sin_usuario` en el registro del servidor (solo el id de la cuenta) en vez de ignorarse.
 - Estructura (pendientes de seguridad de HU-03 #1 y #3, migración `estructura_cierre_concurrente_e_inactivos`):

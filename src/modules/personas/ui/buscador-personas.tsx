@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 
 import { formatearCelular } from "@/shared/validacion/celular";
@@ -15,7 +16,13 @@ export type AccionBuscarPersonas = (
 const CLASE_CAMPO =
   "focus-visible:outline-marca-naranja min-h-11 rounded-lg border border-current/40 px-3 focus-visible:outline-2 focus-visible:outline-offset-2";
 
-function FichaPersona({ persona }: { persona: PersonaEncontrada }) {
+function FichaPersona({
+  persona,
+  puedeCorregir,
+}: {
+  persona: PersonaEncontrada;
+  puedeCorregir: boolean;
+}) {
   const titulo = `persona-${persona.id}`;
   return (
     <li aria-labelledby={titulo} className="border-marca-azul/15 rounded-lg border p-4">
@@ -48,12 +55,35 @@ function FichaPersona({ persona }: { persona: PersonaEncontrada }) {
           ))}
         </ul>
       )}
+      {puedeCorregir && (
+        <p className="mt-3">
+          <Link
+            href={`/personas/${persona.id}/documento`}
+            className="focus-visible:outline-marca-naranja underline focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            Corregir el documento
+            <span className="sr-only">
+              {" "}
+              de {persona.nombres} {persona.apellidos}
+            </span>
+          </Link>
+        </p>
+      )}
     </li>
   );
 }
 
-/** Buscador de personas por documento, correo o celular (pantalla mínima de HU-05). */
-export function BuscadorPersonas({ accion }: { accion: AccionBuscarPersonas }) {
+/**
+ * Buscador de personas por documento, correo o celular (pantalla mínima de HU-05). Con `puedeCorregir`,
+ * cada resultado enlaza a la corrección del documento (HU-06); la base decide si de verdad puede.
+ */
+export function BuscadorPersonas({
+  accion,
+  puedeCorregir = false,
+}: {
+  accion: AccionBuscarPersonas;
+  puedeCorregir?: boolean;
+}) {
   const [estado, buscar, buscando] = useActionState(accion, null);
 
   return (
@@ -101,7 +131,7 @@ export function BuscadorPersonas({ accion }: { accion: AccionBuscarPersonas }) {
         {estado?.ok && estado.personas.length > 0 && (
           <ul className="flex flex-col gap-3">
             {estado.personas.map((p) => (
-              <FichaPersona key={p.id} persona={p} />
+              <FichaPersona key={p.id} persona={p} puedeCorregir={puedeCorregir} />
             ))}
           </ul>
         )}

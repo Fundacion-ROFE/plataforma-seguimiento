@@ -73,7 +73,11 @@ export type DependenciasUsuarios = {
   registro: RegistroSeguridad;
 };
 
-/** Guarda el usuario; una excepción (por ejemplo, una falla de red) cuenta como error del servicio. */
+/**
+ * Guarda el usuario. Una excepción (por ejemplo, una falla de red o un timeout) no dice si la base lo
+ * guardó: antes de darlo por fallido se comprueba si la fila quedó. Si quedó, el usuario está creado y
+ * la cuenta no se borra; si no se puede saber, cuenta como error del servicio.
+ */
 async function guardarUsuario(
   repo: RepositorioUsuarios,
   datos: { id: string; correo: string; nombre: string },
@@ -81,6 +85,11 @@ async function guardarUsuario(
   try {
     return await repo.crearUsuario(datos);
   } catch {
+    try {
+      if (await repo.detalleUsuario(datos.id)) return { ok: true, id: datos.id };
+    } catch {
+      // Sin respuesta de la base: se trata como no guardado.
+    }
     return { ok: false, motivo: "servicio" };
   }
 }
