@@ -75,6 +75,7 @@ Reglas de importación (forzadas por ESLint con `eslint-plugin-boundaries`, ver 
 - **Roles con alcance (HU-02):** cada rol exige su alcance (decisión 0006). Las pruebas y la semilla crean roles con programa, cohorte o sede según el rol; para preparar alcance en pruebas usa `tests/soporte/alcance-prueba.ts`.
 - **Personas (HU-05):** documento, correo y celular se guardan y se buscan normalizados con `src/shared/validacion/` (la base rechaza lo que no lo esté). A una persona la ve cada rol por sus inscripciones en su alcance (decisión 0007). El celular no es único. En la interfaz la sede se llama siempre **"Ciudad"**.
 - **Corrección del documento (HU-06):** solo con `public.corregir_documento` y un motivo; la persona conserva su `id`. Un número que ya es de otra persona del mismo país no se guarda (decisión 0008). El monitor de sede no edita datos personales: los propone con una novedad.
+- **Importación (HU-04):** solo por `public.importar_participantes` (todo o nada, con vista previa confirmada); toda alta o cambio de documento pasa por `privado.validar_documento_unico` (decisión 0009). Las columnas de Q10 nunca se leen ni se guardan hasta su historia. `scripts/importar-2026.ts` solo corre contra Supabase local y no imprime datos personales.
 - **Cohortes cerradas:** el cierre bloquea solo la estructura (cohorte, sus sedes y sus grupos). Cada historia que toque datos de una cohorte decide y deja escrito qué se puede editar después del cierre (`docs/decisiones/0005`).
 - Después de cambiar el esquema, regenera los tipos con `npm run db:tipos`.
 

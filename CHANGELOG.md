@@ -8,6 +8,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Agregado
 
+- HU-04 · Importar el Excel de participantes con vista previa (decisión 0009):
+  - Migración `importacion_participantes`: `inscripciones` completa con aliado, ruta y monitor de ciudad (validados por la base; ruta y monitor pueden quedar vacíos para asignarlos después), tabla `importaciones` (traza sin datos personales, solo lectura con RLS) y funciones `cohortes_para_importar`, `contexto_importacion`, `verificar_importacion` e `importar_participantes` (superadministrador o administrador del programa de la cohorte; cohortes cerradas no reciben participantes; máximo 5.000 filas; todo o nada).
+  - Pendiente #1 de HU-06: el disparador `privado.validar_documento_unico` aplica en toda alta o cambio de documento la regla de no repetir un número entre personas del mismo país, con cualquier tipo, con su candado.
+  - Vista previa en `/importar` con filas válidas, duplicadas (en el archivo o en la plataforma) y con error, avisos (sugerencia de correo, celular de otra persona, persona existente que se reutiliza sin sobrescribir sus datos, columnas de Q10 ignoradas) y descarga en `.xlsx` con `sinFormula`. Confirmar rehace la vista previa con el mismo archivo y no guarda si cambió.
+  - Lector de la plantilla con ExcelJS que nunca lee las columnas de Q10; utilidades `src/shared/excel/` (texto de celda y exportación segura).
+  - Script `scripts/importar-2026.ts` (solo Supabase local) para cargar la hoja Seguimiento del 2026 con las mismas reglas; imprime solo conteos y números de fila.
+  - Pruebas: unitarias (dominio, lector, casos de uso, formato del 2026), pgTAP (`importacion`) y contra Supabase local del criterio.
 - HU-06 · Corregir el documento de una persona sin perder su historial (decisión 0008):
   - Migración `personas_correccion_documento`: función `corregir_documento` (security invoker) con motivo obligatorio que queda en la auditoría con el valor anterior y el nuevo; permiso de cambiar solo el tipo y el número del documento; RLS para el superadministrador, el administrador de su programa y el coordinador de su Ciudad (consulta y monitores no corrigen).
   - Posible duplicado: si el número ya es de otra persona del mismo país, con cualquier tipo, no se guarda y se avisa. Pasar de tarjeta de identidad a cédula con el mismo número en la misma persona se guarda sin aviso. Cada intento rechazado queda en la auditoría (sin el número) y, con 5 en una hora, la sesión no corrige más documentos hasta que pase la hora (también con intentos en paralelo).

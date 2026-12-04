@@ -30,6 +30,11 @@ export default async function Pagina() {
           Buscar una persona
         </Link>
       </p>
+      <p className="mt-2">
+        <Link href="/importar" className="font-medium underline">
+          Importar participantes
+        </Link>
+      </p>
     </VistaProvisional>
   );
 }

@@ -13,6 +13,13 @@ const cabecerasSeguridad = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  experimental: {
+    serverActions: {
+      // La importación de participantes (HU-04) sube un Excel de hasta 5 MB; se deja margen para el
+      // formulario multipart. El caso de uso vuelve a rechazar archivos de más de 5 MB.
+      bodySizeLimit: "6mb",
+    },
+  },
   // Sin cacheComponents ni partialPrefetching: el prerenderizado parcial no es compatible con la CSP con
   // nonce (src/proxy.ts) y todas las páginas leen la sesión. Ver docs/decisiones/0004.
   turbopack: {
