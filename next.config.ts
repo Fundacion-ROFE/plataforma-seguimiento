@@ -13,6 +13,10 @@ const cabecerasSeguridad = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // ExcelJS solo corre en el servidor: se carga con Node, sin empaquetarlo. Su dependencia unzipper
+  // (0.12.5, forzada por seguridad en package.json) nombra @aws-sdk/client-s3, que no se usa ni se instala,
+  // y el empaquetador fallaría al buscarlo.
+  serverExternalPackages: ["exceljs"],
   experimental: {
     serverActions: {
       // La importación de participantes (HU-04) sube un Excel de hasta 5 MB; se deja margen para el
