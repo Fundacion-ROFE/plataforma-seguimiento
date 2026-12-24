@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Vista por ciudad · computador · oscuro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t-claro{--canvas:#F5F5F5;--surface:#FFFFFF;--surface-2:#F7F7F7;--line:#EBEBEB;--border:#D9D9D9;--border-strong:#767676;--ink:#141414;--ink-2:#525252;--ink-3:#6B6B6B;--on-ink:#FFFFFF;--on-accent:#141414;--accent:#FF9714;--link:#A65300;--gr-bg:#EEEEEE;--aus-bg:#FFF3E3;--aus-line:#F6DDBB;--aus-border:#F0C48A;--flash:#FFE7C7;--ok-bg:#E3F4EC;--ok-ink:#0F6B4C;--md-bg:#FFF1E0;--md-ink:#8A4500;--bad-bg:#FDECEC;--bad-ink:#9B1C1C;--err:#B42318;--bar-ok:#178A5B;--bar-md:#FF9714;--bar-bad:#D64545;--scrim:rgba(0,0,0,.40);--skeleton:#EEEEEE;--focus:#FF9714;--focus-inner:#141414;color-scheme:light}
+.t-oscuro{--canvas:#0A0A0A;--surface:#141414;--surface-2:#1C1C1C;--line:#262626;--border:#2E2E2E;--border-strong:#6E6E6E;--ink:#F5F5F5;--ink-2:#B3B3B3;--ink-3:#9E9E9E;--on-ink:#0A0A0A;--on-accent:#0A0A0A;--accent:#FF9714;--link:#FF9714;--focus:#FF9714;--focus-inner:transparent;--gr-bg:#262626;--aus-bg:#2A1F12;--aus-line:#3D2C17;--aus-border:#7A5428;--flash:#3A2810;--ok-bg:#0E2A1E;--ok-ink:#6FDCA6;--md-bg:#2E1E0A;--md-ink:#FFB866;--bad-bg:#3A1517;--bad-ink:#FF9C9C;--err:#FF7B72;--bar-ok:#34C27D;--bar-md:#FF9714;--bar-bad:#F26B6B;--scrim:rgba(0,0,0,.70);--skeleton:#262626;color-scheme:dark}
+.c-ok::before,.lv-alto::before{content:"";flex:none;width:8px;height:4px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-1px) rotate(-45deg);margin:0 1px}
+.c-md::before,.lv-medio::before{content:"";flex:none;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid currentColor}
+.c-bad::before,.lv-bajo::before{content:"!";flex:none;display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;box-sizing:border-box;border:1.5px solid currentColor;border-radius:50%;font-size:9px;font-weight:800;line-height:1}
+
+*{box-sizing:border-box}
+a{color:var(--link)}a:hover{color:var(--ink)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 2px var(--focus-inner)}
+.c{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 8px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;border:1.5px solid transparent}
+.c-nv{background:var(--line);color:var(--ink)}
+.c-ok{background:var(--ok-bg);color:var(--ok-ink)}
+.c-md{background:var(--md-bg);color:var(--md-ink)}
+.c-bad{background:var(--bad-bg);color:var(--bad-ink)}
+.c-out{border-color:var(--border-strong);color:var(--ink);background:var(--surface)}
+.c-gr{background:var(--gr-bg);color:var(--ink-2)}
+.b{height:36px;border-radius:8px;padding:0 14px;font-size:14px;font-weight:600;border:1.5px solid var(--border-strong);display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none;background:var(--surface);color:var(--ink)}
+.bp{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sel{height:34px;border-radius:8px;padding:0 12px;font-size:13px;font-weight:600;border:1.5px solid var(--border);display:inline-flex;align-items:center;gap:8px;background:var(--surface);color:var(--ink)}
+.pill{height:34px;border-radius:999px;padding:0 14px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--border-strong);background:var(--surface);color:var(--ink);white-space:nowrap}
+.pill.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.nav{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;font-size:14px;color:var(--ink-2);text-decoration:none}
+.nav.on{background:var(--line);color:var(--ink);font-weight:600}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px}
+.h2{font-family:Outfit,Inter,sans-serif;font-size:18px;line-height:24px;font-weight:600;margin:0}
+.sub{font-size:12px;line-height:16px;color:var(--ink-2)}
+.kpi{flex:1 1 150px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.kpi b{font-family:Outfit,Inter,sans-serif;font-size:26px;line-height:32px;font-weight:600}
+.gr{display:grid;grid-template-columns:100px 60px minmax(140px,1fr) minmax(140px,1fr) 110px 120px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.th,.tr{display:grid;grid-template-columns:minmax(180px,1.5fr) 80px 110px 150px 110px 110px 100px 140px minmax(180px,1.5fr);gap:10px;align-items:center;padding:0 16px}
+.th{height:36px;background:var(--surface-2);font-size:12px;font-weight:600;color:var(--ink-2);border-bottom:1px solid var(--border)}
+.tr{min-height:52px;border-bottom:1px solid var(--line);font-size:13px;line-height:18px;font-variant-numeric:tabular-nums}
+.bk{fill:var(--line)}.bf-ok{fill:var(--bar-ok)}.bf-md{fill:var(--bar-md)}.bf-bad{fill:var(--bar-bad)}
+.p-PC{background:#0E7490}.p-NR{background:#BE185D}.p-JL{background:#1D4ED8}
+.av{width:30px;height:30px;border-radius:50%;color:#FFFFFE;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+</style>
+</helmet>
+<div class="{{temaCls}}" style="width: 100%; min-height: 1200px; background: var(--canvas); font-family: Inter, system-ui, sans-serif; color: var(--ink); display: flex; flex-direction: column">
+
+  <header style="height: 60px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 16px; padding: 0 20px; flex-wrap: wrap">
+    <img src="/_blob/1cb64f3ebbb2f5f58820e7f716939a24" alt="Jóvenes creaTIvos" style="width: 36px; height: 36px">
+    <span style="font-family: Outfit, Inter, sans-serif; font-weight: 600; font-size: 16px">Seguimiento</span>
+    <span class="sel">Jóvenes creaTIvos · 2026<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2.5" aria-hidden="true" style="stroke: var(--ink)"><path d="M6 9l6 6 6-6"></path></svg></span>
+    <label style="flex: 1 1 260px; max-width: 420px; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border: 1.5px solid var(--border-strong); border-radius: 10px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--ink)"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><input aria-label="Buscar participante" placeholder="Documento, correo o celular" style="border: 0; outline: 0; font: inherit; color: var(--ink); flex: 1; background: transparent; min-width: 0"></label>
+    <span style="flex: 1"></span>
+    <span class="av" style="background: #1D4ED8; width: 32px; height: 32px">JL</span>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; flex: 1">
+    <nav aria-label="Menú principal" style="flex: 1 1 220px; max-width: 240px; background: var(--surface); border-right: 1px solid var(--border); padding: 16px 12px; display: flex; flex-direction: column; gap: 2px">
+      <a class="nav" href="#">Inicio</a>
+      <a class="nav" href="#">Seguimiento</a>
+      <a class="nav on" href="#" aria-current="page"><span style="width: 4px; height: 20px; border-radius: 2px; background: var(--accent)"></span>Ciudades</a>
+      <a class="nav" href="#">Cursos y horarios</a>
+      <a class="nav" href="#">Casos</a>
+      <a class="nav" href="#">Novedades</a>
+      <a class="nav" href="#">Estadísticas</a>
+    </nav>
+
+    <main style="flex: 999 1 560px; min-width: 0; padding: 24px 28px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; justify-content: space-between">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <h1 style="margin: 0; font-family: Outfit, Inter, sans-serif; font-size: 32px; line-height: 40px; font-weight: 600">Bogotá</h1>
+          <div role="tablist" aria-label="Ciudad" style="display: flex; gap: 6px"><button class="pill on" role="tab" aria-selected="true">Bogotá</button><button class="pill" role="tab" aria-selected="false">Barranquilla</button></div>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center"><span class="sub" style="font-size: 13px">Semana 10–14 nov · Q10 hoy 6:00 a. m.</span><button class="b bp">Exportar a Excel</button></div>
+      </div>
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap">
+        <div class="kpi"><span class="sub" style="font-weight: 600">Activos</span><b>68</b><span class="sub">9 revocados aparte · 2 retirados</span></div>
+        <div class="kpi"><span class="sub" style="font-weight: 600">Asistencia de la semana</span><b>81 %</b><span class="c c-md" style="align-self: flex-start">En riesgo</span></div>
+        <div class="kpi"><span class="sub" style="font-weight: 600">Avance medio · curso actual</span><b>64 %</b><span class="c c-md" style="align-self: flex-start">En riesgo</span></div>
+        <div class="kpi"><span class="sub" style="font-weight: 600">EmoFlow · semana 31</span><b>76 %</b><span class="c c-md" style="align-self: flex-start">En riesgo · 52 de 68</span></div>
+        <div class="kpi"><span class="sub" style="font-weight: 600">Casos abiertos</span><b>5</b><span style="display: flex; gap: 4px"><span class="c c-bad">3 críticos</span><span class="c c-md">2 recup.</span></span></div>
+        <div class="kpi"><span class="sub" style="font-weight: 600">Pendientes del equipo</span><b>15</b><span class="sub">9 ausencias por comentar · 6 evidencias</span></div>
+      </div>
+
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start">
+        <section class="card" style="flex: 2 1 560px; min-width: 0; padding: 16px 18px">
+          <div style="display: flex; justify-content: space-between; align-items: center"><h2 class="h2">Por grupo</h2><span class="sub">Avance y asistencia del curso actual</span></div>
+          <div class="gr" style="font-size: 12px; font-weight: 600; color: var(--ink-2)"><span>Grupo</span><span>Activos</span><span>Avance medio</span><span>Asistencia</span><span>EmoFlow</span><span>Casos</span></div>
+          <sc-for list="{{grupos}}" as="g" hint-placeholder-count="3">
+            <div class="gr"><b>{{g.n}}</b><span>{{g.a}}</span><span style="display: flex; align-items: center; gap: 8px"><svg width="70" height="6" viewBox="0 0 70 6" aria-hidden="true"><rect class="bk" width="70" height="6" rx="3"></rect><rect class="{{g.avBf}}" width="{{g.avW}}" height="6" rx="3"></rect></svg><b>{{g.av}} %</b></span><span style="display: flex; align-items: center; gap: 8px"><svg width="70" height="6" viewBox="0 0 70 6" aria-hidden="true"><rect class="bk" width="70" height="6" rx="3"></rect><rect class="{{g.asBf}}" width="{{g.asW}}" height="6" rx="3"></rect></svg><b>{{g.as}} %</b></span><span>{{g.emo}}</span><span><span class="c {{g.cCls}}">{{g.casos}}</span></span></div>
+          </sc-for>
+        </section>
+        <section class="card" style="flex: 1 1 320px; min-width: 0; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+          <h2 class="h2">Equipo de la ciudad</h2>
+          <sc-for list="{{equipo}}" as="e" hint-placeholder-count="2">
+            <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; padding-bottom: 8px; border-bottom: 1px solid var(--line)"><span class="av p-{{e.i}}">{{e.i}}</span><span style="flex: 1"><b>{{e.n}}</b><br><span class="sub">{{e.r}}</span></span><span class="c {{e.cls}}">{{e.p}}</span></div>
+          </sc-for>
+        </section>
+      </div>
+
+      <section class="card" aria-label="Participantes de la ciudad" style="overflow: hidden">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line)">
+          <h2 class="h2" style="margin-right: 8px">Participantes</h2>
+          <span class="sel">Grupo: Todos</span><span class="sel">Curso: HTML</span><span class="sel">Estado: Activo</span><span class="sel">Orden: más en riesgo</span>
+          <span style="flex: 1"></span><a href="#" style="font-size: 13px">Abrir en la tabla general</a>
+        </div>
+        <div style="overflow-x: auto"><div style="min-width: 1180px">
+          <div class="th"><span>Participante</span><span>Grupo</span><span>Curso actual</span><span>Avance Q10</span><span>Asistencia</span><span>Evidencias</span><span>EmoFlow</span><span>Caso</span><span>Comentario del monitor</span></div>
+          <sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+            <div class="tr">
+              <span style="display: flex; flex-direction: column"><a href="#" style="color: var(--ink); font-weight: 600; text-decoration: none">{{r.n}}</a><span class="sub">{{r.doc}}</span></span>
+              <span>{{r.g}}</span><span>{{r.curso}}</span>
+              <span style="display: flex; align-items: center; gap: 8px"><svg width="56" height="6" viewBox="0 0 56 6" aria-hidden="true"><rect class="bk" width="56" height="6" rx="3"></rect><rect class="{{r.bf}}" width="{{r.w}}" height="6" rx="3"></rect></svg><b>{{r.av}}</b></span>
+              <span><span class="c {{r.asLv}}">{{r.as}}</span></span>
+              <span><span class="c {{r.evCls}}">{{r.ev}}</span></span>
+              <span>{{r.emo}}</span>
+              <span><span class="c {{r.cCls}}">{{r.caso}}</span></span>
+              <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.com}}</span>
+            </div>
+          </sc-for>
+        </div></div>
+        <div style="padding: 12px 16px" class="sub">1–7 de 68 · misma tabla que la general, limitada a la ciudad</div>
+      </section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tema":{"editor":"enum","options":["claro","oscuro"],"default":"oscuro"},"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() { const v = this._vals() || {}; v.temaCls = 't-' + (this.props.tema ?? 'oscuro'); return v; }
+  _vals() {
+    const lv = (p) => p >= 90 ? 'c-ok' : p > 30 ? 'c-md' : 'c-bad';
+    const bf = (p) => p >= 90 ? 'bf-ok' : p > 30 ? 'bf-md' : 'bf-bad';
+    const G = [['BOG-01', 23, 58, 78, '17 de 23', '2 críticos'], ['BOG-02', 24, 61, 80, '18 de 24', '1 crítico · 2 recup.'], ['BOG-03', 21, 74, 86, '17 de 21', 'Sin casos']];
+    const R = [
+      ['Mateo Salazar', 'CC 1000000083', 'BOG-01', 'HTML', 0, 0, '3 pendientes', '2/31', 'Crítico', 'Correo rebotado; novedad abierta'],
+      ['Valentina Ríos', 'TI 1000000031', 'BOG-02', 'HTML', 35, 33, '2 pendientes', '6/31', 'Crítico', 'Tuvo cita médica; se pone al día'],
+      ['Emilia Valencia', 'CC 1000000105', 'BOG-03', 'HTML', 18, 50, '1 pendiente', '14/31', 'Crítico', 'No responde mensajes'],
+      ['Isabella Pérez', 'CC 1000000047', 'BOG-02', 'HTML', 64, 67, '2 pendientes', '18/31', 'Recuperable', 'Respondió; está en el médico'],
+      ['Luisa Fernanda Rey', 'CC 1000000071', 'BOG-03', 'HTML', 52, 67, '1 pendiente', '15/31', 'Sin caso', 'Cita médica'],
+      ['Camila Herrera', 'TI 1000000023', 'BOG-02', 'JS y CSS', 41, 83, 'Al día', '27/31', 'Sin caso', 'Pidió cambio a martes 6 p. m.'],
+      ['Andrés Patiño', 'CC 1000000012', 'BOG-01', 'JS y CSS', 72, 100, 'Al día', '29/31', 'Sin caso', 'Va muy bien; apoya a su grupo']
+    ];
+    return {
+      grupos: G.map(([n, a, av, as, emo, casos]) => ({ n, a, av, as, emo, casos, avW: Math.round(av * 0.7), asW: Math.round(as * 0.7), avBf: bf(av), asBf: bf(as), cCls: /crítico/.test(casos) ? 'c-bad' : 'c-gr' })),
+      equipo: [
+        { i: 'PC', n: 'Paula Cárdenas', r: 'Monitora de ciudad · BOG-01 y BOG-02', p: '9 por comentar', cls: 'c-md' },
+        { i: 'NR', n: 'Natalia Ruiz', r: 'Monitora de ciudad · BOG-03', p: 'Al día', cls: 'c-ok' },
+        { i: 'JL', n: 'Jorge Lozano', r: 'Coordinador · Bogotá y Barranquilla', p: '2 novedades', cls: 'c-nv' }
+      ],
+      rows: R.map(([n, doc, g, curso, av, as, ev, emo, caso, com]) => ({ n, doc, g, curso, av: av + ' %', w: Math.round(av * 0.56), bf: bf(av), as: as + ' %', asLv: lv(as), ev, evCls: ev === 'Al día' ? 'c-ok' : 'c-md', emo, caso, cCls: caso === 'Crítico' ? 'c-bad' : caso === 'Recuperable' ? 'c-md' : 'c-gr', com }))
+    };
+  }
+}
+</script>
+</body>
+</html>

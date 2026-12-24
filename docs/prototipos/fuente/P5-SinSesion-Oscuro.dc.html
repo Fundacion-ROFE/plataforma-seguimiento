@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Vista por curso y horario · día sin sesión · oscuro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t-claro{--canvas:#F5F5F5;--surface:#FFFFFF;--surface-2:#F7F7F7;--line:#EBEBEB;--border:#D9D9D9;--border-strong:#767676;--ink:#141414;--ink-2:#525252;--ink-3:#6B6B6B;--on-ink:#FFFFFF;--on-accent:#141414;--accent:#FF9714;--link:#A65300;--gr-bg:#EEEEEE;--aus-bg:#FFF3E3;--aus-line:#F6DDBB;--aus-border:#F0C48A;--flash:#FFE7C7;--ok-bg:#E3F4EC;--ok-ink:#0F6B4C;--md-bg:#FFF1E0;--md-ink:#8A4500;--bad-bg:#FDECEC;--bad-ink:#9B1C1C;--err:#B42318;--bar-ok:#178A5B;--bar-md:#FF9714;--bar-bad:#D64545;--scrim:rgba(0,0,0,.40);--skeleton:#EEEEEE;--focus:#FF9714;--focus-inner:#141414;color-scheme:light}
+.t-oscuro{--canvas:#0A0A0A;--surface:#141414;--surface-2:#1C1C1C;--line:#262626;--border:#2E2E2E;--border-strong:#6E6E6E;--ink:#F5F5F5;--ink-2:#B3B3B3;--ink-3:#9E9E9E;--on-ink:#0A0A0A;--on-accent:#0A0A0A;--accent:#FF9714;--link:#FF9714;--focus:#FF9714;--focus-inner:transparent;--gr-bg:#262626;--aus-bg:#2A1F12;--aus-line:#3D2C17;--aus-border:#7A5428;--flash:#3A2810;--ok-bg:#0E2A1E;--ok-ink:#6FDCA6;--md-bg:#2E1E0A;--md-ink:#FFB866;--bad-bg:#3A1517;--bad-ink:#FF9C9C;--err:#FF7B72;--bar-ok:#34C27D;--bar-md:#FF9714;--bar-bad:#F26B6B;--scrim:rgba(0,0,0,.70);--skeleton:#262626;color-scheme:dark}
+.c-ok::before,.lv-alto::before{content:"";flex:none;width:8px;height:4px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-1px) rotate(-45deg);margin:0 1px}
+.c-md::before,.lv-medio::before{content:"";flex:none;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid currentColor}
+.c-bad::before,.lv-bajo::before{content:"!";flex:none;display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;box-sizing:border-box;border:1.5px solid currentColor;border-radius:50%;font-size:9px;font-weight:800;line-height:1}
+
+@keyframes livepulse{0%,100%{opacity:1}50%{opacity:.25}}
+.live-b{background:transparent;border:1.5px solid var(--accent);font-weight:700}
+.live-b{color:var(--ink)}
+.live-b::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent);animation:livepulse 2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.live-b::before{animation:none}}
+*{box-sizing:border-box}
+a{color:var(--link)}a:hover{color:var(--ink)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 2px var(--focus-inner)}
+.c{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 8px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;border:1.5px solid transparent}
+.c-nv{background:var(--line);color:var(--ink)}
+.c-ok{background:var(--ok-bg);color:var(--ok-ink)}
+.c-md{background:var(--md-bg);color:var(--md-ink)}
+.c-bad{background:var(--bad-bg);color:var(--bad-ink)}
+.c-dash{border:1.5px dashed var(--border-strong);color:var(--ink-2);background:var(--surface)}
+.c-out{border-color:var(--border-strong);color:var(--ink);background:var(--surface)}
+.c-gr{background:var(--gr-bg);color:var(--ink-2)}
+.b{height:36px;border-radius:8px;padding:0 14px;font-size:14px;font-weight:600;border:1.5px solid var(--border-strong);display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none;background:var(--surface);color:var(--ink)}
+.bp{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sel{height:34px;border-radius:8px;padding:0 12px;font-size:13px;font-weight:600;border:1.5px solid var(--border);display:inline-flex;align-items:center;gap:8px;background:var(--surface);color:var(--ink)}
+.pill{height:34px;border-radius:999px;padding:0 14px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--border-strong);background:var(--surface);color:var(--ink);white-space:nowrap}
+.pill.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.nav{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;font-size:14px;color:var(--ink-2);text-decoration:none}
+.nav.on{background:var(--line);color:var(--ink);font-weight:600}
+.av{width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none;border:2px solid var(--surface);color:#FFFFFE}
+.p-LP{background:#6D28D9}.p-DA{background:#0E7490}.p-AT{background:#BE185D}
+.sub{font-size:12px;line-height:16px;color:var(--ink-2)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px}
+.hc{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;text-align:left;color:var(--ink);min-width:200px;flex:1 1 200px}
+.hc.on{border:2px solid var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.kpi{flex:1 1 150px;border:1px solid var(--border);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;background:var(--surface)}
+.kpi b{font-family:Outfit,Inter,sans-serif;font-size:26px;line-height:32px;font-weight:600}
+.kpi span{font-size:12px;line-height:16px;color:var(--ink-2);font-weight:600}
+.th,.tr{display:grid;grid-template-columns:minmax(190px,1.6fr) 64px 120px repeat(4,96px) 120px 170px;gap:10px;align-items:center;padding:0 16px}
+.th{height:36px;background:var(--surface-2);font-size:12px;font-weight:600;color:var(--ink-2);border-bottom:1px solid var(--border)}
+.tr{min-height:48px;border-bottom:1px solid var(--line);font-size:13px;line-height:18px;font-variant-numeric:tabular-nums}
+.ses{flex:1 1 200px;border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
+.bk{fill:var(--line)}.bf-ok{fill:var(--bar-ok)}.bf-md{fill:var(--bar-md)}.bf-bad{fill:var(--bar-bad)}
+.h2{font-family:Outfit,Inter,sans-serif;font-size:20px;line-height:28px;font-weight:600;margin:0}
+</style>
+</helmet>
+<div class="{{temaCls}}" style="width: 100%; min-height: 1180px; background: var(--canvas); font-family: Inter, system-ui, sans-serif; color: var(--ink); display: flex; flex-direction: column">
+
+  <header style="height: 60px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 16px; padding: 0 20px; flex-wrap: wrap">
+    <img src="/_blob/1cb64f3ebbb2f5f58820e7f716939a24" alt="Jóvenes creaTIvos" style="width: 36px; height: 36px">
+    <span style="font-family: Outfit, Inter, sans-serif; font-weight: 600; font-size: 16px">Seguimiento</span>
+    <span class="sel">Jóvenes creaTIvos · 2026<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2.5" aria-hidden="true" style="stroke: var(--ink)"><path d="M6 9l6 6 6-6"></path></svg></span>
+    <label style="flex: 1 1 260px; max-width: 420px; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border: 1.5px solid var(--border-strong); border-radius: 10px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--ink)"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><input aria-label="Buscar participante" placeholder="Documento, correo o celular" style="border: 0; outline: 0; font: inherit; color: var(--ink); flex: 1; background: transparent; min-width: 0"></label>
+    <span style="flex: 1"></span>
+    <span class="av" style="background: #1D4ED8; width: 32px; height: 32px; font-size: 11px">JL</span>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; flex: 1">
+    <nav aria-label="Menú principal" style="flex: 1 1 220px; max-width: 240px; background: var(--surface); border-right: 1px solid var(--border); padding: 16px 12px; display: flex; flex-direction: column; gap: 2px">
+      <a class="nav" href="#">Inicio</a>
+      <a class="nav" href="#">Seguimiento</a>
+      <a class="nav" href="#">Ciudades</a>
+      <a class="nav on" href="#" aria-current="page"><span style="width: 4px; height: 20px; border-radius: 2px; background: var(--accent)"></span>Cursos y horarios</a>
+      <a class="nav" href="#">Casos</a>
+      <a class="nav" href="#">Novedades</a>
+    </nav>
+
+    <main style="flex: 999 1 560px; min-width: 0; padding: 24px 28px; display: flex; flex-direction: column; gap: 18px">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <h1 style="margin: 0; font-family: Outfit, Inter, sans-serif; font-size: 32px; line-height: 40px; font-weight: 600">Cursos y horarios</h1>
+        <div role="tablist" aria-label="Curso" style="display: flex; gap: 6px; flex-wrap: wrap">
+          <sc-for list="{{cursos}}" as="c" hint-placeholder-count="11"><button class="pill {{c.cls}}" role="tab" aria-selected="{{c.on}}">{{c.n}}</button></sc-for>
+        </div>
+      </div>
+
+      <section aria-label="Horarios del curso" style="display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; align-items: center"><h2 class="h2">Horarios de HTML</h2><span class="sub" style="font-size: 13px">4 activos · 1 unido · 154 participantes</span></div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap">
+          <sc-for list="{{horarios}}" as="h" hint-placeholder-count="5">
+            <button class="hc {{h.cls}}" aria-pressed="{{h.on}}">
+              <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%"><b style="font-size: 15px">{{h.n}}</b><sc-if value="{{h.vivo}}"><span class="c live-b">EN VIVO</span></sc-if><sc-if value="{{h.unido}}"><span class="c c-gr">Unido</span></sc-if></span>
+              <span class="sub">{{h.det}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </section>
+
+      <section class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><h2 class="h2" style="font-size: 24px; line-height: 32px">HTML · Jueves 6:00 p. m.</h2><span class="c c-out" style="padding: 4px 10px">Sin sesión hoy</span></div>
+            <span class="sub" style="font-size: 13px">41 participantes de 8 ciudades · <a href="#">zoom.us/j/••• 7140</a> · creado el 20 oct</span>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <button class="b">Mover participantes</button>
+            <button class="b">Editar horario</button>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.75" aria-hidden="true" style="stroke: var(--ink)"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+          <span style="font-size: 14px; line-height: 20px"><b>Próxima sesión: jueves 12 de noviembre, 6:00–8:00 p. m.</b> · Sesión 3. El botón para abrirla aparece ese día.</span>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap">
+          <div class="kpi"><b>41</b><span>Participantes · 8 ciudades</span></div>
+          <div class="kpi"><b>86 %</b><span style="display: flex; gap: 6px; align-items: center">Asistencia media <span class="c c-md">En riesgo</span></span></div>
+          <div class="kpi"><b>61 %</b><span style="display: flex; gap: 6px; align-items: center">Avance HTML en Q10 <span class="c c-md">En riesgo</span></span></div>
+          <div class="kpi"><b>3</b><span>Casos abiertos</span></div>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap">
+          <sc-for list="{{sesiones}}" as="s" hint-placeholder-count="4">
+            <div class="ses">
+              <div style="display: flex; justify-content: space-between; align-items: center"><b>{{s.n}}</b><span class="c {{s.cls}}">{{s.estado}}</span></div>
+              <span class="sub">{{s.fecha}}</span>
+              <span style="font-size: 13px">{{s.asis}}</span>
+              <span style="display: flex; align-items: center; gap: 6px"><span class="sub">{{s.acompL}}</span><sc-for list="{{s.acomp}}" as="a" hint-placeholder-count="2"><span class="av p-{{a.ini}}" title="{{a.nombre}}">{{a.ini}}</span></sc-for></span>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Participantes del horario" style="overflow: hidden">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line)">
+          <h2 class="h2" style="font-size: 18px; line-height: 24px; margin-right: 8px">Participantes</h2>
+          <button class="pill on" style="height: 30px">Todas las ciudades</button><button class="pill" style="height: 30px">BOG 8</button><button class="pill" style="height: 30px">BAQ 5</button><button class="pill" style="height: 30px">CTG 6</button><button class="pill" style="height: 30px">+6 ciudades</button>
+          <span style="flex: 1"></span><span class="sub">Orden: ausencias primero</span>
+        </div>
+        <div style="overflow-x: auto"><div style="min-width: 1040px">
+          <div class="th"><span>Participante</span><span>Ciudad</span><span>Monitor de ciudad</span><span>S1 · 29 oct</span><span>S2 · 5 nov</span><span>S3 · 12 nov</span><span>S4 · 19 nov</span><span>Asistencia</span><span>Avance HTML · Q10 hoy</span></div>
+          <sc-for list="{{rows}}" as="r" hint-placeholder-count="9">
+            <div class="tr">
+              <span style="display: flex; flex-direction: column"><a href="#" style="color: var(--ink); font-weight: 600; text-decoration: none">{{r.nombre}}</a><span class="sub">{{r.doc}}</span></span>
+              <span style="font-weight: 600">{{r.ciudad}}</span>
+              <span>{{r.mon}}</span>
+              <sc-for list="{{r.s}}" as="x" hint-placeholder-count="4"><span><span class="c {{x.cls}}">{{x.t}}</span></span></sc-for>
+              <span><span class="c {{r.a.lv}}">{{r.a.t}}</span></span>
+              <span style="display: flex; align-items: center; gap: 8px"><svg width="60" height="6" viewBox="0 0 60 6" aria-hidden="true"><rect class="bk" width="60" height="6" rx="3"></rect><rect class="{{r.h.bf}}" width="{{r.h.w}}" height="6" rx="3"></rect></svg><b>{{r.h.t}}</b></span>
+            </div>
+          </sc-for>
+        </div></div>
+        <div style="padding: 12px 16px" class="sub">Mostrando 9 de 41 · la sesión 3 se llenará en vivo el jueves 12</div>
+      </section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tema":{"editor":"enum","options":["claro","oscuro"],"default":"oscuro"},"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() { const v = this._vals() || {}; v.temaCls = 't-' + (this.props.tema ?? 'oscuro'); return v; }
+  _vals() {
+    const lv = (p) => p >= 90 ? 'c-ok' : p > 30 ? 'c-md' : 'c-bad';
+    const bf = (p) => p >= 90 ? 'bf-ok' : p > 30 ? 'bf-md' : 'bf-bad';
+    const C = ['Bienvenida', 'Hackea tu Cerebro', 'Habilidades Esenciales', 'Emprendimiento', 'Inteligencia Artificial', 'Lógica de Programación', 'HTML', 'JavaScript y CSS', 'Backend', 'React', 'VISA'];
+    const S = { 'Sí': 'c-ok', 'No': 'c-bad', 'Parcial': 'c-md', 'Conectado': 'c-nv', 'Ausente': 'c-out', '—': 'c-gr' };
+    const P = { LP: ['Laura Peña', '#6D28D9'], DA: ['Diego Arias', '#0E7490'], AT: ['Ana Torres', '#BE185D'] };
+    const ac = (l) => l.map((k) => ({ ini: k, nombre: P[k][0], bg: P[k][1] }));
+    const raw = [
+      ['Samuel Ortiz', 'CC 1000000012', 'CTG', 'Jorge L.', ['Sí', 'No', '—', '—'], 33, 40],
+      ['Valentina Ríos', 'TI 1000000031', 'BOG', 'Paula C.', ['No', 'No', '—', '—'], 0, 35],
+      ['Mariana Gómez', 'CC 1000000018', 'PAN', 'Kevin O.', ['Sí', 'Sí', '—', '—'], 67, 58],
+      ['Kevin Castillo', 'TI 1000000069', 'MED', 'Andrea G.', ['Sí', 'Parcial', '—', '—'], 75, 35],
+      ['Andrés Patiño', 'CC 1000000013', 'GYL', 'Carla M.', ['Sí', 'Sí', '—', '—'], 100, 92],
+      ['Isabella Pérez', 'CC 1000000047', 'BOG', 'Paula C.', ['Sí', 'Sí', '—', '—'], 100, 64],
+      ['Juan Esteban Mora', 'CC 1000000058', 'BAQ', 'Laura P.', ['Sí', 'Sí', '—', '—'], 100, 88],
+      ['Mateo Salazar', 'CC 1000000083', 'PAY-UY', 'Martín S.', ['Sí', 'Sí', '—', '—'], 100, 97],
+      ['Sofía Restrepo', 'CC 1000000055', 'CTG', 'Jorge L.', ['Parcial', 'Sí', '—', '—'], 83, 71]
+    ];
+    return {
+      cursos: C.map((n) => ({ n, on: n === 'HTML', cls: n === 'HTML' ? 'on' : '' })),
+      horarios: [
+        { n: 'Martes 6:00 p. m.', det: '38 participantes · 9 ciudades · Sesión 3 hoy', vivo: true },
+        { n: 'Jueves 6:00 p. m.', det: '41 participantes · 8 ciudades · próxima: jue 12', on: true, cls: 'on' },
+        { n: 'Sábado 9:00 a. m.', det: '35 participantes · 7 ciudades · próxima: sáb 14' },
+        { n: 'Miércoles 4:00 p. m.', det: '40 participantes · 9 ciudades · próxima: mié 11' },
+        { n: 'Martes 10:00 a. m.', det: 'Unido a Martes 6:00 p. m. el 2 nov', unido: true }
+      ],
+      sesiones: [
+        { n: 'Sesión 1', fecha: 'Jue 29 oct · 6:00–8:00 p. m.', estado: 'Terminada', cls: 'c-gr', asis: '38 de 40 asistieron', acompL: 'Acompañaron', acomp: ac(['AT', 'DA']) },
+        { n: 'Sesión 2', fecha: 'Jue 5 nov · 6:00–8:00 p. m.', estado: 'Terminada', cls: 'c-gr', asis: '35 de 41 asistieron · 1 parcial', acompL: 'Acompañó', acomp: ac(['LP']) },
+        { n: 'Sesión 3', fecha: 'Jue 12 nov · 6:00–8:00 p. m.', estado: 'Próxima', cls: 'c-out', asis: 'En 2 días', acompL: 'Sin acompañantes aún', acomp: [] },
+        { n: 'Sesión 4', fecha: 'Jue 19 nov · 6:00–8:00 p. m.', estado: 'Programada', cls: 'c-out', asis: 'Sin datos aún', acompL: 'Sin acompañantes aún', acomp: [] }
+      ],
+      rows: raw.map(([nombre, doc, ciudad, mon, s, a, h]) => ({
+        nombre, doc, ciudad, mon, s: s.map((t) => ({ t, cls: S[t] })),
+        a: { t: a + ' %', lv: lv(a) }, h: { t: h + ' %', w: Math.round(h * 0.6), bf: bf(h) }
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

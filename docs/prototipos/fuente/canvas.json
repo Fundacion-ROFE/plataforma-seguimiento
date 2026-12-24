@@ -1,0 +1,951 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-29T00:32:09Z"
+  },
+  "title": "Plataforma de Seguimiento – Prototipos",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [
+    {
+      "id": "wireframes",
+      "name": "1 · Mapa y flujos (baja fidelidad)"
+    },
+    {
+      "id": "sistema",
+      "name": "2 · Sistema de diseño"
+    },
+    {
+      "id": "alta",
+      "name": "3 · Alta fidelidad"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1840,
+      "h": 1320,
+      "title": "Mapa de navegación por rol",
+      "page": "wireframes"
+    },
+    "Matriz.dc.html": {
+      "x": 1920,
+      "y": 0,
+      "w": 1840,
+      "h": 1320,
+      "title": "Acceso por pantalla y rol",
+      "page": "wireframes"
+    },
+    "Flujo1-SesionEnVivo.dc.html": {
+      "x": 0,
+      "y": 1720,
+      "w": 3500,
+      "h": 1440,
+      "title": "Flujo 1 · Sesión en vivo (ventana angosta)",
+      "page": "wireframes"
+    },
+    "Flujo2-Posterior.dc.html": {
+      "x": 0,
+      "y": 3280,
+      "w": 2540,
+      "h": 1320,
+      "title": "Flujo 2 · Después de la sesión (celular)",
+      "page": "wireframes"
+    },
+    "Flujo3-Casos.dc.html": {
+      "x": 0,
+      "y": 4720,
+      "w": 3320,
+      "h": 1100,
+      "title": "Flujo 3 · Casos",
+      "page": "wireframes"
+    },
+    "Flujo4-CorteInicio.dc.html": {
+      "x": 0,
+      "y": 5940,
+      "w": 3320,
+      "h": 1100,
+      "title": "Flujo 4 · Corte de inicio",
+      "page": "wireframes"
+    },
+    "Flujo5-Novedad.dc.html": {
+      "x": 0,
+      "y": 7160,
+      "w": 3320,
+      "h": 1320,
+      "title": "Flujo 5 · Novedad que cambia un dato",
+      "page": "wireframes"
+    },
+    "DS-Fundamentos.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 2000,
+      "title": "Fundamentos: color, tipografía, espaciado",
+      "page": "sistema"
+    },
+    "DS-Componentes.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 2300,
+      "title": "Componentes: botones, chips, badges, formularios",
+      "page": "sistema"
+    },
+    "DS-Tabla.dc.html": {
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 1700,
+      "title": "Tabla de seguimiento",
+      "page": "sistema"
+    },
+    "DS-Estados.dc.html": {
+      "x": 4560,
+      "y": 0,
+      "w": 1440,
+      "h": 1400,
+      "title": "Estados del sistema",
+      "page": "sistema"
+    },
+    "P6-Angosta.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 440,
+      "h": 960,
+      "title": "6 · Sesión en vivo · ventana angosta (interactiva)",
+      "page": "alta",
+      "is_interactive": true
+    },
+    "P6-Computador.dc.html": {
+      "x": 520,
+      "y": 0,
+      "w": 1440,
+      "h": 1180,
+      "title": "6 · Sesión en vivo · computador",
+      "page": "alta",
+      "expand": "fill"
+    },
+    "P6-Celular.dc.html": {
+      "x": 2040,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "6 · Sesión en vivo · celular",
+      "page": "alta"
+    },
+    "P6-Estados.dc.html": {
+      "x": 0,
+      "y": 1580,
+      "w": 2488,
+      "h": 1100,
+      "title": "6 · Sesión en vivo · pasos y estados (ventana angosta)",
+      "page": "alta"
+    },
+    "DS-ModoOscuro.dc.html": {
+      "x": 6080,
+      "y": 0,
+      "w": 1440,
+      "h": 2300,
+      "title": "Modo oscuro: tokens y contraste",
+      "page": "sistema"
+    },
+    "P6-Angosta-Oscuro.dc.html": {
+      "x": 2510,
+      "y": 0,
+      "w": 440,
+      "h": 960,
+      "title": "6 · Sesión en vivo · ventana angosta · oscuro (interactiva)",
+      "page": "alta",
+      "is_interactive": true
+    },
+    "P6-Computador-Oscuro.dc.html": {
+      "x": 3030,
+      "y": 0,
+      "w": 1440,
+      "h": 1180,
+      "title": "6 · Sesión en vivo · computador · oscuro",
+      "page": "alta",
+      "expand": "fill"
+    },
+    "P6-Celular-Oscuro.dc.html": {
+      "x": 4550,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "6 · Sesión en vivo · celular · oscuro",
+      "page": "alta"
+    },
+    "P6-Estados-Oscuro.dc.html": {
+      "x": 2568,
+      "y": 1580,
+      "w": 2488,
+      "h": 1100,
+      "title": "6 · Pasos y estados · oscuro",
+      "page": "alta"
+    },
+    "P7-Celular.dc.html": {
+      "x": 0,
+      "y": 3080,
+      "w": 390,
+      "h": 844,
+      "title": "7 · Ausencias · celular (interactiva: abre la persona)",
+      "page": "alta",
+      "is_interactive": true
+    },
+    "P7-Celular-Detalle.dc.html": {
+      "x": 470,
+      "y": 3080,
+      "w": 390,
+      "h": 844,
+      "title": "7 · Comentario y evidencias · celular",
+      "page": "alta",
+      "is_interactive": true
+    },
+    "P7-Computador.dc.html": {
+      "x": 940,
+      "y": 3080,
+      "w": 1440,
+      "h": 1000,
+      "title": "7 · Seguimiento posterior · computador",
+      "page": "alta",
+      "expand": "fill"
+    },
+    "P7-Celular-Oscuro.dc.html": {
+      "x": 2460,
+      "y": 3080,
+      "w": 390,
+      "h": 844,
+      "title": "7 · Ausencias · celular · oscuro",
+      "page": "alta",
+      "is_interactive": true
+    },
+    "P7-Celular-Detalle-Oscuro.dc.html": {
+      "x": 2930,
+      "y": 3080,
+      "w": 390,
+      "h": 844,
+      "title": "7 · Comentario y evidencias · celular · oscuro",
+      "page": "alta",
+      "is_interactive": true
+    },
+    "P7-Computador-Oscuro.dc.html": {
+      "x": 3400,
+      "y": 3080,
+      "w": 1440,
+      "h": 1000,
+      "title": "7 · Seguimiento posterior · computador · oscuro",
+      "page": "alta",
+      "expand": "fill"
+    },
+    "P3-Computador.dc.html": {
+      "x": 0,
+      "y": 4580,
+      "w": 1440,
+      "h": 1040,
+      "title": "3 · Tabla general de seguimiento · computador (interactiva: plegar grupos)",
+      "page": "alta",
+      "is_interactive": true,
+      "expand": "fill"
+    },
+    "P3-Celular.dc.html": {
+      "x": 1520,
+      "y": 4580,
+      "w": 390,
+      "h": 844,
+      "title": "3 · Seguimiento · celular",
+      "page": "alta"
+    },
+    "P3-Computador-Oscuro.dc.html": {
+      "x": 1990,
+      "y": 4580,
+      "w": 1440,
+      "h": 1040,
+      "title": "3 · Tabla general · computador · oscuro (interactiva)",
+      "page": "alta",
+      "is_interactive": true,
+      "expand": "fill"
+    },
+    "P3-Celular-Oscuro.dc.html": {
+      "x": 3510,
+      "y": 4580,
+      "w": 390,
+      "h": 844,
+      "title": "3 · Seguimiento · celular · oscuro",
+      "page": "alta"
+    },
+    "P5-Computador.dc.html": {
+      "x": 0,
+      "y": 6020,
+      "w": 1440,
+      "h": 1180,
+      "title": "5 · Vista por curso y horario · coordinador · computador",
+      "page": "alta",
+      "expand": "fill"
+    },
+    "P5-Celular.dc.html": {
+      "x": 1520,
+      "y": 6020,
+      "w": 390,
+      "h": 844,
+      "title": "5 · Curso y horario · celular (monitor, solo lectura)",
+      "page": "alta"
+    },
+    "P5-Computador-Oscuro.dc.html": {
+      "x": 1990,
+      "y": 6020,
+      "w": 1440,
+      "h": 1180,
+      "title": "5 · Vista por curso y horario · coordinador · oscuro",
+      "page": "alta",
+      "expand": "fill"
+    },
+    "P5-Celular-Oscuro.dc.html": {
+      "x": 3510,
+      "y": 6020,
+      "w": 390,
+      "h": 844,
+      "title": "5 · Curso y horario · celular · oscuro",
+      "page": "alta"
+    },
+    "P5-Monitor.dc.html": {
+      "x": 0,
+      "y": 7600,
+      "w": 1440,
+      "h": 1180,
+      "title": "5 · Monitor · solo lectura · computador",
+      "page": "alta",
+      "expand": "fill"
+    },
+    "P5-SinSesion.dc.html": {
+      "x": 1520,
+      "y": 7600,
+      "w": 1440,
+      "h": 1180,
+      "title": "5 · Día sin sesión · coordinador · computador",
+      "page": "alta",
+      "expand": "fill"
+    },
+    "P5-Celular-SinSesion.dc.html": {
+      "x": 3040,
+      "y": 7600,
+      "w": 390,
+      "h": 844,
+      "title": "5 · Día sin sesión · celular",
+      "page": "alta"
+    },
+    "P5-Monitor-Oscuro.dc.html": {
+      "x": 3510,
+      "y": 7600,
+      "w": 1440,
+      "h": 1180,
+      "title": "5 · Monitor · solo lectura · oscuro",
+      "page": "alta",
+      "expand": "fill"
+    },
+    "P5-SinSesion-Oscuro.dc.html": {
+      "x": 5030,
+      "y": 7600,
+      "w": 1440,
+      "h": 1180,
+      "title": "5 · Día sin sesión · computador · oscuro",
+      "page": "alta",
+      "expand": "fill"
+    },
+    "P5-Celular-SinSesion-Oscuro.dc.html": {
+      "x": 6550,
+      "y": 7600,
+      "w": 390,
+      "h": 844,
+      "title": "5 · Día sin sesión · celular · oscuro",
+      "page": "alta"
+    },
+    "P8-Computador.dc.html": {
+      "x": 0,
+      "y": 9180,
+      "w": 1440,
+      "h": 1560,
+      "title": "8 · Ficha del participante · coordinador · computador",
+      "page": "alta",
+      "expand": "fill"
+    },
+    "P8-Celular.dc.html": {
+      "x": 1520,
+      "y": 9180,
+      "w": 390,
+      "h": 844,
+      "title": "8 · Ficha · monitor de ciudad · celular (pestañas + Más)",
+      "page": "alta"
+    },
+    "P8-Computador-Oscuro.dc.html": {
+      "x": 1990,
+      "y": 9180,
+      "w": 1440,
+      "h": 1560,
+      "title": "8 · Ficha del participante · computador · oscuro",
+      "page": "alta",
+      "expand": "fill"
+    },
+    "P8-Celular-Oscuro.dc.html": {
+      "x": 3510,
+      "y": 9180,
+      "w": 390,
+      "h": 844,
+      "title": "8 · Ficha · celular · oscuro",
+      "page": "alta"
+    },
+    "P8-MonitorSesion.dc.html": {
+      "x": 0,
+      "y": 11140,
+      "w": 440,
+      "h": 960,
+      "title": "8 · Ficha resumida · monitor de sesión · ventana angosta",
+      "page": "alta"
+    },
+    "P8-Direccion.dc.html": {
+      "x": 520,
+      "y": 11140,
+      "w": 1440,
+      "h": 1420,
+      "title": "8 · Ficha · dirección · solo lectura",
+      "page": "alta",
+      "expand": "fill"
+    },
+    "P8-Celular-Mas.dc.html": {
+      "x": 2040,
+      "y": 11140,
+      "w": 390,
+      "h": 844,
+      "title": "8 · Ficha · celular · menú Más abierto",
+      "page": "alta"
+    },
+    "P8-MonitorSesion-Oscuro.dc.html": {
+      "x": 2510,
+      "y": 11140,
+      "w": 440,
+      "h": 960,
+      "title": "8 · Ficha resumida · monitor de sesión · oscuro",
+      "page": "alta"
+    },
+    "P8-Direccion-Oscuro.dc.html": {
+      "x": 3030,
+      "y": 11140,
+      "w": 1440,
+      "h": 1420,
+      "title": "8 · Ficha · dirección · oscuro",
+      "page": "alta",
+      "expand": "fill"
+    },
+    "P8-Celular-Mas-Oscuro.dc.html": {
+      "x": 4550,
+      "y": 11140,
+      "w": 390,
+      "h": 844,
+      "title": "8 · Ficha · celular · menú Más · oscuro",
+      "page": "alta"
+    },
+    "P9-Computador.dc.html": {
+      "x": 0,
+      "y": 12960,
+      "w": 1440,
+      "h": 1120,
+      "title": "9 · Casos · coordinador · computador",
+      "page": "alta",
+      "expand": "fill"
+    },
+    "P9-Celular.dc.html": {
+      "x": 1520,
+      "y": 12960,
+      "w": 390,
+      "h": 844,
+      "title": "9 · Casos · monitor de ciudad · celular",
+      "page": "alta"
+    },
+    "P9-Computador-Oscuro.dc.html": {
+      "x": 1990,
+      "y": 12960,
+      "w": 1440,
+      "h": 1120,
+      "title": "9 · Casos · computador · oscuro",
+      "page": "alta",
+      "expand": "fill"
+    },
+    "P9-Celular-Oscuro.dc.html": {
+      "x": 3510,
+      "y": 12960,
+      "w": 390,
+      "h": 844,
+      "title": "9 · Casos · celular · oscuro",
+      "page": "alta"
+    },
+    "P4-Computador.dc.html": {
+      "x": 0,
+      "y": 14480,
+      "w": 1440,
+      "h": 1200,
+      "title": "4 · Vista por ciudad · coordinador · computador",
+      "page": "alta",
+      "expand": "fill"
+    },
+    "P4-Celular.dc.html": {
+      "x": 1520,
+      "y": 14480,
+      "w": 390,
+      "h": 844,
+      "title": "4 · Mi ciudad · monitor de ciudad · celular",
+      "page": "alta"
+    },
+    "P4-Computador-Oscuro.dc.html": {
+      "x": 1990,
+      "y": 14480,
+      "w": 1440,
+      "h": 1200,
+      "title": "4 · Vista por ciudad · computador · oscuro",
+      "page": "alta",
+      "expand": "fill"
+    },
+    "P4-Celular-Oscuro.dc.html": {
+      "x": 3510,
+      "y": 14480,
+      "w": 390,
+      "h": 844,
+      "title": "4 · Mi ciudad · celular · oscuro",
+      "page": "alta"
+    },
+    "P2-MonitorSesion.dc.html": {
+      "x": 0,
+      "y": 16080,
+      "w": 440,
+      "h": 960,
+      "title": "2 · Inicio · monitor de sesión · ventana angosta",
+      "page": "alta"
+    },
+    "P2-MonitorSesion-Oscuro.dc.html": {
+      "x": 0,
+      "y": 17580,
+      "w": 440,
+      "h": 960,
+      "title": "2 · Inicio · monitor de sesión · ventana angosta · oscuro",
+      "page": "alta"
+    },
+    "P2-MonitorCiudad.dc.html": {
+      "x": 520,
+      "y": 16080,
+      "w": 390,
+      "h": 844,
+      "title": "2 · Inicio · monitor de ciudad · celular",
+      "page": "alta"
+    },
+    "P2-MonitorCiudad-Oscuro.dc.html": {
+      "x": 520,
+      "y": 17580,
+      "w": 390,
+      "h": 844,
+      "title": "2 · Inicio · monitor de ciudad · celular · oscuro",
+      "page": "alta"
+    },
+    "P2-Coordinador.dc.html": {
+      "x": 990,
+      "y": 16080,
+      "w": 1440,
+      "h": 1100,
+      "title": "2 · Inicio · coordinador",
+      "page": "alta",
+      "expand": "fill"
+    },
+    "P2-Coordinador-Oscuro.dc.html": {
+      "x": 990,
+      "y": 17580,
+      "w": 1440,
+      "h": 1100,
+      "title": "2 · Inicio · coordinador · oscuro",
+      "page": "alta",
+      "expand": "fill"
+    },
+    "P2-Admin.dc.html": {
+      "x": 2510,
+      "y": 16080,
+      "w": 1440,
+      "h": 1060,
+      "title": "2 · Inicio · administrador de programa",
+      "page": "alta",
+      "expand": "fill"
+    },
+    "P2-Admin-Oscuro.dc.html": {
+      "x": 2510,
+      "y": 17580,
+      "w": 1440,
+      "h": 1060,
+      "title": "2 · Inicio · administrador de programa · oscuro",
+      "page": "alta",
+      "expand": "fill"
+    },
+    "P2-Superadmin.dc.html": {
+      "x": 4030,
+      "y": 16080,
+      "w": 1440,
+      "h": 1020,
+      "title": "2 · Inicio · superadministrador",
+      "page": "alta",
+      "expand": "fill"
+    },
+    "P2-Superadmin-Oscuro.dc.html": {
+      "x": 4030,
+      "y": 17580,
+      "w": 1440,
+      "h": 1020,
+      "title": "2 · Inicio · superadministrador · oscuro",
+      "page": "alta",
+      "expand": "fill"
+    },
+    "P2-Direccion.dc.html": {
+      "x": 5550,
+      "y": 16080,
+      "w": 1440,
+      "h": 1080,
+      "title": "2 · Inicio · dirección",
+      "page": "alta",
+      "expand": "fill"
+    },
+    "P2-Direccion-Oscuro.dc.html": {
+      "x": 5550,
+      "y": 17580,
+      "w": 1440,
+      "h": 1080,
+      "title": "2 · Inicio · dirección · oscuro",
+      "page": "alta",
+      "expand": "fill"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Matriz.dc.html",
+    "Flujo1-SesionEnVivo.dc.html",
+    "Flujo2-Posterior.dc.html",
+    "Flujo3-Casos.dc.html",
+    "Flujo4-CorteInicio.dc.html",
+    "Flujo5-Novedad.dc.html",
+    "DS-Fundamentos.dc.html",
+    "DS-Componentes.dc.html",
+    "DS-Tabla.dc.html",
+    "DS-Estados.dc.html",
+    "P6-Angosta.dc.html",
+    "P6-Computador.dc.html",
+    "P6-Celular.dc.html",
+    "P6-Estados.dc.html",
+    "DS-ModoOscuro.dc.html",
+    "P6-Angosta-Oscuro.dc.html",
+    "P6-Computador-Oscuro.dc.html",
+    "P6-Celular-Oscuro.dc.html",
+    "P6-Estados-Oscuro.dc.html",
+    "P7-Celular.dc.html",
+    "P7-Celular-Detalle.dc.html",
+    "P7-Computador.dc.html",
+    "P7-Celular-Oscuro.dc.html",
+    "P7-Celular-Detalle-Oscuro.dc.html",
+    "P7-Computador-Oscuro.dc.html",
+    "P3-Computador.dc.html",
+    "P3-Celular.dc.html",
+    "P3-Computador-Oscuro.dc.html",
+    "P3-Celular-Oscuro.dc.html",
+    "P5-Computador.dc.html",
+    "P5-Celular.dc.html",
+    "P5-Computador-Oscuro.dc.html",
+    "P5-Celular-Oscuro.dc.html",
+    "P5-Monitor.dc.html",
+    "P5-SinSesion.dc.html",
+    "P5-Celular-SinSesion.dc.html",
+    "P5-Monitor-Oscuro.dc.html",
+    "P5-SinSesion-Oscuro.dc.html",
+    "P5-Celular-SinSesion-Oscuro.dc.html",
+    "P8-Computador.dc.html",
+    "P8-Celular.dc.html",
+    "P8-Computador-Oscuro.dc.html",
+    "P8-Celular-Oscuro.dc.html",
+    "P8-MonitorSesion.dc.html",
+    "P8-Direccion.dc.html",
+    "P8-Celular-Mas.dc.html",
+    "P8-MonitorSesion-Oscuro.dc.html",
+    "P8-Direccion-Oscuro.dc.html",
+    "P8-Celular-Mas-Oscuro.dc.html",
+    "P9-Computador.dc.html",
+    "P9-Celular.dc.html",
+    "P9-Computador-Oscuro.dc.html",
+    "P9-Celular-Oscuro.dc.html",
+    "P4-Computador.dc.html",
+    "P4-Celular.dc.html",
+    "P4-Computador-Oscuro.dc.html",
+    "P4-Celular-Oscuro.dc.html",
+    "P2-MonitorSesion.dc.html",
+    "P2-MonitorSesion-Oscuro.dc.html",
+    "P2-MonitorCiudad.dc.html",
+    "P2-MonitorCiudad-Oscuro.dc.html",
+    "P2-Coordinador.dc.html",
+    "P2-Coordinador-Oscuro.dc.html",
+    "P2-Admin.dc.html",
+    "P2-Admin-Oscuro.dc.html",
+    "P2-Superadmin.dc.html",
+    "P2-Superadmin-Oscuro.dc.html",
+    "P2-Direccion.dc.html",
+    "P2-Direccion-Oscuro.dc.html"
+  ],
+  "notes": {
+    "t_mapa": {
+      "x": 0,
+      "y": -300,
+      "text": "Mapa de navegación por rol",
+      "kind": "title1",
+      "maxW": 3760,
+      "page": "wireframes",
+      "w": 240
+    },
+    "t_flujos": {
+      "x": 0,
+      "y": 1420,
+      "text": "Los 5 flujos clave · wireframes",
+      "kind": "title1",
+      "maxW": 3500,
+      "page": "wireframes",
+      "w": 240
+    },
+    "preguntas": {
+      "x": 3840,
+      "y": 0,
+      "w": 560,
+      "text": "Decisiones confirmadas\n\n1. Abrir o unirse a una sesión registra al monitor como acompañante.\n2. La sesión no se cierra a mano: está en vivo durante su horario y pasa a terminada sola. Zoom tardío se suma y los monitores pueden agregar o corregir después. (Reemplaza los pasos 6 y 7 del flujo 1.)\n3. Inició = Bienvenida + avance en Q10 + respondió en el primer mes (contacto de un monitor o algún formulario). Si falta una, es candidato a revocado; el admin confirma. Regla configurable.\n4. El monitor de ciudad cambia datos personales solo con novedades que resuelve coordinación.\n5. Un enlace de evidencia por sesión faltada en la semana.\n6. Candidatos a caso: cada día y con cada sincronización de Q10.\n7. El monitor de sesión ve el celular del participante, ningún otro dato personal.\n8. Asistencia parcial: conectado menos del mínimo de minutos por sesión (configurable en Administración); también debe enviar enlace de evidencia.\n9. Cada pantalla se entrega en claro y oscuro; la app sigue el modo del sistema y el usuario lo cambia desde su menú.\n10. Semáforo rojo · naranja suave · verde (crítico, en riesgo, al día). Relleno sólido = se pulsa; fondo suave con ícono y palabra = estado. \"En vivo\" va con contorno naranja y punto que late.\n11. Mover participantes y editar horarios: solo coordinador, administrador de programa y superadministrador; los monitores ven Cursos y horarios en solo lectura.\n12. Si el horario no tiene sesión hoy, se muestra la próxima sesión (día y hora) sin botón primario.\n13. Terminología: \"Ciudad\" (no \"sede\"): monitor de ciudad, Mi ciudad, filtros y resúmenes por ciudad. En Uruguay, Colonia (COL-UY) y Paysandú (PAY-UY) son ciudades.",
+      "fill": "green",
+      "size": 24,
+      "page": "wireframes"
+    },
+    "t_ds": {
+      "x": 0,
+      "y": -300,
+      "text": "Sistema de diseño · Plataforma de Seguimiento",
+      "kind": "title1",
+      "maxW": 7520,
+      "page": "sistema",
+      "w": 240
+    },
+    "t_p6": {
+      "x": 0,
+      "y": -300,
+      "text": "Pantalla 6 · Sesión en vivo",
+      "kind": "title1",
+      "maxW": 2430,
+      "page": "alta",
+      "w": 240
+    },
+    "t_p6b": {
+      "x": 0,
+      "y": 1280,
+      "text": "Pantalla 6 · pasos y estados",
+      "kind": "title1",
+      "maxW": 2488,
+      "page": "alta",
+      "w": 240
+    },
+    "t_p6o": {
+      "x": 2510,
+      "y": -300,
+      "text": "Pantalla 6 · modo oscuro",
+      "kind": "title1",
+      "maxW": 2430,
+      "page": "alta",
+      "w": 240
+    },
+    "t_p7": {
+      "x": 0,
+      "y": 2780,
+      "text": "Pantalla 7 · Seguimiento posterior",
+      "kind": "title1",
+      "maxW": 2380,
+      "page": "alta",
+      "w": 240
+    },
+    "t_p7o": {
+      "x": 2460,
+      "y": 2780,
+      "text": "Pantalla 7 · modo oscuro",
+      "kind": "title1",
+      "maxW": 2380,
+      "page": "alta",
+      "w": 240
+    },
+    "t_p3": {
+      "x": 0,
+      "y": 4280,
+      "text": "Pantalla 3 · Tabla general",
+      "kind": "title1",
+      "maxW": 1910,
+      "page": "alta",
+      "w": 240
+    },
+    "t_p3o": {
+      "x": 1990,
+      "y": 4280,
+      "text": "Pantalla 3 · modo oscuro",
+      "kind": "title1",
+      "maxW": 1910,
+      "page": "alta",
+      "w": 240
+    },
+    "t_p5": {
+      "x": 0,
+      "y": 5720,
+      "text": "Pantalla 5 · Vista por curso y horario",
+      "kind": "title1",
+      "maxW": 1910,
+      "page": "alta",
+      "w": 240
+    },
+    "t_p5o": {
+      "x": 1990,
+      "y": 5720,
+      "text": "Pantalla 5 · modo oscuro",
+      "kind": "title1",
+      "maxW": 1910,
+      "page": "alta",
+      "w": 240
+    },
+    "t_p5v": {
+      "x": 0,
+      "y": 7300,
+      "text": "Pantalla 5 · variantes: monitor y día sin sesión",
+      "kind": "title1",
+      "maxW": 3430,
+      "page": "alta",
+      "w": 240
+    },
+    "t_p5vo": {
+      "x": 3510,
+      "y": 7300,
+      "text": "Variantes · modo oscuro",
+      "kind": "title1",
+      "maxW": 3430,
+      "page": "alta",
+      "w": 240
+    },
+    "t_p8": {
+      "x": 0,
+      "y": 8880,
+      "text": "Pantalla 8 · Ficha del participante",
+      "kind": "title1",
+      "maxW": 1910,
+      "page": "alta",
+      "w": 240
+    },
+    "t_p8o": {
+      "x": 1990,
+      "y": 8880,
+      "text": "Pantalla 8 · modo oscuro",
+      "kind": "title1",
+      "maxW": 1910,
+      "page": "alta",
+      "w": 240
+    },
+    "t_p8v": {
+      "x": 0,
+      "y": 10840,
+      "text": "Pantalla 8 · variantes por rol",
+      "kind": "title1",
+      "maxW": 2430,
+      "page": "alta",
+      "w": 240
+    },
+    "t_p8vo": {
+      "x": 2510,
+      "y": 10840,
+      "text": "Variantes · modo oscuro",
+      "kind": "title1",
+      "maxW": 2430,
+      "page": "alta",
+      "w": 240
+    },
+    "t_p9": {
+      "x": 0,
+      "y": 12660,
+      "text": "Pantalla 9 · Casos",
+      "kind": "title1",
+      "maxW": 1910,
+      "page": "alta",
+      "w": 240
+    },
+    "t_p9o": {
+      "x": 1990,
+      "y": 12660,
+      "text": "Pantalla 9 · modo oscuro",
+      "kind": "title1",
+      "maxW": 1910,
+      "page": "alta",
+      "w": 240
+    },
+    "t_p4": {
+      "x": 0,
+      "y": 14180,
+      "text": "Pantalla 4 · Vista por ciudad",
+      "kind": "title1",
+      "maxW": 1910,
+      "page": "alta",
+      "w": 240
+    },
+    "t_p4o": {
+      "x": 1990,
+      "y": 14180,
+      "text": "Pantalla 4 · modo oscuro",
+      "kind": "title1",
+      "maxW": 1910,
+      "page": "alta",
+      "w": 240
+    },
+    "t_p2": {
+      "x": 0,
+      "y": 15780,
+      "text": "Pantalla 2 · Inicio por rol",
+      "kind": "title1",
+      "maxW": 6990,
+      "page": "alta",
+      "w": 240
+    },
+    "t_p2o": {
+      "x": 0,
+      "y": 17280,
+      "text": "Pantalla 2 · Inicio por rol · modo oscuro",
+      "kind": "title1",
+      "maxW": 6990,
+      "page": "alta",
+      "w": 240
+    }
+  },
+  "designSystems": [],
+  "attachments": {},
+  "noteOrder": [
+    "t_mapa",
+    "t_flujos",
+    "preguntas",
+    "t_ds",
+    "t_p6",
+    "t_p6b",
+    "t_p6o",
+    "t_p7",
+    "t_p7o",
+    "t_p3",
+    "t_p3o",
+    "t_p5",
+    "t_p5o",
+    "t_p5v",
+    "t_p5vo",
+    "t_p8",
+    "t_p8o",
+    "t_p8v",
+    "t_p8vo",
+    "t_p9",
+    "t_p9o",
+    "t_p4",
+    "t_p4o",
+    "t_p2",
+    "t_p2o"
+  ]
+}

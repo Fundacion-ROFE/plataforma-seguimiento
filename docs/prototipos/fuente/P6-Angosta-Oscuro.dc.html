@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sesión en vivo · ventana angosta · oscuro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t-claro{--canvas:#F5F5F5;--surface:#FFFFFF;--surface-2:#F7F7F7;--line:#EBEBEB;--border:#D9D9D9;--border-strong:#767676;--ink:#141414;--ink-2:#525252;--ink-3:#6B6B6B;--on-ink:#FFFFFF;--on-accent:#141414;--accent:#FF9714;--link:#A65300;--gr-bg:#EEEEEE;--aus-bg:#FFF3E3;--aus-line:#F6DDBB;--aus-border:#F0C48A;--flash:#FFE7C7;--ok-bg:#E3F4EC;--ok-ink:#0F6B4C;--md-bg:#FFF1E0;--md-ink:#8A4500;--bad-bg:#FDECEC;--bad-ink:#9B1C1C;--err:#B42318;--bar-ok:#178A5B;--bar-md:#FF9714;--bar-bad:#D64545;--scrim:rgba(0,0,0,.40);--skeleton:#EEEEEE;--focus:#FF9714;--focus-inner:#141414;color-scheme:light}
+.t-oscuro{--canvas:#0A0A0A;--surface:#141414;--surface-2:#1C1C1C;--line:#262626;--border:#2E2E2E;--border-strong:#6E6E6E;--ink:#F5F5F5;--ink-2:#B3B3B3;--ink-3:#9E9E9E;--on-ink:#0A0A0A;--on-accent:#0A0A0A;--accent:#FF9714;--link:#FF9714;--focus:#FF9714;--focus-inner:transparent;--gr-bg:#262626;--aus-bg:#2A1F12;--aus-line:#3D2C17;--aus-border:#7A5428;--flash:#3A2810;--ok-bg:#0E2A1E;--ok-ink:#6FDCA6;--md-bg:#2E1E0A;--md-ink:#FFB866;--bad-bg:#3A1517;--bad-ink:#FF9C9C;--err:#FF7B72;--bar-ok:#34C27D;--bar-md:#FF9714;--bar-bad:#F26B6B;--scrim:rgba(0,0,0,.70);--skeleton:#262626;color-scheme:dark}
+.c-ok::before,.lv-alto::before{content:"";flex:none;width:8px;height:4px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-1px) rotate(-45deg);margin:0 1px}
+.c-md::before,.lv-medio::before{content:"";flex:none;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid currentColor}
+.c-bad::before,.lv-bajo::before{content:"!";flex:none;display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;box-sizing:border-box;border:1.5px solid currentColor;border-radius:50%;font-size:9px;font-weight:800;line-height:1}
+
+@keyframes livepulse{0%,100%{opacity:1}50%{opacity:.25}}
+.live-b,.live{background:transparent;border:1.5px solid var(--accent);font-weight:700}
+.live-b,.live{color:var(--ink)}
+.live-b::before,.live::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent);animation:livepulse 2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.live-b::before,.live::before{animation:none}}
+
+.fo{border:2px solid var(--ink) !important;outline:3px solid var(--accent);outline-offset:2px}
+*{box-sizing:border-box}
+a{color:var(--link)}a:hover{color:var(--ink)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 2px var(--focus-inner)}
+.c{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 8px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;border:1.5px solid transparent}
+.c-nv{background:var(--line);color:var(--ink)}
+.c-ok{background:var(--ok-bg);color:var(--ok-ink)}
+.c-bad{background:var(--bad-bg);color:var(--bad-ink)}
+.c-dash{border:1.5px dashed var(--border-strong);color:var(--ink-2);background:var(--surface)}
+.c-out{border-color:var(--ink);color:var(--ink);background:var(--surface)}
+.c-gr{background:var(--gr-bg);color:var(--ink-2)}
+.c-md{background:var(--md-bg);color:var(--md-ink)}
+.av{width:36px;height:36px;border-radius:50%;background:var(--line);color:var(--ink);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ib{width:36px;height:36px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface);display:inline-flex;align-items:center;justify-content:center;flex:none;text-decoration:none}
+.ib:hover{border-color:var(--ink)}
+.ib-on{border-color:var(--accent);background:var(--flash)}
+.dim{opacity:.55}
+.tab{height:32px;padding:0 9px;border-radius:999px;border:1.5px solid var(--border);background:var(--surface);color:var(--ink);font-size:13px;font-weight:600;white-space:nowrap}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sec{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);background:var(--surface-2);border-bottom:1px solid var(--line)}
+.r{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);min-height:60px}
+.r.aus{background:var(--aus-bg);border-bottom-color:var(--aus-line)}
+.nm{font-size:14px;line-height:19px;font-weight:600}
+.sub{font-size:12px;line-height:16px;color:var(--ink-2)}
+.opt{height:40px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface);color:var(--ink);font-size:13px;font-weight:600}
+.opt.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.b{height:40px;border-radius:8px;padding:0 14px;font-size:14px;font-weight:600;border:1.5px solid var(--border-strong);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.bp{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.bs{background:var(--surface);color:var(--ink);border-color:var(--border-strong)}
+.ba{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.kpi{flex:1;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:0;border:1px solid var(--border);background:var(--surface)}
+.kpi b{font-family:Outfit,Inter,sans-serif;font-size:24px;line-height:30px;font-weight:600}
+.kpi span{font-size:12px;line-height:16px;color:var(--ink-2);font-weight:600}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.pulse{animation:pulse 2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.pulse{animation:none}}
+</style>
+</helmet>
+<div class="{{temaCls}}" style="width: 440px; height: 960px; background: var(--surface); font-family: Inter, system-ui, sans-serif; color: var(--ink); display: flex; flex-direction: column; overflow: hidden; position: relative">
+
+  <sc-if value="{{offline}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="background: var(--ink); color: var(--on-ink); padding: 10px 16px; font-size: 13px; line-height: 18px; display: flex; gap: 10px; align-items: flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--on-ink); flex: none; margin-top: 1px"><path d="M2 8.8a15 15 0 0 1 4-2.5M10.7 5a15 15 0 0 1 11.3 3.8M5 12.9a10 10 0 0 1 5.2-2.7M8.5 16.4a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"></path></svg><span><b>Sin conexión.</b> Reintentando… Lo que escribas se guarda y se envía al volver.</span></div>
+  </sc-if>
+
+  <div style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line)">
+    <button class="ib" aria-label="Volver a sesiones de hoy" style="border: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--ink)"><path d="M15 6l-6 6 6 6"></path></svg></button>
+    <div style="flex: 1; display: flex; flex-direction: column; min-width: 0">
+      <h1 style="margin: 0; font-family: Outfit, Inter, sans-serif; font-size: 18px; line-height: 24px; font-weight: 600">HTML · Sesión 3</h1>
+      <span class="sub">Mar 10 nov · 6:00–8:00 p. m. · termina sola a las 8:00</span>
+    </div>
+    <sc-if value="{{online}}" hint-placeholder-val="{{ true }}"><span class="c live-b" style="padding: 4px 10px">EN VIVO · 00:14</span></sc-if>
+    <sc-if value="{{offline}}" hint-placeholder-val="{{ false }}"><span class="c c-dash" style="padding: 4px 10px">EN PAUSA</span></sc-if>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--line); font-size: 12px">
+    <span class="sub">Acompañan</span>
+    <span style="display: flex"><span class="av" style="width: 24px; height: 24px; font-size: 10px; background: #6D28D9; color: #FFFFFE; border: 2px solid var(--surface)">LP</span><span class="av" style="width: 24px; height: 24px; font-size: 10px; background: #1D4ED8; color: #FFFFFE; border: 2px solid var(--surface); margin-left: -6px">TÚ</span></span>
+    <span style="font-weight: 600">Laura Peña y tú</span>
+    <span style="margin-left: auto" class="sub">{{zoomTxt}}</span>
+  </div>
+
+  <div class="{{dimCls}}" style="display: flex; gap: 8px; padding: 12px 16px">
+    <div class="kpi"><b>38</b><span>Esperados</span></div>
+    <div class="kpi"><b>{{nCon}}</b><span>Conectados</span></div>
+    <div class="kpi" style="background: var(--aus-bg); border-color: var(--aus-border)"><b>{{nAus}}</b><span>Ausentes</span></div>
+  </div>
+  <div class="{{dimCls}}" style="padding: 0 16px 10px; margin-top: -2px; font-size: 12px; line-height: 16px; color: var(--ink-2)">1 salió antes: asistencia parcial (mínimo 60 min por sesión)</div>
+
+  <div style="display: flex; gap: 5px; padding: 0 12px 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><button class="tab {{t.cls}}" onClick="{{t.go}}">{{t.label}}</button></sc-for>
+  </div>
+
+  <div style="flex: 1; overflow-y: auto; min-height: 0">
+
+    <sc-if value="{{showCams}}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid var(--line)">
+        <sc-if value="{{camsPending}}"><button class="b ba" style="height: 48px; width: 100%" onClick="{{markAll}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--on-accent)"><path d="M15 10l5-3v10l-5-3z"></path><rect x="3" y="6" width="12" height="12" rx="2"></rect></svg>Todos con cámara activa</button><span class="sub">Marca a los {{nCon}} conectados. Después señala solo las excepciones.</span></sc-if>
+        <sc-if value="{{cams}}"><div style="display: flex; align-items: center; gap: 8px; font-size: 13px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2.5" aria-hidden="true" style="stroke: var(--ok-ink)"><path d="M5 12l5 5 9-10"></path></svg><span><b>Marcadas a las 6:35 p. m.</b> · {{nOff}} excepciones. Toca "Apagada" en quien no la tenga.</span></div></sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{showAus}}" hint-placeholder-val="{{ true }}">
+      <div class="sec"><span>Ausentes · {{nAus}}</span><span style="text-transform: none; letter-spacing: 0">{{sinContacto}} sin contacto</span></div>
+      <sc-for list="{{aus}}" as="a" hint-placeholder-count="5">
+        <div class="{{dimCls}}">
+          <div class="r aus">
+            <span class="av" style="background: var(--surface); border: 1.5px solid var(--aus-border)">{{a.ini}}</span>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+              <span class="nm">{{a.nombre}}</span>
+              <span style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap"><span class="sub" style="font-weight: 600">{{a.ciudad}}</span><span class="c {{a.lastCls}}">{{a.lastTxt}}</span></span>
+            </div>
+            <a class="ib" href="{{a.tel}}" aria-label="Llamar a {{a.nombre}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.75" aria-hidden="true" style="stroke: var(--ink)"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg></a>
+            <a class="ib" href="{{a.wa}}" aria-label="Escribir por WhatsApp a {{a.nombre}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.75" aria-hidden="true" style="stroke: var(--ink)"><path d="M4 5h16v11H8l-4 4z"></path></svg></a>
+            <button class="ib {{a.btnCls}}" aria-label="Registrar contacto con {{a.nombre}}" aria-expanded="{{a.open}}" onClick="{{a.toggle}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--ink)"><path d="M12 5v14M5 12h14"></path></svg></button>
+          </div>
+          <sc-if value="{{a.open}}">
+            <div style="background: var(--aus-bg); border-bottom: 1px solid var(--aus-line); padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 10px">
+              <span class="sub">Celular: <b style="color: var(--ink)">{{a.cel}}</b></span>
+              <sc-if value="{{a.hasLog}}"><div style="background: var(--surface); border: 1px solid var(--aus-border); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 16px"><span class="sub" style="font-weight: 600">Contactos en esta sesión</span><sc-for list="{{a.log}}" as="l"><span><b>{{l.h}}</b> · {{l.who}} · {{l.type}}{{l.com}}</span></sc-for></div></sc-if>
+              <span style="font-size: 13px; font-weight: 600" id="ct-{{a.id}}">Contacto</span>
+              <div role="radiogroup" aria-labelledby="ct-{{a.id}}" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+                <sc-for list="{{a.opts}}" as="o" hint-placeholder-count="4"><button class="opt {{o.cls}}" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for>
+              </div>
+              <label for="cm-{{a.id}}" style="font-size: 13px; font-weight: 600">Comentario <span class="sub" style="font-weight: 400">(opcional)</span></label>
+              <textarea id="cm-{{a.id}}" rows="2" placeholder="Qué respondió o qué pasó" onInput="{{onDraft}}" style="font: inherit; font-size: 14px; line-height: 20px; color: var(--ink); border: 1.5px solid var(--border-strong); border-radius: 8px; padding: 8px 10px; resize: none; background: var(--surface)"></textarea>
+              <div style="display: flex; gap: 8px; justify-content: flex-end"><button class="b bs" onClick="{{a.toggle}}">Cancelar</button><button class="b bp" onClick="{{a.save}}">Guardar</button></div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+    </sc-if>
+
+    <sc-if value="{{showSal}}" hint-placeholder-val="{{ true }}">
+      <div class="sec"><span>Salieron · 1</span><span style="text-transform: none; letter-spacing: 0">Mínimo 60 min</span></div>
+      <div class="r {{dimCls}}">
+        <span class="av">KC</span>
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span class="nm">Kevin Castillo</span><span style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap"><span class="sub"><b>MED</b> · salió 6:20</span><span class="c c-md">Asistencia parcial · 19 de 60 min</span></span></div>
+        <a class="ib" href="tel:+573000000069" aria-label="Llamar a Kevin Castillo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.75" aria-hidden="true" style="stroke: var(--ink)"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg></a>
+        <a class="ib" href="https://wa.me/573000000069" aria-label="Escribir por WhatsApp a Kevin Castillo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.75" aria-hidden="true" style="stroke: var(--ink)"><path d="M4 5h16v11H8l-4 4z"></path></svg></a>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{showCon}}" hint-placeholder-val="{{ true }}">
+      <div class="sec"><span>Conectados · {{nCon}}</span><span style="text-transform: none; letter-spacing: 0">{{conHint}}</span></div>
+      <sc-for list="{{con}}" as="c" hint-placeholder-count="6">
+        <div class="r {{dimCls}}">
+          <span class="av">{{c.ini}}</span>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span class="nm">{{c.nombre}}</span><span class="sub"><b>{{c.ciudad}}</b> · desde {{c.desde}}</span></div>
+          <sc-if value="{{c.showCamBtns}}">
+            <span style="display: flex; gap: 4px"><button class="opt {{c.onCls}}" style="height: 32px; padding: 0 8px; font-size: 12px" aria-pressed="{{c.on}}" onClick="{{c.setOn}}">Activa</button><button class="opt {{c.offCls}}" style="height: 32px; padding: 0 8px; font-size: 12px" aria-pressed="{{c.off}}" onClick="{{c.setOff}}">Apagada</button></span>
+          </sc-if>
+          <sc-if value="{{c.showChip}}"><span class="c {{c.chipCls}}">{{c.chip}}</span></sc-if>
+        </div>
+      </sc-for>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{toast}}">
+    <div role="status" style="position: absolute; left: 16px; right: 16px; bottom: 84px; background: var(--ink); color: var(--on-ink); border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 18px; display: flex; align-items: center; gap: 10px; box-shadow: 0 4px 12px rgba(0,0,0,.2)"><span>{{toastTxt}}</span><button onClick="{{hideToast}}" aria-label="Cerrar aviso" style="margin-left: auto; background: transparent; border: 0; color: var(--on-ink); font-size: 16px; width: 28px; height: 28px">✕</button></div>
+  </sc-if>
+
+  <div style="border-top: 1px solid var(--border); padding: 12px 16px; display: flex; gap: 8px; align-items: center; background: var(--surface)">
+    <sc-if value="{{camsPending}}"><button class="b ba" style="flex: 1" onClick="{{markAll}}">Todos con cámara activa</button></sc-if>
+    <sc-if value="{{cams}}"><button class="b bs" style="flex: 1; border-color: var(--border)" onClick="{{goCams}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.5" aria-hidden="true" style="stroke: var(--ok-ink)"><path d="M5 12l5 5 9-10"></path></svg>Cámaras · {{nOff}} excepciones</button></sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tema":{"editor":"enum","options":["claro","oscuro"],"default":"oscuro"},"sinConexion":{"editor":"boolean","default":false},"$preview":{"width":440,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() { const v = this._vals() || {}; v.temaCls = 't-' + (this.props.tema ?? 'oscuro'); return v; }
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'todos', open: null, pick: null, draft: '', log: {}, cams: false, off: { con8: true }, entered: false, toast: 'Entró Sofía Restrepo (CTG) · 6:14 p. m.' };
+  }
+  _vals() {
+    const s = this.state;
+    const offline = !!(this.props.sinConexion ?? false);
+    const AUS = [
+      { id: 'a1', ini: 'VR', nombre: 'Valentina Ríos', ciudad: 'BOG', cel: '+57 300 000 0031', log: [] },
+      { id: 'a2', ini: 'SO', nombre: 'Samuel Ortiz', ciudad: 'CTG', cel: '+57 300 000 0012', log: [{ h: '6:08', who: 'Laura P.', type: 'No respondió', com: '' }] },
+      { id: 'a3', ini: 'MG', nombre: 'Mariana Gómez', ciudad: 'PAN', cel: '+507 6000 0018', log: [] },
+      { id: 'a4', ini: 'DS', nombre: 'Daniela Suárez', ciudad: 'QTO', cel: '+593 99 000 0024', log: [] },
+      { id: 'a5', ini: 'NV', nombre: 'Nicolás Vargas', ciudad: 'PAY-UY', cel: '+598 99 000 027', log: [{ h: '6:05', who: 'Laura P.', type: 'Mensaje', com: '' }] },
+      { id: 'a6', ini: 'TR', nombre: 'Tomás Rincón', ciudad: 'CAL', cel: '+57 300 000 0039', log: [] },
+      { id: 'a7', ini: 'SM', nombre: 'Sara Muñoz', ciudad: 'BAQ', cel: '+57 300 000 0094', log: [{ h: '6:10', who: 'Laura P.', type: 'Respondió', com: ' · "problemas de internet"' }] }
+    ];
+    const CON = [
+      ['con1', 'SR', 'Sofía Restrepo', 'CTG', '6:14'], ['con2', 'JM', 'Juan Esteban Mora', 'BAQ', '5:58'], ['con3', 'CH', 'Camila Herrera', 'MED', '6:01'],
+      ['con4', 'VA', 'Valeria Arango', 'MED', '6:01'], ['con5', 'AP', 'Andrés Patiño', 'GYL', '6:02'], ['con6', 'IP', 'Isabella Pérez', 'BOG', '6:03'],
+      ['con7', 'MS', 'Mateo Salazar', 'COL-UY', '6:03'], ['con8', 'LR', 'Luisa Fernanda Rey', 'GYL', '6:04'], ['con9', 'GA', 'Gabriel Acosta', 'PAN', '6:04'],
+      ['con10', 'EV', 'Emilia Valencia', 'BOG', '6:05'], ['con11', 'DL', 'David León', 'QTO', '6:06'], ['con12', 'AN', 'Antonella Núñez', 'PAY-UY', '6:07']
+    ];
+    const OPTS = ['Llamada', 'Mensaje', 'Respondió', 'No respondió'];
+    const lvl = (t) => t === 'Respondió' ? 'c-ok' : t === 'No respondió' ? 'c-bad' : 'c-nv';
+    const aus = AUS.map((a) => {
+      const log = a.log.concat(s.log[a.id] || []);
+      const last = log[log.length - 1];
+      const open = s.open === a.id;
+      return Object.assign({}, a, {
+        log, hasLog: log.length > 0, open,
+        lastTxt: last ? last.type + ' · ' + last.h : 'Sin contacto', lastCls: last ? lvl(last.type) : 'c-dash',
+        tel: 'tel:' + a.cel.replace(/\s/g, ''), wa: 'https://wa.me/' + a.cel.replace(/[^0-9]/g, ''),
+        btnCls: open ? 'ib-on' : '',
+        toggle: () => this.setState({ open: open ? null : a.id, pick: null, draft: '' }),
+        opts: OPTS.map((o) => ({ label: o, on: s.pick === o && open, cls: s.pick === o && open ? 'on' : '', pick: () => this.setState({ pick: o }) })),
+        save: () => {
+          if (!s.pick) return;
+          const entry = { h: '6:21', who: 'Tú', type: s.pick, com: s.draft ? ' · "' + s.draft + '"' : '' };
+          const nl = Object.assign({}, s.log); nl[a.id] = (nl[a.id] || []).concat([entry]);
+          this.setState({ log: nl, open: null, pick: null, draft: '', toast: 'Contacto guardado · ' + a.nombre + (offline ? ' · pendiente de enviar' : '') });
+        }
+      });
+    });
+    const nOff = Object.keys(s.off).filter((k) => s.off[k]).length;
+    const showCamsTab = s.tab === 'camaras';
+    const con = CON.map(([id, ini, nombre, ciudad, desde]) => {
+      const off = !!s.off[id];
+      return {
+        id, ini, nombre, ciudad, desde, off, on: !off,
+        showCamBtns: showCamsTab && s.cams, showChip: !(showCamsTab && s.cams),
+        chip: s.cams ? (off ? 'Cámara apagada' : 'Cámara activa') : 'Conectado',
+        chipCls: s.cams ? (off ? 'c-out' : 'c-nv') : 'c-gr',
+        onCls: off ? '' : 'on', offCls: off ? 'on' : '',
+        setOn: () => { const o = Object.assign({}, s.off); o[id] = false; this.setState({ off: o }); },
+        setOff: () => { const o = Object.assign({}, s.off); o[id] = true; this.setState({ off: o }); }
+      };
+    });
+    const sinContacto = aus.filter((a) => !a.hasLog).length;
+    const tabsDef = [['todos', 'Todos'], ['aus', 'Ausentes ' + aus.length], ['sal', 'Salieron 1'], ['con', 'Conectados 30'], ['camaras', 'Cámaras']];
+    return {
+      offline, online: !offline,
+      zoomTxt: offline ? 'Datos de las 6:41 p. m.' : 'Zoom · hace 3 s',
+      dimCls: offline ? 'dim' : '',
+      nCon: 30, nAus: aus.length, nOff, sinContacto,
+      tabs: tabsDef.map(([k, l]) => ({ label: l, cls: s.tab === k ? 'on' : '', go: () => this.setState({ tab: k }) })),
+      showAus: s.tab === 'todos' || s.tab === 'aus',
+      showCon: s.tab === 'todos' || s.tab === 'con' || s.tab === 'camaras',
+      showSal: s.tab === 'todos' || s.tab === 'sal',
+      showCams: showCamsTab,
+      conHint: showCamsTab ? (s.cams ? nOff + ' con cámara apagada' : 'Sin marcar') : 'Mostrando 12',
+      aus, con, cams: s.cams, camsPending: !s.cams,
+      markAll: () => this.setState({ cams: true, tab: 'camaras', toast: 'Cámaras marcadas como activas · 30 conectados' }),
+      goCams: () => this.setState({ tab: 'camaras' }),
+      onDraft: (e) => this.setState({ draft: e.target.value }),
+      toast: !!s.toast, toastTxt: s.toast, hideToast: () => this.setState({ toast: '' })
+    };
+  }
+}
+</script>
+</body>
+</html>

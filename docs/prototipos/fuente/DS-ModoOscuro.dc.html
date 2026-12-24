@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sistema de diseño · Modo oscuro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.s-ok::before,.c-ok::before,.lv-alto::before{content:"";flex:none;width:8px;height:4px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-1px) rotate(-45deg);margin:0 1px}
+.s-md::before,.c-md::before,.lv-medio::before{content:"";flex:none;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid currentColor}
+.s-bad::before,.c-bad::before,.lv-bajo::before{content:"!";flex:none;display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;box-sizing:border-box;border:1.5px solid currentColor;border-radius:50%;font-size:9px;font-weight:800;line-height:1}
+
+*{box-sizing:border-box}
+a{color:#FF9714}a:hover{color:#F5F5F5}
+.sec{background:#141414;border:1px solid #2E2E2E;border-radius:16px;padding:28px 32px;display:flex;flex-direction:column;gap:18px}
+.h2{font-family:Outfit,Inter,sans-serif;font-size:24px;line-height:32px;font-weight:600;margin:0;color:#F5F5F5}
+.lead{font-size:14px;line-height:20px;color:#B3B3B3;margin:0}
+.ey{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#B3B3B3;margin:0}
+.tr{display:grid;grid-template-columns:200px 110px 34px 110px 34px minmax(0,1fr) 150px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #262626;font-size:13px;line-height:18px}
+.th{font-size:12px;font-weight:600;color:#B3B3B3}
+.sw{width:30px;height:30px;border-radius:8px;border:1px solid #2E2E2E}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.ok{color:#6FDCA6;font-weight:600}
+.c{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;border:1.5px solid transparent}
+.bar{height:8px;border-radius:4px;background:#262626;overflow:hidden;width:140px}
+.bar > span{display:block;height:100%;border-radius:4px}
+.b{font:inherit;height:36px;border-radius:8px;padding:0 14px;font-size:14px;font-weight:600;border:1.5px solid #F5F5F5;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.mi{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;font-size:14px}
+</style>
+</helmet>
+<div style="width: 1440px; height: 2300px; padding: 64px; background: #0A0A0A; font-family: Inter, system-ui, sans-serif; color: #F5F5F5; display: flex; flex-direction: column; gap: 24px">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 32px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <p class="ey">Sistema de diseño</p>
+      <h1 style="margin: 0; font-family: Outfit, Inter, sans-serif; font-size: 40px; line-height: 48px; font-weight: 600">Modo oscuro</h1>
+      <p class="lead" style="max-width: 860px">Fondo negro y superficies en grises neutros, sin tinte azul; bordes sutiles separan los niveles. El azul #00105E no se usa ni como fondo ni como texto: la marca la lleva el naranja #FF9714, que también es el color de los botones, la selección, el foco y los enlaces. Mismos tokens que el modo claro con otro valor: cada pantalla se diseña una vez y se entrega en claro y oscuro. Todos los pares cumplen WCAG 2.1 AA; los valores se midieron.</p>
+    </div>
+    <div style="background: #141414; border: 1px solid #2E2E2E; border-radius: 12px; padding: 8px; width: 280px; box-shadow: 0 12px 32px rgba(0,0,0,.5)">
+      <div style="padding: 8px 12px 10px; border-bottom: 1px solid #262626; font-size: 13px"><b>Diana Acosta</b><br><span style="color: #B3B3B3">Monitora · Bogotá</span></div>
+      <p class="ey" style="padding: 10px 12px 4px">Apariencia</p>
+      <div role="radiogroup" aria-label="Apariencia" style="display: flex; flex-direction: column">
+        <div class="mi" role="radio" aria-checked="true" style="background: #262626"><span style="width: 16px; height: 16px; border-radius: 50%; border: 2px solid #FF9714; box-shadow: inset 0 0 0 3px #262626; background: #FF9714"></span>Como el sistema <span style="margin-left: auto; color: #B3B3B3; font-size: 12px">por defecto</span></div>
+        <div class="mi" role="radio" aria-checked="false"><span style="width: 16px; height: 16px; border-radius: 50%; border: 2px solid #6E6E6E"></span>Claro</div>
+        <div class="mi" role="radio" aria-checked="false"><span style="width: 16px; height: 16px; border-radius: 50%; border: 2px solid #6E6E6E"></span>Oscuro</div>
+      </div>
+      <div style="border-top: 1px solid #262626; margin-top: 6px; padding: 10px 12px; font-size: 14px">Cerrar sesión de la cuenta</div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div style="display: flex; flex-direction: column; gap: 4px"><h2 class="h2">Tokens y contraste</h2><p class="lead">Contraste medido sobre la superficie gris oscuro salvo que la fila diga otra. Los divisores (border) son decorativos; los bordes de controles usan border-strong (≥ 3:1).</p></div>
+    <div>
+      <div class="tr th"><span>Token</span><span>Claro</span><span></span><span>Oscuro</span><span></span><span>Uso</span><span>Contraste oscuro</span></div>
+      <sc-for list="{{tok}}" as="t" hint-placeholder-count="20">
+        <div class="tr"><span class="mono" style="color: #F5F5F5">{{t.n}}</span><span class="mono" style="color: #B3B3B3">{{t.c}}</span><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="0.5" y="0.5" width="29" height="29" rx="8" fill="{{t.cs}}" stroke="#2E2E2E"></rect></svg><span class="mono" style="color: #B3B3B3">{{t.o}}</span><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="0.5" y="0.5" width="29" height="29" rx="8" fill="{{t.os}}" stroke="#2E2E2E"></rect></svg><span style="color: #B3B3B3">{{t.u}}</span><span class="ok">{{t.r}}</span></div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px">
+    <div class="sec">
+      <h2 class="h2">Naranja y semáforo sobre negro</h2>
+      <p class="lead">El naranja #FF9714 no cambia: sobre la superficie gris llega a 8,5:1 como texto, y el texto negro sobre los botones naranjas llega a 9,1:1. "En vivo" va con contorno naranja y punto que late. Semáforo rojo, naranja y verde: chips de fondo suave con ícono y palabra, barras más luminosas; "en riesgo" en naranja suave, nunca sólido.</p>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
+        <span class="c" style="border: 1.5px solid #FF9714; color: #F5F5F5; font-weight: 700"><span style="width: 8px; height: 8px; border-radius: 50%; background: #FF9714"></span>EN VIVO · 00:14</span>
+        <span class="c" style="border: 1.5px dashed #8C8C8C; color: #B3B3B3">EN PAUSA</span>
+        <span class="c" style="background: #262626; color: #B3B3B3">Terminada</span>
+        <span style="color: #FF9714; font-weight: 600; font-size: 14px">Texto naranja 8,5:1</span>
+        <a href="#" style="font-size: 14px; font-weight: 600">Enlace #FF9714 · 8,5:1</a>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; gap: 12px"><span class="c s-bad" style="background: #3A1517; color: #FF9C9C; width: 160px">Crítico · 0–30 %</span><div class="bar"><span style="width: 22%; background: #F26B6B"></span></div><span class="mono" style="color: #B3B3B3">chip 8,1:1 · barra 6,2:1</span></div>
+        <div style="display: flex; align-items: center; gap: 12px"><span class="c s-md" style="background: #2E1E0A; color: #FFB866; width: 160px">En riesgo · 31–89 %</span><div class="bar"><span style="width: 58%; background: #FF9714"></span></div><span class="mono" style="color: #B3B3B3">chip 9,4:1 · barra #FF9714 8,5:1</span></div>
+        <div style="display: flex; align-items: center; gap: 12px"><span class="c s-ok" style="background: #0E2A1E; color: #6FDCA6; width: 160px">Al día · 90–100 %</span><div class="bar"><span style="width: 94%; background: #34C27D"></span></div><span class="mono" style="color: #B3B3B3">chip 9,1:1 · barra 8,0:1</span></div>
+        <div style="display: flex; align-items: center; gap: 12px"><span style="display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 8px; background: #FF9714; color: #0A0A0A; font-size: 13px; font-weight: 600">Abrir sesión</span><span class="c s-md" style="background: #2E1E0A; color: #FFB866">Asistencia parcial</span><span class="mono" style="color: #B3B3B3">sólido se pulsa · suave informa</span></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2 class="h2">Chips de estado</h2>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap"><span class="c" style="border-color: #F5F5F5; color: #F5F5F5">Seleccionado</span><span class="c" style="background: #262626; color: #F5F5F5"><span style="width: 8px; height: 8px; border-radius: 50%; background: #F5F5F5"></span>Activo</span><span class="c" style="border: 1.5px dashed #8C8C8C; color: #B3B3B3; text-decoration: line-through">Revocado</span><span class="c" style="background: #262626; color: #B3B3B3">Retirado</span><span class="c" style="background: #F5F5F5; color: #0A0A0A">✓ Egresado</span></div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap"><span class="c s-bad" style="background: #3A1517; color: #FF9C9C">Crítico</span><span class="c s-md" style="background: #2E1E0A; color: #FFB866">Recuperable</span><span class="c" style="border: 1.5px dashed #F5F5F5; color: #F5F5F5">Automático</span><span class="c" style="border: 1.5px solid #F5F5F5; background: #1C1C1C; color: #F5F5F5">Manual</span></div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap"><span class="c" style="background: #262626; color: #F5F5F5">Llamada</span><span class="c" style="background: #262626; color: #F5F5F5">Mensaje</span><span class="c s-ok" style="background: #0E2A1E; color: #6FDCA6">Respondió</span><span class="c s-bad" style="background: #3A1517; color: #FF9C9C">No respondió</span><span class="c" style="border: 1.5px dashed #8C8C8C; color: #B3B3B3">Sin contacto</span></div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap"><span class="c" style="border-color: #F5F5F5; color: #F5F5F5">No iniciada</span><span class="c" style="background: #262626; color: #F5F5F5">En proceso</span><span class="c s-ok" style="background: #0E2A1E; color: #6FDCA6">Resuelta</span><span class="c s-md" style="background: #2E1E0A; color: #FFB866">Falta algo</span><span class="c s-bad" style="background: #3A1517; color: #FF9C9C">No resuelta</span></div>
+      </div>
+      <h2 class="h2" style="font-size: 20px; line-height: 28px; margin-top: 6px">Botones</h2>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap">
+        <button class="b" style="background: #FF9714; border-color: #FF9714; color: #0A0A0A">Guardar</button>
+        <button class="b" style="background: transparent; border-color: #FF9714; color: #F5F5F5">Ver resumen</button>
+        <button class="b" style="background: transparent; border-color: #6E6E6E; color: #F5F5F5; outline: 3px solid #FF9714; outline-offset: 2px">Exportar · foco</button>
+        <button class="b" style="background: transparent; border-color: #FF7B72; color: #FF7B72">Rechazar retiro</button>
+        <button class="b" style="background: #262626; border-color: #262626; color: #9E9E9E" disabled>Deshabilitado</button>
+      </div>
+      <p class="lead">Primario naranja con texto negro (9,1:1). Secundario con borde naranja o gris y texto casi blanco. El foco es un anillo naranja de 3 px (8,5:1 sobre la superficie).</p>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2 class="h2">Avisos, filas y presencia</h2>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div style="background: #F5F5F5; color: #0A0A0A; border-radius: 10px; padding: 10px 14px; font-size: 13px; line-height: 18px"><b>Sin conexión.</b> Reintentando… (banner invertido, 18:1)</div>
+        <div style="background: #F5F5F5; color: #0A0A0A; border-radius: 10px; padding: 10px 14px; font-size: 14px">✓ Contacto guardado <span style="float: right; text-decoration: underline">Deshacer</span></div>
+        <div style="background: #4A1714; color: #FFD7D2; border: 1.5px solid #FF7B72; border-radius: 10px; padding: 10px 14px; font-size: 14px">No se pudo guardar · <b style="text-decoration: underline">Reintentar</b></div>
+        <div style="background: #2E1E0A; color: #FFB866; border-radius: 10px; padding: 10px 14px; font-size: 14px">2 ausentes sin contacto</div>
+      </div>
+      <div style="display: flex; flex-direction: column; border: 1px solid #2E2E2E; border-radius: 12px; overflow: hidden">
+        <div style="background: #1C1C1C; padding: 8px 14px; font-size: 12px; font-weight: 600; color: #B3B3B3; text-transform: uppercase; letter-spacing: .04em">Ausentes · 7</div>
+        <div style="background: #2A1F12; padding: 12px 14px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #3D2C17"><span style="width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid #7A5428; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">VR</span><div style="flex: 1"><b style="font-size: 14px">Valentina Ríos</b><br><span style="font-size: 12px; color: #B3B3B3">BOG</span></div><span class="c" style="border: 1.5px dashed #8C8C8C; color: #B3B3B3">Sin contacto</span></div>
+        <div style="background: #3A2810; padding: 12px 14px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #262626"><span style="width: 32px; height: 32px; border-radius: 50%; background: #262626; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">SR</span><div style="flex: 1"><b style="font-size: 14px">Sofía Restrepo</b><br><span style="font-size: 12px; color: #B3B3B3">CTG · cambio en vivo</span></div><span class="c s-ok" style="background: #0E2A1E; color: #6FDCA6">Entró 6:14</span></div>
+        <div style="background: #141414; padding: 12px 14px; display: flex; align-items: center; gap: 10px"><span style="width: 32px; height: 32px; border-radius: 50%; background: #262626; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">JM</span><div style="flex: 1"><b style="font-size: 14px">Juan Esteban Mora</b><br><span style="font-size: 12px; color: #B3B3B3">BAQ</span></div><span class="c" style="background: #262626; color: #F5F5F5">Conectado</span></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px; font-size: 13px; line-height: 18px">
+        <span style="color: #B3B3B3">Avatares de presencia: mismos colores con texto blanco (≥ 5,3:1). El borde de la celda que alguien edita usa su tono claro (≥ 6,9:1 sobre la superficie), con texto negro en la etiqueta.</span>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap"><span class="c" style="background: #B69CFF; color: #0A0A0A">#B69CFF</span><span class="c" style="background: #4FD1E8; color: #0A0A0A">#4FD1E8</span><span class="c" style="background: #F472B6; color: #0A0A0A">#F472B6</span><span class="c" style="background: #A3D65C; color: #0A0A0A">#A3D65C</span><span class="c" style="background: #7FA6FF; color: #0A0A0A">#7FA6FF</span><span class="c" style="background: #F59E6B; color: #0A0A0A">#F59E6B</span></div>
+        <div style="position: relative; height: 36px; border: 2px solid #4FD1E8; border-radius: 4px; display: flex; align-items: center; padding: 0 10px; margin-top: 18px; width: 280px">Respondió por WhatsApp…<span style="position: absolute; top: -20px; right: -2px; background: #4FD1E8; color: #0A0A0A; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px 4px 0 0">Paula C. edita</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const hx = (v, d) => /^#/.test(v) ? v : d;
+    const t = (n, c, o, u, r) => ({ n, c, o, u, r, cs: hx(c, '#141414'), os: hx(o, '#000000') });
+    return { tok: [
+      t('canvas', '#F5F5F5', '#0A0A0A', 'Fondo de la página', 'texto 18,2:1'),
+      t('surface', '#FFFFFF', '#141414', 'Tarjetas, tablas, paneles', 'texto 16,9:1'),
+      t('surface-2', '#F7F7F7', '#1C1C1C', 'Encabezados de tabla y sección', 'texto 15,6:1'),
+      t('line', '#EBEBEB', '#262626', 'Divisores de fila, chip neutro', 'texto en chip 13,9:1'),
+      t('border', '#D9D9D9', '#2E2E2E', 'Bordes de tarjeta (decorativo)', '—'),
+      t('border-strong', '#767676', '#6E6E6E', 'Bordes de campos y casillas', '3,6:1 (≥ 3:1)'),
+      t('ink', '#141414', '#F5F5F5', 'Texto principal, íconos', '16,9:1'),
+      t('ink-2', '#525252', '#B3B3B3', 'Texto secundario', '8,8:1'),
+      t('ink-3', '#6B6B6B', '#9E9E9E', 'Marcadores de posición', '6,9:1'),
+      t('action', '#FF9714', '#FF9714', 'Botón primario, selección, foco, interruptores, en vivo', 'oscuro 8,5:1 · claro con borde interior'),
+      t('on-action', '#141414', '#0A0A0A', 'Texto sobre naranja', '8,5:1 · 9,1:1'),
+      t('link', '#A65300', '#FF9714', 'Enlaces en texto', '5,4:1 · 8,5:1'),
+      t('aus-bg', '#FFF3E3', '#2A1F12', 'Fila de ausente', 'texto 14,8:1'),
+      t('flash', '#FFE7C7', '#3A2810', 'Cambio en vivo (3 s)', 'texto 12,9:1'),
+      t('ok-bg / ok-ink', '#E3F4EC', '#0E2A1E', 'Al día, respondió, resuelto · texto #6FDCA6', '9,1:1'),
+      t('md-bg / md-ink', '#FFF1E0', '#2E1E0A', 'En riesgo, parcial, atención · naranja suave, texto #FFB866', '9,4:1'),
+      t('bad-bg / bad-ink', '#FDECEC', '#3A1517', 'Crítico, no respondió · texto #FF9C9C', '8,1:1'),
+      t('err', '#B42318', '#FF7B72', 'Errores de campo y guardado', '7,3:1'),
+      t('gr-bg', '#EEEEEE', '#262626', 'Chip gris (retirado, terminada)', 'texto 7,2:1'),
+      t('scrim', 'negro 40 %', 'negro 70 %', 'Fondo de modales y hojas', '—')
+    ] };
+  }
+}
+</script>
+</body>
+</html>

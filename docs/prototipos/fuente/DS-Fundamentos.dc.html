@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sistema de diseño · Fundamentos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.s-ok::before,.c-ok::before,.lv-alto::before{content:"";flex:none;width:8px;height:4px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-1px) rotate(-45deg);margin:0 1px}
+.s-md::before,.c-md::before,.lv-medio::before{content:"";flex:none;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid currentColor}
+.s-bad::before,.c-bad::before,.lv-bajo::before{content:"!";flex:none;display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;box-sizing:border-box;border:1.5px solid currentColor;border-radius:50%;font-size:9px;font-weight:800;line-height:1}
+
+*{box-sizing:border-box}
+a{color:#A65300}a:hover{color:#141414}
+.sec{background:#fff;border:1px solid #D9D9D9;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:20px}
+.h2{font-family:Outfit,Inter,sans-serif;font-size:24px;line-height:32px;font-weight:600;margin:0}
+.lead{font-size:14px;line-height:20px;color:#525252;margin:0;max-width:880px}
+.ey{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#525252;margin:0}
+.sw{display:flex;flex-direction:column;border:1px solid #D9D9D9;border-radius:12px;overflow:hidden;background:#fff}
+.sw .c{height:72px;display:flex;align-items:flex-end;padding:8px 10px;font-size:12px;font-weight:600}
+.sw .t{padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:12px;line-height:16px;color:#525252}
+.sw .t b{font-size:13px;color:#141414}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap}
+.bar{height:8px;border-radius:4px;background:#EBEBEB;overflow:hidden;width:100%}
+.bar > span{display:block;height:100%;border-radius:4px}
+.tk{display:grid;grid-template-columns:200px 1fr 220px;gap:16px;align-items:baseline;padding:12px 0;border-bottom:1px solid #EBEBEB}
+</style>
+</helmet>
+<div style="width: 1440px; height: 2000px; padding: 64px; background: #F5F5F5; font-family: Inter, system-ui, sans-serif; color: #141414; display: flex; flex-direction: column; gap: 24px">
+
+  <div style="display: flex; align-items: center; gap: 28px">
+    <img src="/_blob/c8ea0e2e4b94dc71d45599c068dc3b82" alt="Logo Jóvenes creaTIvos" style="width: 120px; height: auto">
+    <div style="display: flex; flex-direction: column; gap: 6px; flex: 1">
+      <p class="ey">Plataforma de Seguimiento · Fundación ROFÉ · v1</p>
+      <h1 style="margin: 0; font-family: Outfit, Inter, sans-serif; font-size: 40px; line-height: 48px; font-weight: 600">Fundamentos</h1>
+      <p class="lead">Texto neutro para leer, naranja #FF9714 para actuar y para lo que está en vivo; el azul #00105E queda para la marca: logo, gráficas y detalles. Cada color tiene un solo significado en toda la app y siempre va con texto o forma.</p>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+    <div class="sec" style="padding: 20px; gap: 6px"><b>Texto neutro</b><span class="lead">Títulos, párrafos, tablas y formularios en negro y grises. El color no se usa para leer.</span></div>
+    <div class="sec" style="padding: 20px; gap: 6px"><b>Naranja para actuar</b><span class="lead">Botón primario, selección, foco, interruptores y en vivo. Como texto, solo en su tono oscuro.</span></div>
+    <div class="sec" style="padding: 20px; gap: 6px"><b>Sólido se pulsa</b><span class="lead">Relleno sólido solo en lo que se pulsa; los estados van en fondo suave con ícono y palabra.</span></div>
+    <div class="sec" style="padding: 20px; gap: 6px"><b>Denso y cómodo</b><span class="lead">Tablas compactas en computador; objetivos de 44 px en celular.</span></div>
+  </div>
+
+  <div class="sec">
+    <div style="display: flex; flex-direction: column; gap: 6px"><h2 class="h2">Color de marca y texto</h2><p class="lead">Contraste medido sobre blanco. Naranja 500 no pasa como texto (2,2:1): es el color de acción: fondo de botones y selección con texto negro (8,5:1); para enlaces en texto se usa el tono 700.</p></div>
+    <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px">
+      <div class="sw"><div class="c" style="background: #000A3D; color: #fff">950</div><div class="t"><b>navy-950</b><span class="mono">#000A3D</span><span>Gráficas: tono oscuro</span></div></div>
+      <div class="sw"><div class="c" style="background: #00105E; color: #fff">900 · 17:1</div><div class="t"><b>navy-900 · marca</b><span class="mono">#00105E</span><span>Logo, gráficas, detalles. Nunca texto</span></div></div>
+      <div class="sw"><div class="c" style="background: #3A4785; color: #fff">600 · 8,7:1</div><div class="t"><b>navy-600</b><span class="mono">#3A4785</span><span>Serie 2 de gráficas</span></div></div>
+      <div class="sw"><div class="c" style="background: #A3AACF">300</div><div class="t"><b>navy-300</b><span class="mono">#A3AACF</span><span>Serie 3 de gráficas</span></div></div>
+      <div class="sw"><div class="c" style="background: #E8EAF4">100</div><div class="t"><b>navy-100</b><span class="mono">#E8EAF4</span><span>Fondo de gráficas</span></div></div>
+      <div class="sw"><div class="c" style="background: #F4F5FA; border-bottom: 1px solid #E8EAF4">50</div><div class="t"><b>navy-50</b><span class="mono">#F4F5FA</span><span>Ilustraciones</span></div></div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px">
+      <div class="sw"><div class="c" style="background: #FF9714; color: #141414">500 · negro 8,5:1</div><div class="t"><b>orange-500 · marca</b><span class="mono">#FF9714</span><span>Acción principal: primario, selección, foco, en vivo</span></div></div>
+      <div class="sw"><div class="c" style="background: #A65300; color: #fff">700 · 5,4:1</div><div class="t"><b>orange-700</b><span class="mono">#A65300</span><span>Enlaces y texto naranja</span></div></div>
+      <div class="sw"><div class="c" style="background: #F6C486">200</div><div class="t"><b>orange-200 · crema</b><span class="mono">#F6C486</span><span>Serie 4 de gráficas</span></div></div>
+      <div class="sw"><div class="c" style="background: #FFE7C7">100</div><div class="t"><b>orange-100</b><span class="mono">#FFE7C7</span><span>Cambio en vivo (destello)</span></div></div>
+      <div class="sw"><div class="c" style="background: #FFF3E3">50</div><div class="t"><b>orange-50</b><span class="mono">#FFF3E3</span><span>Fila de ausente en sesión</span></div></div>
+      <div class="sw"><div class="c" style="background: #FFFFFF; border-bottom: 1px solid #EBEBEB"></div><div class="t"><b>Neutros</b><span><span class="mono">#141414</span> texto principal 18,4:1</span><span><span class="mono">#525252</span> texto secundario 7,8:1</span><span><span class="mono">#767676</span> bordes de control 4,5:1</span><span><span class="mono">#D9D9D9</span> divisores · <span class="mono">#F5F5F5</span> fondo</span></div></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div style="display: flex; flex-direction: column; gap: 6px"><h2 class="h2">Semáforo único · avance y asistencia</h2><p class="lead">Rojo, naranja y verde, alineados con la marca. Regla general: <b>relleno sólido = se puede pulsar</b>; <b>fondo suave con ícono y palabra = estado informativo</b>. Por eso "en riesgo" usa la familia del naranja, pero solo como fondo muy suave con texto naranja oscuro y triángulo; el naranja sólido queda para las acciones. Umbrales por defecto 30 / 89 %, configurables por curso en Administración.</p></div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+      <div style="border: 1px solid #D9D9D9; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+        <span class="pill s-bad" style="background: #FDECEC; color: #9B1C1C; align-self: flex-start">Crítico · 0–30 %</span>
+        <div class="bar"><span style="width: 22%; background: #D64545"></span></div>
+        <span style="font-size: 12px; line-height: 16px; color: #525252">Chip <span class="mono">#9B1C1C</span> sobre <span class="mono">#FDECEC</span> 7,1:1 · barra <span class="mono">#D64545</span> 4,4:1</span>
+      </div>
+      <div style="border: 1px solid #D9D9D9; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+        <span class="pill s-md" style="background: #FFF1E0; color: #8A4500; align-self: flex-start">En riesgo · 31–89 %</span>
+        <div class="bar"><span style="width: 58%; background: #FF9714"></span></div>
+        <span style="font-size: 12px; line-height: 16px; color: #525252">Chip <span class="mono">#8A4500</span> sobre <span class="mono">#FFF1E0</span> 6,5:1 · barra en naranja de marca <span class="mono">#FF9714</span>, siempre con el % escrito al lado</span>
+      </div>
+      <div style="border: 1px solid #D9D9D9; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+        <span class="pill s-ok" style="background: #E3F4EC; color: #0F6B4C; align-self: flex-start">Al día · 90–100 %</span>
+        <div class="bar"><span style="width: 94%; background: #178A5B"></span></div>
+        <span style="font-size: 12px; line-height: 16px; color: #525252">Chip <span class="mono">#0F6B4C</span> sobre <span class="mono">#E3F4EC</span> 5,7:1 · barra <span class="mono">#178A5B</span> 4,4:1</span>
+      </div>
+      <div style="border: 1px solid #D9D9D9; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+        <span class="pill" style="border: 1.5px dashed #767676; color: #525252; align-self: flex-start">Sin datos</span>
+        <div class="bar" style="background: repeating-linear-gradient(45deg, #EBEBEB 0 6px, #F5F5F5 6px 12px)"></div>
+        <span style="font-size: 12px; line-height: 16px; color: #525252">Q10 no reporta a la persona o no hay sesiones aún</span>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+      <div style="background: #F7F7F7; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; font-size: 13px">
+        <b>Acción frente a estado</b>
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap"><span style="display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 8px; background: #FF9714; color: #141414; font-weight: 600">Abrir sesión</span><span style="color: #525252">sólido: se pulsa</span></div>
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap"><span class="pill s-md" style="background: #FFF1E0; color: #8A4500">En riesgo · 64 %</span><span class="pill s-md" style="background: #FFF1E0; color: #8A4500">Asistencia parcial</span><span style="color: #525252">suave con triángulo: informa</span></div>
+      </div>
+      <div style="background: #F7F7F7; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; font-size: 13px">
+        <b>Avance Q10 en una celda</b>
+        <div style="display: flex; align-items: center; gap: 10px"><span style="width: 120px">HTML</span><div class="bar" style="width: 120px"><span style="width: 64%; background: #FF9714"></span></div><b style="font-variant-numeric: tabular-nums; width: 40px">64 %</b><span class="pill s-md" style="background: #FFF1E0; color: #8A4500">En riesgo</span></div>
+        <div style="display: flex; align-items: center; gap: 10px"><span style="width: 120px">Lógica</span><div class="bar" style="width: 120px"><span style="width: 100%; background: #178A5B"></span></div><b style="font-variant-numeric: tabular-nums; width: 40px">100 %</b><span class="pill s-ok" style="background: #E3F4EC; color: #0F6B4C">Al día</span></div>
+        <div style="display: flex; align-items: center; gap: 10px"><span style="width: 120px">JavaScript y CSS</span><div class="bar" style="width: 120px"><span style="width: 12%; background: #D64545"></span></div><b style="font-variant-numeric: tabular-nums; width: 40px">12 %</b><span class="pill s-bad" style="background: #FDECEC; color: #9B1C1C">Crítico</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2 class="h2">Colores funcionales</h2>
+    <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px">
+      <div class="sw"><div class="c" style="background: #fff; color: #141414; align-items: center; justify-content: center; gap: 6px"><span style="display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid #FF9714; border-radius: 999px; padding: 3px 10px; font-weight: 700"><span style="width: 8px; height: 8px; border-radius: 50%; background: #FF9714"></span>EN VIVO</span></div><div class="t"><b>En vivo</b><span>Contorno naranja y punto que late; no es un botón</span></div></div>
+      <div class="sw"><div class="c" style="background: #00105E; color: #fff">Sin conexión</div><div class="t"><b>Sin conexión</b><span>Banner casi negro fijo, texto blanco</span></div></div>
+      <div class="sw"><div class="c" style="background: #B42318; color: #fff">Error · 6,6:1</div><div class="t"><b>error</b><span class="mono">#B42318</span><span>Errores de formulario y de guardado</span></div></div>
+      <div class="sw"><div class="c" style="background: #E3F4EC; color: #0F6B4C">✓ Guardado</div><div class="t"><b>éxito</b><span class="mono">#0F6B4C</span><span>Guardado, resuelto, completado</span></div></div>
+      <div class="sw"><div class="c" style="background: #FFF1E0; color: #8A4500">Atención</div><div class="t"><b>atención</b><span class="mono">#8A4500</span><span>Avisos que no bloquean</span></div></div>
+      <div class="sw"><div class="c" style="background: #E8EAF4; color: #00105E">Información</div><div class="t"><b>info</b><span class="mono">#E8EAF4</span><span>Ayudas y avisos neutros</span></div></div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 16px; font-size: 13px; flex-wrap: wrap">
+      <b>Presencia de usuarios conectados</b>
+      <span class="pill" style="background: #6D28D9; color: #fff">#6D28D9</span>
+      <span class="pill" style="background: #0E7490; color: #fff">#0E7490</span>
+      <span class="pill" style="background: #BE185D; color: #fff">#BE185D</span>
+      <span class="pill" style="background: #4D7C0F; color: #fff">#4D7C0F</span>
+      <span class="pill" style="background: #1D4ED8; color: #fff">#1D4ED8</span>
+      <span class="pill" style="background: #9A3412; color: #fff">#9A3412</span>
+      <span style="color: #525252">Solo para avatares y el borde de la celda que alguien edita.</span>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px">
+    <div class="sec">
+      <div style="display: flex; flex-direction: column; gap: 6px"><h2 class="h2">Tipografía</h2><p class="lead">Gilroy no está disponible para web: <b>Outfit</b> (geométrica, cercana a Gilroy y Century Gothic) para títulos, <b>Inter</b> para la interfaz y las tablas, con números tabulares.</p></div>
+      <div>
+        <div class="tk"><span class="ey">Display · Outfit 600</span><span style="font-family: Outfit, Inter, sans-serif; font-size: 32px; line-height: 40px; font-weight: 600">Sesión en vivo</span><span class="mono">32/40 · título de pantalla</span></div>
+        <div class="tk"><span class="ey">Título 1 · Outfit 600</span><span style="font-family: Outfit, Inter, sans-serif; font-size: 24px; line-height: 32px; font-weight: 600">Casos de Bogotá</span><span class="mono">24/32</span></div>
+        <div class="tk"><span class="ey">Título 2 · Outfit 600</span><span style="font-family: Outfit, Inter, sans-serif; font-size: 20px; line-height: 28px; font-weight: 600">Asistencia por sesión</span><span class="mono">20/28</span></div>
+        <div class="tk"><span class="ey">Título 3 · Inter 600</span><span style="font-size: 16px; line-height: 24px; font-weight: 600">Valentina Ríos · BOG-02</span><span class="mono">16/24</span></div>
+        <div class="tk"><span class="ey">Cuerpo · Inter 400</span><span style="font-size: 14px; line-height: 20px">Llamada a las 6:08 p. m.; no respondió.</span><span class="mono">14/20 · celular 16/24</span></div>
+        <div class="tk"><span class="ey">Tabla · Inter 400</span><span style="font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums">1000000047 · 64 % · 10/11/2026</span><span class="mono">13/18 · tabular-nums</span></div>
+        <div class="tk"><span class="ey">Etiqueta · Inter 600</span><span style="font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase">Información general</span><span class="mono">12/16 · mayúsculas</span></div>
+        <div class="tk" style="border: 0"><span class="ey">Pequeño · Inter 400</span><span style="font-size: 12px; line-height: 16px; color: #525252">Q10 · actualizado hace 2 h</span><span class="mono">12/16 · mínimo permitido</span></div>
+      </div>
+    </div>
+    <div class="sec">
+      <h2 class="h2">Espaciado, radios y tamaños</h2>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <p class="ey">Espaciado · base 4</p>
+        <div style="display: flex; align-items: flex-end; gap: 10px; font-size: 11px; color: #525252">
+          <div style="display: flex; flex-direction: column; gap: 4px; align-items: center"><span style="width: 4px; height: 4px; background: #141414"></span>4</div>
+          <div style="display: flex; flex-direction: column; gap: 4px; align-items: center"><span style="width: 8px; height: 8px; background: #141414"></span>8</div>
+          <div style="display: flex; flex-direction: column; gap: 4px; align-items: center"><span style="width: 12px; height: 12px; background: #141414"></span>12</div>
+          <div style="display: flex; flex-direction: column; gap: 4px; align-items: center"><span style="width: 16px; height: 16px; background: #141414"></span>16</div>
+          <div style="display: flex; flex-direction: column; gap: 4px; align-items: center"><span style="width: 24px; height: 24px; background: #141414"></span>24</div>
+          <div style="display: flex; flex-direction: column; gap: 4px; align-items: center"><span style="width: 32px; height: 32px; background: #141414"></span>32</div>
+          <div style="display: flex; flex-direction: column; gap: 4px; align-items: center"><span style="width: 48px; height: 48px; background: #141414"></span>48</div>
+          <div style="display: flex; flex-direction: column; gap: 4px; align-items: center"><span style="width: 64px; height: 64px; background: #141414"></span>64</div>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <p class="ey">Radios</p>
+        <div style="display: flex; gap: 14px; font-size: 11px; color: #525252">
+          <div style="display: flex; flex-direction: column; gap: 4px; align-items: center"><span style="width: 52px; height: 40px; border: 2px solid #141414; border-radius: 4px"></span>4 casillas</div>
+          <div style="display: flex; flex-direction: column; gap: 4px; align-items: center"><span style="width: 52px; height: 40px; border: 2px solid #141414; border-radius: 8px"></span>8 controles</div>
+          <div style="display: flex; flex-direction: column; gap: 4px; align-items: center"><span style="width: 52px; height: 40px; border: 2px solid #141414; border-radius: 12px"></span>12 tarjetas</div>
+          <div style="display: flex; flex-direction: column; gap: 4px; align-items: center"><span style="width: 52px; height: 40px; border: 2px solid #141414; border-radius: 16px"></span>16 modales</div>
+          <div style="display: flex; flex-direction: column; gap: 4px; align-items: center"><span style="width: 52px; height: 40px; border: 2px solid #141414; border-radius: 999px"></span>chips</div>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <p class="ey">Elevación</p>
+        <div style="display: flex; gap: 16px; font-size: 11px; color: #525252">
+          <div style="width: 96px; height: 56px; background: #fff; border-radius: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.10); display: flex; align-items: center; justify-content: center">1 · tarjeta</div>
+          <div style="width: 96px; height: 56px; background: #fff; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.14); display: flex; align-items: center; justify-content: center">2 · menú</div>
+          <div style="width: 96px; height: 56px; background: #fff; border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.20); display: flex; align-items: center; justify-content: center">3 · modal</div>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 19px">
+        <p class="ey">Tamaños</p>
+        <span><b>Celular:</b> objetivos táctiles de 44 px mínimo (48 en acciones principales); campos de 16 px para que iOS no haga zoom.</span>
+        <span><b>Computador:</b> controles de 32 o 36 px; filas de tabla de 36 px (compacta) o 44 px (cómoda).</span>
+        <span><b>Ventana angosta (400–500 px):</b> filas de 48 px; una sola columna.</span>
+        <span><b>Foco:</b> anillo naranja de 3 px separado 2 px; en modo claro lleva un borde interior negro, porque el naranja solo no llega a 3:1 sobre blanco.</span>
+        <span><b>Íconos:</b> trazo de 1,75 px a 16, 20 y 24 px, en el color del texto; nunca emojis.</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

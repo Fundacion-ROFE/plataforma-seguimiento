@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Inicio · administrador de programa · oscuro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t-claro{--canvas:#F5F5F5;--surface:#FFFFFF;--surface-2:#F7F7F7;--line:#EBEBEB;--border:#D9D9D9;--border-strong:#767676;--ink:#141414;--ink-2:#525252;--ink-3:#6B6B6B;--on-ink:#FFFFFF;--on-accent:#141414;--accent:#FF9714;--link:#A65300;--gr-bg:#EEEEEE;--aus-bg:#FFF3E3;--aus-line:#F6DDBB;--aus-border:#F0C48A;--flash:#FFE7C7;--ok-bg:#E3F4EC;--ok-ink:#0F6B4C;--md-bg:#FFF1E0;--md-ink:#8A4500;--bad-bg:#FDECEC;--bad-ink:#9B1C1C;--err:#B42318;--bar-ok:#178A5B;--bar-md:#FF9714;--bar-bad:#D64545;--scrim:rgba(0,0,0,.40);--skeleton:#EEEEEE;--focus:#FF9714;--focus-inner:#141414;--chart-1:#00105E;color-scheme:light}
+.t-oscuro{--canvas:#0A0A0A;--surface:#141414;--surface-2:#1C1C1C;--line:#262626;--border:#2E2E2E;--border-strong:#6E6E6E;--ink:#F5F5F5;--ink-2:#B3B3B3;--ink-3:#9E9E9E;--on-ink:#0A0A0A;--on-accent:#0A0A0A;--accent:#FF9714;--link:#FF9714;--focus:#FF9714;--focus-inner:transparent;--chart-1:#8FA2FF;--gr-bg:#262626;--aus-bg:#2A1F12;--aus-line:#3D2C17;--aus-border:#7A5428;--flash:#3A2810;--ok-bg:#0E2A1E;--ok-ink:#6FDCA6;--md-bg:#2E1E0A;--md-ink:#FFB866;--bad-bg:#3A1517;--bad-ink:#FF9C9C;--err:#FF7B72;--bar-ok:#34C27D;--bar-md:#FF9714;--bar-bad:#F26B6B;--scrim:rgba(0,0,0,.70);--skeleton:#262626;color-scheme:dark}
+.c-ok::before,.lv-alto::before{content:"";flex:none;width:8px;height:4px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-1px) rotate(-45deg);margin:0 1px}
+.c-md::before,.lv-medio::before{content:"";flex:none;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid currentColor}
+.c-bad::before,.lv-bajo::before{content:"!";flex:none;display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;box-sizing:border-box;border:1.5px solid currentColor;border-radius:50%;font-size:9px;font-weight:800;line-height:1}
+
+@keyframes livepulse{0%,100%{opacity:1}50%{opacity:.25}}
+.live-b{background:transparent;border:1.5px solid var(--accent);font-weight:700}
+.live-b{color:var(--ink)}
+.live-b::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent);animation:livepulse 2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.live-b::before{animation:none}}
+*{box-sizing:border-box}
+a{color:var(--link)}a:hover{color:var(--ink)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 2px var(--focus-inner)}
+.c{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 8px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;border:1.5px solid transparent}
+.c-nv{background:var(--line);color:var(--ink)}
+.c-ok{background:var(--ok-bg);color:var(--ok-ink)}
+.c-md{background:var(--md-bg);color:var(--md-ink)}
+.c-bad{background:var(--bad-bg);color:var(--bad-ink)}
+.c-out{border-color:var(--border-strong);color:var(--ink);background:var(--surface)}
+.c-gr{background:var(--gr-bg);color:var(--ink-2)}
+.b{height:36px;border-radius:8px;padding:0 14px;font-size:14px;font-weight:600;border:1.5px solid var(--border-strong);display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none;background:var(--surface);color:var(--ink)}
+.bp{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sm{height:32px;font-size:13px;padding:0 12px}
+.sel{height:34px;border-radius:8px;padding:0 12px;font-size:13px;font-weight:600;border:1.5px solid var(--border);display:inline-flex;align-items:center;gap:8px;background:var(--surface);color:var(--ink)}
+.nav{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;font-size:14px;color:var(--ink-2);text-decoration:none}
+.nav.on{background:var(--line);color:var(--ink);font-weight:600}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.h2{font-family:Outfit,Inter,sans-serif;font-size:18px;line-height:24px;font-weight:600;margin:0}
+.sub{font-size:12px;line-height:16px;color:var(--ink-2)}
+.kpi{flex:1 1 160px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink)}
+.kpi b{font-family:Outfit,Inter,sans-serif;font-size:28px;line-height:34px;font-weight:600}
+.li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:18px}
+.av{width:30px;height:30px;border-radius:50%;color:#FFFFFE;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.bk{fill:var(--line)}.bf-ok{fill:var(--bar-ok)}.bf-md{fill:var(--bar-md)}.bf-bad{fill:var(--bar-bad)}.bf-br{fill:var(--chart-1)}.bf-br2{fill:var(--accent)}
+</style>
+</helmet>
+<div class="{{temaCls}}" style="width: 100%; min-height: 1060px; background: var(--canvas); font-family: Inter, system-ui, sans-serif; color: var(--ink); display: flex; flex-direction: column">
+  <header style="height: 60px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 16px; padding: 0 20px; flex-wrap: wrap">
+    <img src="/_blob/1cb64f3ebbb2f5f58820e7f716939a24" alt="Jóvenes creaTIvos" style="width: 36px; height: 36px">
+    <span style="font-family: Outfit, Inter, sans-serif; font-weight: 600; font-size: 16px">Seguimiento</span>
+    <span class="sel">Jóvenes creaTIvos · 2026<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2.5" aria-hidden="true" style="stroke: var(--ink)"><path d="M6 9l6 6 6-6"></path></svg></span>
+    <label style="flex: 1 1 260px; max-width: 420px; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border: 1.5px solid var(--border-strong); border-radius: 10px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--ink)"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><input aria-label="Buscar participante" placeholder="Documento, correo o celular" style="border: 0; outline: 0; font: inherit; color: var(--ink); flex: 1; background: transparent; min-width: 0"></label>
+    <span style="flex: 1"></span>
+    <button aria-label="Notificaciones, 3 nuevas" style="position: relative; width: 38px; height: 38px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--surface); display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.75" aria-hidden="true" style="stroke: var(--ink)"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"></path></svg><span class="c c-nv" style="position: absolute; top: -6px; right: -6px; padding: 0 6px">3</span></button>
+    <span class="av" style="background: #9A3412; width: 32px; height: 32px">AM</span>
+  </header>
+  <div style="display: flex; flex-wrap: wrap; flex: 1">
+    <nav aria-label="Menú principal" style="flex: 1 1 220px; max-width: 240px; background: var(--surface); border-right: 1px solid var(--border); padding: 16px 12px; display: flex; flex-direction: column; gap: 2px">
+      <a class="nav on" href="#" aria-current="page"><span style="width: 4px; height: 20px; border-radius: 2px; background: var(--accent)"></span>Inicio</a>
+      <a class="nav" href="#">Seguimiento</a>
+      <a class="nav" href="#">Cursos, horarios y sesiones</a>
+      <a class="nav" href="#">Corte de inicio</a>
+      <a class="nav" href="#">Formularios</a>
+      <a class="nav" href="#">Carga de EmoFlow</a>
+      <a class="nav" href="#">Importar y exportar</a>
+      <a class="nav" href="#">Estadísticas</a>
+      <a class="nav" href="#">Administración</a>
+      <a class="nav" href="#">Comunicaciones</a>
+    </nav>
+    <main style="flex: 999 1 560px; min-width: 0; padding: 24px 28px; display: flex; flex-direction: column; gap: 18px">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; justify-content: space-between">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span class="sub" style="font-size: 13px">Martes 10 de noviembre · Administradora de programa · Jóvenes creaTIvos</span>
+          <h1 style="margin: 0; font-family: Outfit, Inter, sans-serif; font-size: 32px; line-height: 40px; font-weight: 600">Hola, Andrea</h1>
+          <span class="sub" style="font-size: 14px; line-height: 20px">Estado de la cohorte 2026 y tareas del programa.</span>
+        </div>
+        <a class="b bp" href="#">Cargar EmoFlow · semana 31</a>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px"><a class="kpi" href="#"><span class="sub" style="font-weight: 600">Activos</span><b>621</b><span class="sub">14 retirados · 81 revocados aparte</span></a><a class="kpi" href="#"><span class="sub" style="font-weight: 600">Asistencia del mes</span><b>84 %</b><span class="c c-md" style="align-self: flex-start">En riesgo</span></a><a class="kpi" href="#"><span class="sub" style="font-weight: 600">Avance medio Q10</span><b>68 %</b><span class="c c-md" style="align-self: flex-start">En riesgo</span></a><a class="kpi" href="#"><span class="sub" style="font-weight: 600">Formularios abiertos</span><b>3</b><span class="sub">Encuesta final: 41 % respondió</span></a><a class="kpi" href="#"><span class="sub" style="font-weight: 600">EmoFlow semana 31</span><b>Pendiente</b><span class="c c-md" style="align-self: flex-start">Sin cargar</span></a></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start"><section class="card" style="flex: 2 1 520px"><div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><h2 class="h2">Pendientes del programa</h2><span class="c c-nv">4</span></div><div class="li"><div style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><b style="font-size: 14px">Carga semanal de EmoFlow</b><span class="sub" style="font-size: 13px">La semana 31 cerró el domingo; falta subir el archivo</span></div><span class="c c-md">Pendiente</span></div><div class="li"><div style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><b style="font-size: 14px">Horario con pocos participantes</b><span class="sub" style="font-size: 13px">HTML · Martes 10:00 a. m. tiene 6 participantes: considera unirlo</span></div><a class="b sm" href="#">Revisar</a></div><div class="li"><div style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><b style="font-size: 14px">Importación con errores</b><span class="sub" style="font-size: 13px">Inscritos JC ON 2026 · 3 filas con documento duplicado</span></div><a class="b sm" href="#">Ver errores</a></div><div class="li"><div style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><b style="font-size: 14px">Formulario por vencer</b><span class="sub" style="font-size: 13px">Encuesta final 2026 cierra el 20 nov · 59 % sin responder</span></div><a class="b sm" href="#">Ver estado</a></div></section><section class="card" style="flex: 1 1 380px"><div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><h2 class="h2">Cohorte 2026</h2><a href="#" style="font-size: 13px">Administración</a></div><div class="li"><div style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><b style="font-size: 14px">Corte de inicio</b><span class="sub" style="font-size: 13px">Aplicado el 6 abr por ti · 81 revocados, 2 excluidos</span></div><span class="c c-ok">Aplicado</span></div><div class="li"><div style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><b style="font-size: 14px">Ruta de cursos</b><span class="sub" style="font-size: 13px">11 cursos · curso actual de la mayoría: HTML</span></div><span class="c c-nv">En curso</span></div><div class="li"><div style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><b style="font-size: 14px">Horarios</b><span class="sub" style="font-size: 13px">26 activos · 3 unidos este mes</span></div><span class="c c-nv">26</span></div><div class="li"><div style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><b style="font-size: 14px">Ciudades</b><span class="sub" style="font-size: 13px">10 en 4 países</span></div><span class="c c-nv">10</span></div></section></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start"><section class="card" style="flex: 1 1 520px"><div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><h2 class="h2">Avance por curso</h2><a href="#" style="font-size: 13px">Estadísticas</a></div><div class="li"><span style="width: 180px">Lógica de Programación</span><svg width="160" height="6" viewBox="0 0 160 6" aria-hidden="true"><rect class="bk" width="160" height="6" rx="3"></rect><rect class="bf-ok" width="146" height="6" rx="3"></rect></svg><b style="width: 48px; font-variant-numeric: tabular-nums">91 %</b><span class="c c-ok">Al día</span></div><div class="li"><span style="width: 180px">HTML</span><svg width="160" height="6" viewBox="0 0 160 6" aria-hidden="true"><rect class="bk" width="160" height="6" rx="3"></rect><rect class="bf-md" width="102" height="6" rx="3"></rect></svg><b style="width: 48px; font-variant-numeric: tabular-nums">64 %</b><span class="c c-md">En riesgo</span></div><div class="li"><span style="width: 180px">JavaScript y CSS</span><svg width="160" height="6" viewBox="0 0 160 6" aria-hidden="true"><rect class="bk" width="160" height="6" rx="3"></rect><rect class="bf-md" width="61" height="6" rx="3"></rect></svg><b style="width: 48px; font-variant-numeric: tabular-nums">38 %</b><span class="c c-md">En riesgo</span></div><div class="li"><span style="width: 180px">Backend</span><svg width="160" height="6" viewBox="0 0 160 6" aria-hidden="true"><rect class="bk" width="160" height="6" rx="3"></rect><rect class="bf-bad" width="19" height="6" rx="3"></rect></svg><b style="width: 48px; font-variant-numeric: tabular-nums">12 %</b><span class="c c-bad">Crítico</span></div></section></div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tema":{"editor":"enum","options":["claro","oscuro"],"default":"oscuro"},"$preview":{"width":1440,"height":1060}}'>
+class Component extends DCLogic {
+  renderVals() { const v = this._vals() || {}; v.temaCls = 't-' + (this.props.tema ?? 'oscuro'); return v; }
+  _vals() { return {}; }
+}
+</script>
+</body>
+</html>

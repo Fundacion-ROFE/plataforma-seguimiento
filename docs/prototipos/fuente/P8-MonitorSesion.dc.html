@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ficha resumida · monitor de sesión</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t-claro{--canvas:#F5F5F5;--surface:#FFFFFF;--surface-2:#F7F7F7;--line:#EBEBEB;--border:#D9D9D9;--border-strong:#767676;--ink:#141414;--ink-2:#525252;--ink-3:#6B6B6B;--on-ink:#FFFFFF;--on-accent:#141414;--accent:#FF9714;--link:#A65300;--gr-bg:#EEEEEE;--aus-bg:#FFF3E3;--aus-line:#F6DDBB;--aus-border:#F0C48A;--flash:#FFE7C7;--ok-bg:#E3F4EC;--ok-ink:#0F6B4C;--md-bg:#FFF1E0;--md-ink:#8A4500;--bad-bg:#FDECEC;--bad-ink:#9B1C1C;--err:#B42318;--bar-ok:#178A5B;--bar-md:#FF9714;--bar-bad:#D64545;--scrim:rgba(0,0,0,.40);--skeleton:#EEEEEE;--focus:#FF9714;--focus-inner:#141414;color-scheme:light}
+.t-oscuro{--canvas:#0A0A0A;--surface:#141414;--surface-2:#1C1C1C;--line:#262626;--border:#2E2E2E;--border-strong:#6E6E6E;--ink:#F5F5F5;--ink-2:#B3B3B3;--ink-3:#9E9E9E;--on-ink:#0A0A0A;--on-accent:#0A0A0A;--accent:#FF9714;--link:#FF9714;--focus:#FF9714;--focus-inner:transparent;--gr-bg:#262626;--aus-bg:#2A1F12;--aus-line:#3D2C17;--aus-border:#7A5428;--flash:#3A2810;--ok-bg:#0E2A1E;--ok-ink:#6FDCA6;--md-bg:#2E1E0A;--md-ink:#FFB866;--bad-bg:#3A1517;--bad-ink:#FF9C9C;--err:#FF7B72;--bar-ok:#34C27D;--bar-md:#FF9714;--bar-bad:#F26B6B;--scrim:rgba(0,0,0,.70);--skeleton:#262626;color-scheme:dark}
+.c-ok::before,.lv-alto::before{content:"";flex:none;width:8px;height:4px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-1px) rotate(-45deg);margin:0 1px}
+.c-md::before,.lv-medio::before{content:"";flex:none;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid currentColor}
+.c-bad::before,.lv-bajo::before{content:"!";flex:none;display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;box-sizing:border-box;border:1.5px solid currentColor;border-radius:50%;font-size:9px;font-weight:800;line-height:1}
+
+@keyframes livepulse{0%,100%{opacity:1}50%{opacity:.25}}
+.live-b{background:transparent;border:1.5px solid var(--accent);font-weight:700}
+.live-b{color:var(--ink)}
+.live-b::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent);animation:livepulse 2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.live-b::before{animation:none}}
+*{box-sizing:border-box}
+a{color:var(--link)}a:hover{color:var(--ink)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 2px var(--focus-inner)}
+.c{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 8px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;border:1.5px solid transparent}
+.c-nv{background:var(--line);color:var(--ink)}
+.c-ok{background:var(--ok-bg);color:var(--ok-ink)}
+.c-md{background:var(--md-bg);color:var(--md-ink)}
+.c-bad{background:var(--bad-bg);color:var(--bad-ink)}
+.c-gr{background:var(--gr-bg);color:var(--ink-2)}
+.sub{font-size:12px;line-height:16px;color:var(--ink-2)}
+.b{height:44px;border-radius:8px;padding:0 14px;font-size:14px;font-weight:600;border:1.5px solid var(--border-strong);display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--surface);color:var(--ink);text-decoration:none}
+.bp{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sec{padding:8px 16px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);background:var(--surface-2);border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.tl{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:18px}
+.bub{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+</style>
+</helmet>
+<div class="{{temaCls}}" style="width: 440px; height: 960px; background: var(--surface); font-family: Inter, system-ui, sans-serif; color: var(--ink); display: flex; flex-direction: column; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line)">
+    <a class="b" href="#" style="border: 0; padding: 0 8px; height: 40px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--ink)"><path d="M15 6l-6 6 6 6"></path></svg>HTML · Sesión 3</a>
+    <span style="flex: 1"></span>
+    <span class="c live-b" style="padding: 4px 10px">EN VIVO · 00:21</span>
+  </div>
+
+  <div style="padding: 16px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line)">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <span style="width: 48px; height: 48px; border-radius: 50%; background: var(--aus-bg); border: 1.5px solid var(--aus-border); display: inline-flex; align-items: center; justify-content: center; font-weight: 700">SO</span>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><h1 style="margin: 0; font-family: Outfit, Inter, sans-serif; font-size: 20px; line-height: 26px; font-weight: 600">Samuel Ortiz</h1><span class="sub" style="font-size: 13px">Cartagena · CTG-01 · Monitor de ciudad: Jorge Lozano</span></div>
+    </div>
+    <div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="c c-nv">Activo</span><span class="c c-md">Caso recuperable</span><span class="c c-bad">Ausente hoy</span></div>
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; background: var(--surface-2); border-radius: 10px"><span style="display: flex; flex-direction: column"><span class="sub">Celular</span><b style="font-size: 15px; font-variant-numeric: tabular-nums">+57 300 000 0012</b></span><span style="display: flex; gap: 6px"><a class="b" href="tel:+573000000012" style="height: 40px">Llamar</a><a class="b" href="https://wa.me/573000000012" style="height: 40px">WhatsApp</a></span></div>
+    <button class="b bp" style="width: 100%">Registrar contacto</button>
+  </div>
+
+  <div class="sec"><span>Curso actual · HTML</span><span style="text-transform: none; letter-spacing: 0">Mar 6:00 p. m.</span></div>
+  <div style="display: flex; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line)">
+    <div style="flex: 1; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px"><span class="sub" style="font-weight: 600">Asistencia</span><br><b style="font-family: Outfit, Inter, sans-serif; font-size: 20px">1 de 3</b> <span class="c c-bad">Crítico</span></div>
+    <div style="flex: 1; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px"><span class="sub" style="font-weight: 600">Avance Q10</span><br><b style="font-family: Outfit, Inter, sans-serif; font-size: 20px">40 %</b> <span class="c c-md">En riesgo</span></div>
+  </div>
+  <sc-for list="{{ses}}" as="s" hint-placeholder-count="3">
+    <div class="tl">
+      <div style="display: flex; justify-content: space-between; align-items: center"><b style="font-size: 14px">{{s.n}}</b><span class="c {{s.cls}}">{{s.est}}</span></div>
+      <sc-for list="{{s.com}}" as="x" hint-placeholder-count="1"><div class="bub"><b>{{x.q}}</b> <span class="sub">{{x.h}}</span><br>{{x.t}}</div></sc-for>
+    </div>
+  </sc-for>
+  <div style="margin-top: auto; padding: 12px 16px; display: flex; gap: 8px; align-items: flex-start; border-top: 1px solid var(--line)" class="sub"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--ink-2); flex: none"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg><span>Vista de monitor de sesión: solo el celular como dato personal. Sin documento, correo ni credenciales.</span></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tema":{"editor":"enum","options":["claro","oscuro"],"default":"claro"},"$preview":{"width":440,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() { const v = this._vals() || {}; v.temaCls = 't-' + (this.props.tema ?? 'claro'); return v; }
+  _vals() {
+    return { ses: [
+      { n: 'Sesión 1 · 27 oct', est: 'Asistió', cls: 'c-ok', com: [] },
+      { n: 'Sesión 2 · 3 nov', est: 'No asistió', cls: 'c-bad', com: [{ q: 'Jorge Lozano (ciudad)', h: '4 nov', t: 'Se le dañó el computador; usa el de un vecino.' }] },
+      { n: 'Sesión 3 · hoy', est: 'Ausente', cls: 'c-bad', com: [{ q: 'Laura Peña (en vivo)', h: '6:08 p. m.', t: 'Llamada · No respondió' }, { q: 'Tú (en vivo)', h: '6:21 p. m.', t: 'Mensaje · "Está sin luz en el barrio, entra apenas vuelva."' }] }
+    ] };
+  }
+}
+</script>
+</body>
+</html>
