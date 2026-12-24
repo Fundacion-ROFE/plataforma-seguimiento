@@ -12,6 +12,8 @@ La plataforma reemplaza el Google Sheets de seguimiento por una app web en tiemp
 
 **No incluye por ahora:** la app de convocatoria y la de proyectos finales, que siguen como apps separadas; la app de validación sigue funcionando igual. Más adelante, la convocatoria enviará los admitidos a esta plataforma y proyectos finales podrá consultar personas por documento.
 
+**Terminología:** el término correcto es **ciudad**, no sede (Bogotá, Cali, Colonia, Paysandú, etc.). En las interfaces y los diseños siempre se muestra "Ciudad" y "Monitor de ciudad". Internamente, el código y la base de datos conservan el nombre técnico `sede` (tabla `sedes`, rol `monitor_sede`).
+
 **Entornos:** desarrollo en Supabase local (Docker) y pruebas en un proyecto gratuito de Supabase, en una organización aparte de la que ya se paga.
 
 ## Cómo se trabaja con Claude
@@ -221,6 +223,7 @@ Cada requerimiento tiene una forma de comprobarlo; las cifras son metas iniciale
 | RNF-18 | Observabilidad | Registro de errores y de cada sincronización, visible para el superadministrador                                                                                                                                                                               | Panel de integraciones               |
 | RNF-19 | Compatibilidad | Funciona en las dos últimas versiones de Chrome, Edge, Safari y Firefox, y en celulares Android e iOS                                                                                                                                                          | Pruebas manuales                     |
 | RNF-20 | Disponibilidad | Si se pierde la conexión, la app lo indica y se resincroniza al volver                                                                                                                                                                                         | Prueba sin internet                  |
+| RNF-21 | Usabilidad     | Modo claro y modo oscuro en todas las pantallas; por defecto sigue el modo del sistema operativo y el usuario puede cambiarlo                                                                                                                                  | Contraste WCAG AA medido en ambos modos |
 
 ## Historias de usuario
 
@@ -290,7 +293,7 @@ Todo cuelga de dos tablas: personas (quién es) e inscripciones (qué hace esa p
 | usuarios / roles_asignados                        | Quién usa la app y con qué alcance                                                                                                               | usuario_id (Supabase Auth), rol, programa_id, cohorte_id, sede_id                                                                                                                                                                         |
 | cursos                                            | Ruta de cursos de la cohorte                                                                                                                     | cohorte_id, orden, nombre, codigo_q10                                                                                                                                                                                                     |
 | horarios / sesion_acompanantes                    | Grupo de clase de un curso (se crea, cierra o une en cualquier momento) y registro de qué monitores acompañaron cada sesión, sin asignación fija | curso_id, dia, hora, link_zoom, zoom_meeting_id; sesion_id, usuario_id, hora de ingreso                                                                                                                                                   |
-| sesiones                                          | Cada sesión de un horario (virtual, presencial, visita, complementaria)                                                                          | horario_id, numero, fecha, inicio, fin, tipo, estado (programada, en vivo, cerrada)                                                                                                                                                       |
+| sesiones                                          | Cada sesión de un horario (virtual, presencial, visita, complementaria)                                                                          | horario_id, numero, fecha, inicio, fin, tipo, estado (programada, en vivo, terminada; se calcula solo con el horario, nadie la cierra)                                                                                                                                                       |
 | matriculas_curso                                  | Persona en un curso y su horario                                                                                                                 | inscripcion_id, curso_id, horario_id, prematricula, historial de cambios de horario                                                                                                                                                       |
 | conexiones_zoom                                   | Entradas y salidas en vivo desde n8n                                                                                                             | sesion_id, inscripcion_id (o dato sin asociar), evento (entró, salió), hora, origen_id (único)                                                                                                                                            |
 | asistencias                                       | Resumen por persona y sesión                                                                                                                     | inscripcion_id, sesion_id, asistio, minutos, camara (activa, apagada), comentario_camara, contacto_en_vivo + comentario_en_vivo (monitor de sesión), comentario_sede (monitor de sede), corregido_por, motivo_correccion                  |
@@ -426,7 +429,7 @@ USUARIOS Y DISPOSITIVOS
 - Dirección: solo consulta y estadísticas.
 
 FLUJOS CLAVE (diséñalos de punta a punta)
-1. Sesión en vivo: cualquier monitor elige curso, horario y fecha y abre la sesión (varios pueden tenerla abierta a la vez y la app registra quién la acompañó); ve a los esperados, quién está conectado (se actualiza solo) y a los ausentes arriba y resaltados; registra en vivo el contacto con cada ausente (llamada, mensaje, respuesta) y su comentario; marca "todos con cámara activa" con un botón y señala solo las excepciones; cierra la sesión.
+1. Sesión en vivo: cualquier monitor elige curso, horario y fecha y abre la sesión (varios pueden tenerla abierta a la vez y la app registra quién la acompañó); ve a los esperados, quién está conectado (se actualiza solo) y a los ausentes arriba y resaltados; registra en vivo el contacto con cada ausente (llamada, mensaje, respuesta) y su comentario; marca "todos con cámara activa" con un botón y señala solo las excepciones. No hay que cerrar ni finalizar la sesión: termina sola al acabar el horario, los eventos de Zoom siguen sumándose y los comentarios se pueden completar después.
 2. Después de la sesión: el monitor de sede ve a sus ausentes de cada sesión, con los comentarios en vivo ya visibles, y escribe su comentario; por cada clase de la semana a la que alguien faltó, registra el enlace de evidencia que envió.
 3. Casos: la app propone candidatos (2 semanas sin avance en Q10 y sin asistencia); el monitor lo clasifica como crítico (no responde o quiere retirarse) o recuperable (manifiesta intención de avanzar), o crea uno manual; el caso avanza por estados con responsable.
 4. Corte de inicio: un mes después de empezar, el administrador ve quiénes no iniciaron (no asistieron a la Bienvenida o no avanzaron ni respondieron en el primer mes) y los marca como revocados en bloque; las estadísticas solo cuentan activos y retirados.
@@ -473,7 +476,7 @@ CÓMO TRABAJAR
 **Prompt 3 · Núcleo del backend (Claude Code, fase 2)**
 
 ```
-Lee docs/plan.md y CLAUDE.md. Vas a construir el núcleo del backend de la fase 2, sin interfaz final (solo pantallas mínimas para probar). Trabaja UNA historia a la vez, en este orden: HU-01, HU-02, HU-03, HU-05, HU-06, HU-04. Cada historia en su propia rama.
+Lee docs/plan.md y CLAUDE.md. Vas a construir el núcleo del backend de la fase 2, sin interfaz final (solo pantallas mínimas para probar). Trabaja UNA historia a la vez, en este orden: HU-01, HU-03, HU-02, HU-05, HU-06, HU-04 (HU-03 va antes de HU-02 porque los roles necesitan programas, cohortes y sedes para su alcance). Cada historia en su propia rama.
 
 Para cada historia:
 1. Preséntame un plan corto (migraciones, casos de uso, políticas RLS, pruebas) y espera mi aprobación.
