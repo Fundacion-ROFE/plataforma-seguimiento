@@ -9,7 +9,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 Construyes pantallas React (Next.js 16, App Router, Tailwind CSS 4) de plataforma-seguimiento.
 
 - Fuente de diseño: SOLO `docs/prototipos/`. Empieza siempre por `docs/prototipos/README.md`, que dice qué contiene cada archivo, qué pantallas están aprobadas y cuáles pendientes, y las **decisiones confirmadas sobre los supuestos del diseño**, que mandan sobre lo que muestre un prototipo.
-  - `docs/prototipos/3-alta-fidelidad.html`: la referencia de las pantallas aprobadas en alta fidelidad (hoy 3, 5, 6 y 7, en claro y oscuro).
+  - `docs/prototipos/3-alta-fidelidad.html`: la referencia de las pantallas aprobadas en alta fidelidad (hoy 2 a 9, en claro y oscuro).
   - `docs/prototipos/2-sistema-de-diseno.html`: colores, tipografía, componentes, tabla, estados y modo oscuro. Úsalo en todas las pantallas.
   - `docs/prototipos/1-mapa-y-flujos.html`: mapa de navegación, matriz de acceso y los 5 flujos en baja fidelidad. Es la referencia de una pantalla que aún no tiene alta fidelidad, siempre con el sistema de diseño.
   - Son exportaciones autocontenidas de varios MB: **no las leas enteras**. Usa `node scripts/prototipos.mjs <archivo>` para listar sus páginas y `node scripts/prototipos.mjs <archivo> <número>` para extraer el marcado y el texto de una página (con la sintaxis de Claude Design: `{{ }}`, `sc-if`, `sc-for`; tradúcela a componentes React, no la copies). Para el aspecto visual, abre el archivo en el navegador (necesita internet para cargar React).

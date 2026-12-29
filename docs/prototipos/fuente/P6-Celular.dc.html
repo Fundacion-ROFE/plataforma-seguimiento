@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sesión en vivo · celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t-claro{--canvas:#F5F5F5;--surface:#FFFFFF;--surface-2:#F7F7F7;--line:#EBEBEB;--border:#D9D9D9;--border-strong:#767676;--ink:#141414;--ink-2:#525252;--ink-3:#6B6B6B;--on-ink:#FFFFFF;--on-accent:#141414;--accent:#FF9714;--link:#A65300;--gr-bg:#EEEEEE;--aus-bg:#FFF3E3;--aus-line:#F6DDBB;--aus-border:#F0C48A;--flash:#FFE7C7;--ok-bg:#E3F4EC;--ok-ink:#0F6B4C;--md-bg:#FFF1E0;--md-ink:#8A4500;--bad-bg:#FDECEC;--bad-ink:#9B1C1C;--err:#B42318;--bar-ok:#178A5B;--bar-md:#FF9714;--bar-bad:#D64545;--scrim:rgba(0,0,0,.40);--skeleton:#EEEEEE;--focus:#FF9714;--focus-inner:#141414;color-scheme:light}
+.t-oscuro{--canvas:#0A0A0A;--surface:#141414;--surface-2:#1C1C1C;--line:#262626;--border:#2E2E2E;--border-strong:#6E6E6E;--ink:#F5F5F5;--ink-2:#B3B3B3;--ink-3:#9E9E9E;--on-ink:#0A0A0A;--on-accent:#0A0A0A;--accent:#FF9714;--link:#FF9714;--focus:#FF9714;--focus-inner:transparent;--gr-bg:#262626;--aus-bg:#2A1F12;--aus-line:#3D2C17;--aus-border:#7A5428;--flash:#3A2810;--ok-bg:#0E2A1E;--ok-ink:#6FDCA6;--md-bg:#2E1E0A;--md-ink:#FFB866;--bad-bg:#3A1517;--bad-ink:#FF9C9C;--err:#FF7B72;--bar-ok:#34C27D;--bar-md:#FF9714;--bar-bad:#F26B6B;--scrim:rgba(0,0,0,.70);--skeleton:#262626;color-scheme:dark}
+.c-ok::before,.lv-alto::before{content:"";flex:none;width:8px;height:4px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-1px) rotate(-45deg);margin:0 1px}
+.c-md::before,.lv-medio::before{content:"";flex:none;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid currentColor}
+.c-bad::before,.lv-bajo::before{content:"!";flex:none;display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;box-sizing:border-box;border:1.5px solid currentColor;border-radius:50%;font-size:9px;font-weight:800;line-height:1}
+
+@keyframes livepulse{0%,100%{opacity:1}50%{opacity:.25}}
+.live-b,.live{background:transparent;border:1.5px solid var(--accent);font-weight:700}
+.live-b,.live{color:var(--ink)}
+.live-b::before,.live::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent);animation:livepulse 2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.live-b::before,.live::before{animation:none}}
+
+.fo{border:2px solid var(--ink) !important;outline:3px solid var(--accent);outline-offset:2px}
+*{box-sizing:border-box}
+a{color:var(--link)}a:hover{color:var(--ink)}
+button{font:inherit;cursor:pointer}
+.c{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 8px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;border:1.5px solid transparent}
+.c-nv{background:var(--line);color:var(--ink)}
+.c-ok{background:var(--ok-bg);color:var(--ok-ink)}
+.c-bad{background:var(--bad-bg);color:var(--bad-ink)}
+.c-dash{border:1.5px dashed var(--border-strong);color:var(--ink-2);background:var(--surface)}
+.c-gr{background:var(--gr-bg);color:var(--ink-2)}
+.av{width:40px;height:40px;border-radius:50%;background:var(--line);color:var(--ink);font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.act{height:44px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--ink);font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;flex:1}
+.tab{height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--border);background:var(--surface);color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sub{font-size:13px;line-height:18px;color:var(--ink-2)}
+.sec{padding:8px 16px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);background:var(--surface-2);display:flex;justify-content:space-between}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.pulse{animation:pulse 2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.pulse{animation:none}}
+</style>
+</helmet>
+<div class="{{temaCls}}" style="width: 390px; height: 844px; background: var(--surface); font-family: Inter, system-ui, sans-serif; color: var(--ink); display: flex; flex-direction: column; overflow: hidden">
+  <div style="padding: 14px 16px 10px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid var(--line)">
+    <div style="display: flex; align-items: center; gap: 8px">
+      <button aria-label="Volver" style="width: 44px; height: 44px; border: 0; background: transparent; margin-left: -12px; display: inline-flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--ink)"><path d="M15 6l-6 6 6 6"></path></svg></button>
+      <h1 style="margin: 0; flex: 1; font-family: Outfit, Inter, sans-serif; font-size: 20px; line-height: 26px; font-weight: 600">HTML · Sesión 3</h1>
+      <span class="c live-b" style="padding: 4px 10px">EN VIVO</span>
+    </div>
+    <span class="sub">Mar 10 nov · 6:00 p. m. · Zoom hace 3 s · con Laura P.</span>
+    <div style="display: flex; gap: 8px">
+      <div style="flex: 1; border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px"><b style="font-family: Outfit, Inter, sans-serif; font-size: 22px">38</b><br><span class="sub" style="font-size: 12px; font-weight: 600">Esperados</span></div>
+      <div style="flex: 1; border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px"><b style="font-family: Outfit, Inter, sans-serif; font-size: 22px">30</b><br><span class="sub" style="font-size: 12px; font-weight: 600">Conectados</span></div>
+      <div style="flex: 1; border: 1px solid var(--aus-border); background: var(--aus-bg); border-radius: 10px; padding: 6px 10px"><b style="font-family: Outfit, Inter, sans-serif; font-size: 22px">7</b><br><span class="sub" style="font-size: 12px; font-weight: 600">Ausentes</span></div>
+    </div>
+  </div>
+  <div style="display: flex; gap: 8px; padding: 10px 16px; overflow: hidden; border-bottom: 1px solid var(--line)"><button class="tab">Todos</button><button class="tab on">Ausentes 7</button><button class="tab">Salieron 1</button><button class="tab">Conectados 30</button><button class="tab">Cámaras</button></div>
+
+  <div style="flex: 1; overflow: hidden">
+    <div class="sec"><span>Ausentes · 7</span><span style="text-transform: none; letter-spacing: 0">4 sin contacto</span></div>
+    <sc-for list="{{aus}}" as="a" hint-placeholder-count="4">
+      <div style="padding: 12px 16px; background: var(--aus-bg); border-bottom: 1px solid var(--aus-line); display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; gap: 12px"><span class="av" style="background: var(--surface); border: 1.5px solid var(--aus-border)">{{a.ini}}</span><div style="flex: 1; display: flex; flex-direction: column; gap: 3px"><b style="font-size: 16px; line-height: 22px">{{a.nombre}}</b><span style="display: flex; gap: 6px; align-items: center"><span class="sub" style="font-weight: 600">{{a.ciudad}}</span><span class="c {{a.cls}}">{{a.last}}</span></span></div></div>
+        <div style="display: flex; gap: 8px"><a class="act" href="{{a.tel}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.75" aria-hidden="true" style="stroke: var(--ink)"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg>Llamar</a><a class="act" href="{{a.wa}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.75" aria-hidden="true" style="stroke: var(--ink)"><path d="M4 5h16v11H8l-4 4z"></path></svg>WhatsApp</a><button class="act" style="background: var(--accent); border-color: var(--accent); color: var(--on-accent)">Registrar</button></div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="border-top: 1px solid var(--border); padding: 12px 16px 20px; display: flex; gap: 8px; background: var(--surface)">
+    <button style="flex: 1; height: 48px; border-radius: 10px; border: 0; background: var(--accent); color: var(--on-accent); font-size: 15px; font-weight: 600">Todos con cámara</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tema":{"editor":"enum","options":["claro","oscuro"],"default":"claro"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { const v = this._vals() || {}; v.temaCls = 't-' + (this.props.tema ?? 'claro'); return v; }
+  _vals() {
+    const lvl = (t) => /^Respondió/.test(t) ? 'c-ok' : /^No respondió/.test(t) ? 'c-bad' : t === 'Sin contacto' ? 'c-dash' : 'c-nv';
+    const raw = [
+      ['SO', 'Samuel Ortiz', 'CTG', '+57 300 000 0012', 'No respondió · 6:08'],
+      ['VR', 'Valentina Ríos', 'BOG', '+57 300 000 0031', 'Sin contacto'],
+      ['MG', 'Mariana Gómez', 'PAN', '+507 6000 0018', 'Sin contacto'],
+      ['NV', 'Nicolás Vargas', 'PAY-UY', '+598 99 000 027', 'Mensaje · 6:05'],
+      ['DS', 'Daniela Suárez', 'QTO', '+593 99 000 0024', 'Sin contacto']
+    ];
+    return { aus: raw.map(([ini, nombre, ciudad, cel, last]) => ({ ini, nombre, ciudad, last, cls: lvl(last), tel: 'tel:' + cel.replace(/\s/g, ''), wa: 'https://wa.me/' + cel.replace(/[^0-9]/g, '') })) };
+  }
+}
+</script>
+</body>
+</html>

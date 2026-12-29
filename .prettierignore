@@ -17,3 +17,4 @@ CHANGELOG.md
 .privado
 # Exportaciones autocontenidas de Claude Design: se guardan tal cual (pesan varios MB)
 docs/prototipos/**/*.html
+docs/prototipos/fuente

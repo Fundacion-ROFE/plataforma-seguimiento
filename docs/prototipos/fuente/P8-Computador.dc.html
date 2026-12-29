@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ficha del participante · computador</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t-claro{--canvas:#F5F5F5;--surface:#FFFFFF;--surface-2:#F7F7F7;--line:#EBEBEB;--border:#D9D9D9;--border-strong:#767676;--ink:#141414;--ink-2:#525252;--ink-3:#6B6B6B;--on-ink:#FFFFFF;--on-accent:#141414;--accent:#FF9714;--link:#A65300;--gr-bg:#EEEEEE;--aus-bg:#FFF3E3;--aus-line:#F6DDBB;--aus-border:#F0C48A;--flash:#FFE7C7;--ok-bg:#E3F4EC;--ok-ink:#0F6B4C;--md-bg:#FFF1E0;--md-ink:#8A4500;--bad-bg:#FDECEC;--bad-ink:#9B1C1C;--err:#B42318;--bar-ok:#178A5B;--bar-md:#FF9714;--bar-bad:#D64545;--scrim:rgba(0,0,0,.40);--skeleton:#EEEEEE;--focus:#FF9714;--focus-inner:#141414;color-scheme:light}
+.t-oscuro{--canvas:#0A0A0A;--surface:#141414;--surface-2:#1C1C1C;--line:#262626;--border:#2E2E2E;--border-strong:#6E6E6E;--ink:#F5F5F5;--ink-2:#B3B3B3;--ink-3:#9E9E9E;--on-ink:#0A0A0A;--on-accent:#0A0A0A;--accent:#FF9714;--link:#FF9714;--focus:#FF9714;--focus-inner:transparent;--gr-bg:#262626;--aus-bg:#2A1F12;--aus-line:#3D2C17;--aus-border:#7A5428;--flash:#3A2810;--ok-bg:#0E2A1E;--ok-ink:#6FDCA6;--md-bg:#2E1E0A;--md-ink:#FFB866;--bad-bg:#3A1517;--bad-ink:#FF9C9C;--err:#FF7B72;--bar-ok:#34C27D;--bar-md:#FF9714;--bar-bad:#F26B6B;--scrim:rgba(0,0,0,.70);--skeleton:#262626;color-scheme:dark}
+.c-ok::before,.lv-alto::before{content:"";flex:none;width:8px;height:4px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-1px) rotate(-45deg);margin:0 1px}
+.c-md::before,.lv-medio::before{content:"";flex:none;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid currentColor}
+.c-bad::before,.lv-bajo::before{content:"!";flex:none;display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;box-sizing:border-box;border:1.5px solid currentColor;border-radius:50%;font-size:9px;font-weight:800;line-height:1}
+
+*{box-sizing:border-box}
+a{color:var(--link)}a:hover{color:var(--ink)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 2px var(--focus-inner)}
+.c{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 8px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;border:1.5px solid transparent}
+.c-nv{background:var(--line);color:var(--ink)}
+.c-ok{background:var(--ok-bg);color:var(--ok-ink)}
+.c-md{background:var(--md-bg);color:var(--md-ink)}
+.c-bad{background:var(--bad-bg);color:var(--bad-ink)}
+.c-dash{border:1.5px dashed var(--border-strong);color:var(--ink-2);background:var(--surface)}
+.c-out{border-color:var(--border-strong);color:var(--ink);background:var(--surface)}
+.c-gr{background:var(--gr-bg);color:var(--ink-2)}
+.b{height:36px;border-radius:8px;padding:0 14px;font-size:14px;font-weight:600;border:1.5px solid var(--border-strong);display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none;background:var(--surface);color:var(--ink)}
+.bp{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.bt{border-color:transparent;background:transparent;text-decoration:underline;text-underline-offset:3px;padding:0 6px;height:28px;font-size:13px}
+.sel{height:34px;border-radius:8px;padding:0 12px;font-size:13px;font-weight:600;border:1.5px solid var(--border);display:inline-flex;align-items:center;gap:8px;background:var(--surface);color:var(--ink)}
+.nav{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;font-size:14px;color:var(--ink-2);text-decoration:none}
+.nav.on{background:var(--line);color:var(--ink);font-weight:600}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.h2{font-family:Outfit,Inter,sans-serif;font-size:18px;line-height:24px;font-weight:600;margin:0}
+.sub{font-size:12px;line-height:16px;color:var(--ink-2)}
+.dl{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:20px}
+.dl dt{color:var(--ink-2);font-size:13px}
+.dl dd{margin:0}
+.tab{font-size:14px;font-weight:600;padding:12px 2px;color:var(--ink-2);border-bottom:3px solid transparent;white-space:nowrap;text-decoration:none}
+.tab.on{color:var(--on-accent);border-bottom-color:var(--accent)}
+.kpi{flex:1 1 130px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;background:var(--surface)}
+.kpi b{font-family:Outfit,Inter,sans-serif;font-size:22px;line-height:28px;font-weight:600}
+.cr{display:grid;grid-template-columns:24px minmax(0,1.4fr) minmax(0,1fr) 150px 92px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:18px}
+.n{width:24px;height:24px;border-radius:50%;background:var(--line);font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.bk{fill:var(--line)}.bf-ok{fill:var(--bar-ok)}.bf-md{fill:var(--bar-md)}.bf-bad{fill:var(--bar-bad)}
+.tl{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:18px}
+.bub{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.cur{background:var(--aus-bg)}
+</style>
+</helmet>
+<div class="{{temaCls}}" style="width: 100%; min-height: 1560px; background: var(--canvas); font-family: Inter, system-ui, sans-serif; color: var(--ink); display: flex; flex-direction: column">
+
+  <header style="height: 60px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 16px; padding: 0 20px; flex-wrap: wrap">
+    <img src="/_blob/1cb64f3ebbb2f5f58820e7f716939a24" alt="Jóvenes creaTIvos" style="width: 36px; height: 36px">
+    <span style="font-family: Outfit, Inter, sans-serif; font-weight: 600; font-size: 16px">Seguimiento</span>
+    <span class="sel">Jóvenes creaTIvos · 2026<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2.5" aria-hidden="true" style="stroke: var(--ink)"><path d="M6 9l6 6 6-6"></path></svg></span>
+    <label style="flex: 1 1 260px; max-width: 420px; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border: 1.5px solid var(--border-strong); border-radius: 10px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--ink)"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><input aria-label="Buscar participante" placeholder="Documento, correo o celular" style="border: 0; outline: 0; font: inherit; color: var(--ink); flex: 1; background: transparent; min-width: 0"></label>
+    <span style="flex: 1"></span>
+    <span style="width: 32px; height: 32px; border-radius: 50%; background: #1D4ED8; color: #FFFFFE; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">JL</span>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; flex: 1">
+    <nav aria-label="Menú principal" style="flex: 1 1 220px; max-width: 240px; background: var(--surface); border-right: 1px solid var(--border); padding: 16px 12px; display: flex; flex-direction: column; gap: 2px">
+      <a class="nav" href="#">Inicio</a>
+      <a class="nav on" href="#" aria-current="page"><span style="width: 4px; height: 20px; border-radius: 2px; background: var(--accent)"></span>Seguimiento</a>
+      <a class="nav" href="#">Ciudades</a>
+      <a class="nav" href="#">Cursos y horarios</a>
+      <a class="nav" href="#">Casos</a>
+      <a class="nav" href="#">Novedades</a>
+    </nav>
+
+    <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <section style="background: var(--surface); border-bottom: 1px solid var(--border); padding: 18px 28px 0; display: flex; flex-direction: column; gap: 12px">
+        <span class="sub" style="font-size: 13px"><a href="#">Seguimiento</a> › Valentina Ríos</span>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+          <div style="display: flex; align-items: center; gap: 14px">
+            <span style="width: 56px; height: 56px; border-radius: 50%; background: var(--line); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px">VR</span>
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap"><h1 style="margin: 0; font-family: Outfit, Inter, sans-serif; font-size: 28px; line-height: 36px; font-weight: 600">Valentina Ríos</h1><span class="c c-nv">Activa</span><span class="c c-bad">Caso crítico</span></div>
+              <span class="sub" style="font-size: 13px">TI 1000000031 · Bogotá · BOG-02 · Ruta básica · Monitora de ciudad: Paula Cárdenas</span>
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <button class="b">Nueva novedad</button>
+            <button class="b">Crear caso</button>
+            <button class="b">Proponer retiro</button>
+            <button class="b bp">Agregar comentario</button>
+          </div>
+        </div>
+        <div role="tablist" aria-label="Secciones de la ficha" style="display: flex; gap: 24px; overflow-x: auto">
+          <a class="tab on" href="#" role="tab" aria-selected="true">Resumen</a>
+          <a class="tab" href="#" role="tab" aria-selected="false">Cursos y asistencia</a>
+          <a class="tab" href="#" role="tab" aria-selected="false">Presenciales y visitas</a>
+          <a class="tab" href="#" role="tab" aria-selected="false">Formularios y EmoFlow</a>
+          <a class="tab" href="#" role="tab" aria-selected="false">Proyecto final</a>
+          <a class="tab" href="#" role="tab" aria-selected="false">Casos y novedades · 2</a>
+          <a class="tab" href="#" role="tab" aria-selected="false">Comunicaciones</a>
+          <a class="tab" href="#" role="tab" aria-selected="false">Historial</a>
+        </div>
+      </section>
+
+      <div style="padding: 20px 28px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; gap: 10px; flex-wrap: wrap">
+          <div class="kpi"><span class="sub" style="font-weight: 600">Avance actual · HTML</span><b>35 %</b><span class="c c-md" style="align-self: flex-start">En riesgo</span></div>
+          <div class="kpi"><span class="sub" style="font-weight: 600">Asistencia del año</span><b>62 %</b><span class="c c-md" style="align-self: flex-start">En riesgo</span></div>
+          <div class="kpi"><span class="sub" style="font-weight: 600">EmoFlow</span><b>6 de 31</b><span class="c c-bad" style="align-self: flex-start">Crítico</span></div>
+          <div class="kpi"><span class="sub" style="font-weight: 600">Formularios</span><b>2 de 6</b><span class="sub">4 sin completar</span></div>
+          <div class="kpi"><span class="sub" style="font-weight: 600">Presenciales</span><b>1 de 3</b><span class="sub">Visita SENA: no asistió</span></div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+          <div style="flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+            <section class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center"><h2 class="h2">Datos personales</h2><span class="sub">Editas como coordinador · cada cambio queda en el historial</span></div>
+              <dl style="margin: 0">
+                <sc-for list="{{datos}}" as="d" hint-placeholder-count="9"><div class="dl"><dt>{{d.k}}</dt><dd>{{d.v}}</dd><button class="b bt" aria-label="Editar {{d.k}}">Editar</button></div></sc-for>
+              </dl>
+            </section>
+
+            <section class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center"><h2 class="h2">Credenciales de Q10</h2><span class="c c-gr"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="2.5" aria-hidden="true" style="stroke: var(--ink-2)"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Cifradas</span></div>
+              <div class="dl" style="grid-template-columns: 150px minmax(0, 1fr)"><dt>Usuario</dt><dd style="letter-spacing: .2em">••••••••••••</dd></div>
+              <div class="dl" style="grid-template-columns: 150px minmax(0, 1fr)"><dt>Contraseña</dt><dd style="letter-spacing: .2em">••••••••</dd></div>
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap"><span class="sub">Al mostrarlas queda registrado quién y cuándo. Última consulta: Paula Cárdenas, 5 nov, 4:12 p. m.</span><button class="b"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="1.75" aria-hidden="true" style="stroke: var(--ink)"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>Mostrar</button></div>
+            </section>
+
+            <section class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center"><h2 class="h2">Ruta y cursos</h2><span class="sub">Q10 actualizado hoy, 6:00 a. m.</span></div>
+              <div class="cr" style="font-size: 12px; font-weight: 600; color: var(--ink-2); padding-top: 0"><span></span><span>Curso</span><span>Horario</span><span>Avance Q10</span><span>Estado</span></div>
+              <sc-for list="{{cursos}}" as="c" hint-placeholder-count="11">
+                <div class="cr {{c.cur}}"><span class="n">{{c.i}}</span><b style="font-weight: 600">{{c.n}}</b><span class="sub" style="font-size: 13px">{{c.h}}</span><span style="display: flex; align-items: center; gap: 8px"><svg width="64" height="6" viewBox="0 0 64 6" aria-hidden="true"><rect class="bk" width="64" height="6" rx="3"></rect><rect class="{{c.bf}}" width="{{c.w}}" height="6" rx="3"></rect></svg><span style="font-variant-numeric: tabular-nums">{{c.t}}</span></span><span><span class="c {{c.lv}}">{{c.e}}</span></span></div>
+              </sc-for>
+            </section>
+          </div>
+
+          <div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+            <section class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center"><h2 class="h2">Asistencia · HTML</h2><span class="sub">Martes 6:00 p. m.</span></div>
+              <sc-for list="{{asis}}" as="a" hint-placeholder-count="3">
+                <div class="tl">
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><b>{{a.s}}</b><span style="display: flex; gap: 6px"><span class="c {{a.cls}}">{{a.est}}</span><span class="c {{a.evCls}}">{{a.ev}}</span></span></div>
+                  <sc-for list="{{a.com}}" as="x" hint-placeholder-count="2"><div class="bub"><b>{{x.quien}}</b> <span class="sub">{{x.cuando}}</span><br>{{x.txt}}</div></sc-for>
+                </div>
+              </sc-for>
+            </section>
+
+            <section class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center"><h2 class="h2">Casos y novedades</h2><a href="#" class="sub" style="color: var(--link); font-size: 13px">Ver todo</a></div>
+              <div style="border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+                <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap"><b style="font-size: 14px; flex: 1">Caso · No responde</b><span class="c c-bad">Crítico</span><span class="c" style="border: 1.5px dashed var(--border-strong); color: var(--ink)">Automático</span></div>
+                <span>En seguimiento · responsable Paula Cárdenas · desde 3 nov</span>
+              </div>
+              <div style="border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+                <div style="display: flex; gap: 6px; align-items: center"><b style="font-size: 14px; flex: 1">N-0151 · Cambio de horario</b><span class="c c-nv">En proceso</span></div>
+                <span>Pide pasar a Jueves 6:00 p. m. · responsable Jorge Lozano</span>
+              </div>
+            </section>
+
+            <section class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center"><h2 class="h2">Historial reciente</h2><a href="#" class="sub" style="color: var(--link); font-size: 13px">Ver historial completo</a></div>
+              <sc-for list="{{hist}}" as="h" hint-placeholder-count="4"><div style="display: flex; gap: 10px; font-size: 13px; line-height: 18px; padding-bottom: 8px; border-bottom: 1px solid var(--line)"><b style="width: 92px; flex: none">{{h.c}}</b><span>{{h.t}}</span></div></sc-for>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tema":{"editor":"enum","options":["claro","oscuro"],"default":"claro"},"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() { const v = this._vals() || {}; v.temaCls = 't-' + (this.props.tema ?? 'claro'); return v; }
+  _vals() {
+    const lv = (p) => p >= 90 ? 'c-ok' : p > 30 ? 'c-md' : 'c-bad';
+    const bf = (p) => p >= 90 ? 'bf-ok' : p > 30 ? 'bf-md' : 'bf-bad';
+    const cur = [
+      ['Bienvenida', 'Asistió · 2 mar', 100, 'Terminado'], ['Hackea tu Cerebro', 'Mar 6:00 p. m.', 100, 'Terminado'], ['Habilidades Esenciales', 'Mar 6:00 p. m.', 100, 'Terminado'],
+      ['Emprendimiento', 'Jue 6:00 p. m.', 92, 'Terminado'], ['Inteligencia Artificial', 'Mar 6:00 p. m.', 100, 'Terminado'], ['Lógica de Programación', 'Sáb 9:00 a. m.', 72, 'En riesgo'],
+      ['HTML', 'Mar 6:00 p. m. · actual', 35, 'En riesgo'], ['JavaScript y CSS', 'Sin prematrícula', null, 'Pendiente'], ['Backend', '—', null, 'Pendiente'], ['React', '—', null, 'Pendiente'], ['VISA', '—', null, 'Pendiente']
+    ];
+    return {
+      datos: [
+        { k: 'Documento', v: 'Tarjeta de identidad 1000000031' },
+        { k: 'Correo', v: 'valentina.rios.jc@correo.com' },
+        { k: 'Celular', v: '+57 300 000 0031' },
+        { k: 'Celular alterno', v: '+57 300 000 0099 (acudiente)' },
+        { k: 'Nacimiento', v: '12 mar 2009 · 17 años' },
+        { k: 'Género', v: 'Femenino' },
+        { k: 'Situación escolar', v: 'Colegio · grado 11' },
+        { k: 'Institución', v: 'Colegio de Ejemplo IED' },
+        { k: 'Aliado', v: 'Visa' }
+      ],
+      cursos: cur.map(([n, h, p, e], i) => ({ i: i + 1, n, h, t: p == null ? 'Sin datos' : p + ' %', w: p == null ? 0 : Math.round(p * 0.64), bf: p == null ? 'bk' : bf(p), e: p == null ? e : (p >= 90 ? 'Al día' : e), lv: p == null ? 'c-gr' : lv(p), cur: n === 'HTML' ? 'cur' : '' })),
+      asis: [
+        { s: 'Sesión 1 · 27 oct', est: 'No asistió', cls: 'c-bad', ev: 'Evidencia registrada', evCls: 'c-ok', com: [{ quien: 'Paula Cárdenas (ciudad)', cuando: '28 oct', txt: 'Problemas de internet; envió foto de la guía resuelta.' }] },
+        { s: 'Sesión 2 · 3 nov', est: 'No asistió', cls: 'c-bad', ev: 'Evidencia pendiente', evCls: 'c-md', com: [{ quien: 'Ana Torres (en vivo)', cuando: '6:12 p. m.', txt: 'Llamada · No respondió' }] },
+        { s: 'Sesión 3 · 10 nov', est: 'No asistió', cls: 'c-bad', ev: 'Evidencia pendiente', evCls: 'c-md', com: [{ quien: 'Laura Peña (en vivo)', cuando: '6:08 p. m.', txt: 'Llamada · No respondió' }, { quien: 'Paula Cárdenas (ciudad)', cuando: '11 nov', txt: 'Tuvo cita médica. Se pone al día con la grabación esta semana.' }] }
+      ],
+      hist: [
+        { c: '11 nov', t: 'Paula Cárdenas comentó la ausencia de HTML S3' },
+        { c: '10 nov', t: 'Laura Peña registró contacto en vivo: Llamada · No respondió' },
+        { c: '5 nov', t: 'Paula Cárdenas consultó las credenciales de Q10' },
+        { c: '3 nov', t: 'Caso crítico creado (automático) y clasificado por Paula Cárdenas' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

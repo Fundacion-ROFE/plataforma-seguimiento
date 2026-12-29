@@ -71,6 +71,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Cambiado
 
+- Documentación: `docs/plan.md` suma la terminología de "Ciudad", RNF-21 (claro y oscuro), la sesión que termina sola y el orden real de la fase 2; `docs/prototipos/README.md` suma los archivos fuente y las decisiones 8 a 14 y la aprobación de las pantallas 2, 4, 8 y 9, sin perder las anteriores. Nuevos `docs/estado-del-proyecto.md`, `docs/contexto-del-proyecto.md` y `docs/prototipos/fuente/`.
 - `FormularioAccion` y los campos de formulario pasan a `src/shared/ui` para reutilizarlos entre módulos.
 - La semilla asigna los roles de prueba con su alcance, y las pruebas preparan su propio alcance (`tests/soporte/alcance-prueba.ts`).
 - Orden de las historias de la fase 2: HU-03 antes que HU-02, para que la asignación de roles tenga alcance real (programas, cohortes y sedes).

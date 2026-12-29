@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tabla general de seguimiento · computador</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t-claro{--canvas:#F5F5F5;--surface:#FFFFFF;--surface-2:#F7F7F7;--line:#EBEBEB;--border:#D9D9D9;--border-strong:#767676;--ink:#141414;--ink-2:#525252;--ink-3:#6B6B6B;--on-ink:#FFFFFF;--on-accent:#141414;--accent:#FF9714;--link:#A65300;--gr-bg:#EEEEEE;--aus-bg:#FFF3E3;--aus-line:#F6DDBB;--aus-border:#F0C48A;--flash:#FFE7C7;--ok-bg:#E3F4EC;--ok-ink:#0F6B4C;--md-bg:#FFF1E0;--md-ink:#8A4500;--bad-bg:#FDECEC;--bad-ink:#9B1C1C;--err:#B42318;--bar-ok:#178A5B;--bar-md:#FF9714;--bar-bad:#D64545;--scrim:rgba(0,0,0,.40);--skeleton:#EEEEEE;--focus:#FF9714;--focus-inner:#141414;color-scheme:light}
+.t-oscuro{--canvas:#0A0A0A;--surface:#141414;--surface-2:#1C1C1C;--line:#262626;--border:#2E2E2E;--border-strong:#6E6E6E;--ink:#F5F5F5;--ink-2:#B3B3B3;--ink-3:#9E9E9E;--on-ink:#0A0A0A;--on-accent:#0A0A0A;--accent:#FF9714;--link:#FF9714;--focus:#FF9714;--focus-inner:transparent;--gr-bg:#262626;--aus-bg:#2A1F12;--aus-line:#3D2C17;--aus-border:#7A5428;--flash:#3A2810;--ok-bg:#0E2A1E;--ok-ink:#6FDCA6;--md-bg:#2E1E0A;--md-ink:#FFB866;--bad-bg:#3A1517;--bad-ink:#FF9C9C;--err:#FF7B72;--bar-ok:#34C27D;--bar-md:#FF9714;--bar-bad:#F26B6B;--scrim:rgba(0,0,0,.70);--skeleton:#262626;color-scheme:dark}
+.c-ok::before,.lv-alto::before{content:"";flex:none;width:8px;height:4px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-1px) rotate(-45deg);margin:0 1px}
+.c-md::before,.lv-medio::before{content:"";flex:none;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid currentColor}
+.c-bad::before,.lv-bajo::before{content:"!";flex:none;display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;box-sizing:border-box;border:1.5px solid currentColor;border-radius:50%;font-size:9px;font-weight:800;line-height:1}
+
+*{box-sizing:border-box}
+a{color:var(--link)}a:hover{color:var(--ink)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 2px var(--focus-inner)}
+.c{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 8px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;border:1.5px solid transparent}
+.c-nv{background:var(--line);color:var(--ink)}
+.c-ok{background:var(--ok-bg);color:var(--ok-ink)}
+.c-md{background:var(--md-bg);color:var(--md-ink)}
+.c-bad{background:var(--bad-bg);color:var(--bad-ink)}
+.c-dash{border:1.5px dashed var(--border-strong);color:var(--ink-2);background:var(--surface)}
+.c-out{border-color:var(--border-strong);color:var(--ink);background:var(--surface)}
+.c-gr{background:var(--gr-bg);color:var(--ink-2)}
+.b{height:36px;border-radius:8px;padding:0 14px;font-size:14px;font-weight:600;border:1.5px solid var(--border-strong);display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none;background:var(--surface);color:var(--ink)}
+.bp{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sel{height:34px;border-radius:8px;padding:0 12px;font-size:13px;font-weight:600;border:1.5px solid var(--border);display:inline-flex;align-items:center;gap:8px;background:var(--surface);color:var(--ink)}
+.flt{height:32px;border-radius:8px;padding:0 10px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:8px;background:var(--line);color:var(--ink);border:0}
+.gt{height:32px;border-radius:999px;padding:0 12px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--border-strong);background:var(--surface);color:var(--ink);white-space:nowrap}
+.gt.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.nav{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;font-size:14px;color:var(--ink-2);text-decoration:none}
+.nav.on{background:var(--line);color:var(--ink);font-weight:600}
+.av{width:30px;height:30px;border-radius:50%;background:var(--line);color:var(--ink);font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none;border:2px solid var(--surface)}
+.sub{font-size:12px;line-height:16px;color:var(--ink-2)}
+.row{display:flex;width:max-content;min-width:100%}
+.cl{flex:none;padding:0 10px;display:flex;align-items:center;gap:8px;min-height:48px;border-bottom:1px solid var(--line);font-size:13px;line-height:18px;font-variant-numeric:tabular-nums;background:var(--surface)}
+.hd .cl{min-height:36px;background:var(--surface-2);font-size:12px;font-weight:600;color:var(--ink-2);border-bottom:1px solid var(--border)}
+.gh .cl{min-height:34px;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--ink);border-bottom:1px solid var(--border);justify-content:space-between}
+.gh .alt{background:var(--surface-2)}
+.stk{position:sticky;left:0;z-index:2}
+.stk2{position:sticky;left:40px;z-index:2;box-shadow:inset -1px 0 0 var(--border)}
+.flash .cl{background:var(--flash)}
+.w-ses{width:348px}.w-pres{width:288px}.w-form{width:330px}.w-emo{width:264px}.w-proy{width:270px}
+.w40{width:40px}.w64{width:64px}.w84{width:84px}.w96{width:96px}.w110{width:110px}.w120{width:120px}.w140{width:140px}.w150{width:150px}.w160{width:160px}.w220{width:220px}.w260{width:260px}
+.cb{width:16px;height:16px;border:2px solid var(--border-strong);border-radius:4px;background:var(--surface);display:inline-block}
+.cb.on{background:var(--accent);border-color:var(--ink)}
+.bk{fill:var(--line)}.bf-ok{fill:var(--bar-ok)}.bf-md{fill:var(--bar-md)}.bf-bad{fill:var(--bar-bad)}
+.edit{border:2px solid #0E7490;border-radius:4px;position:relative;padding:4px 8px;width:100%;margin-top:10px}
+.tag{position:absolute;top:-19px;right:-2px;background:#0E7490;color:var(--on-ink);font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px 4px 0 0}
+.me{border:2px solid var(--ink);border-radius:4px;padding:4px 8px;width:100%;outline:3px solid var(--accent);outline-offset:1px;background:var(--surface)}
+</style>
+</helmet>
+<div class="{{temaCls}}" style="width: 100%; min-height: 1040px; background: var(--canvas); font-family: Inter, system-ui, sans-serif; color: var(--ink); display: flex; flex-direction: column">
+
+  <header style="height: 60px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 16px; padding: 0 20px; flex-wrap: wrap">
+    <img src="/_blob/1cb64f3ebbb2f5f58820e7f716939a24" alt="Jóvenes creaTIvos" style="width: 36px; height: 36px">
+    <span style="font-family: Outfit, Inter, sans-serif; font-weight: 600; font-size: 16px">Seguimiento</span>
+    <span class="sel">Jóvenes creaTIvos · 2026<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2.5" aria-hidden="true" style="stroke: var(--ink)"><path d="M6 9l6 6 6-6"></path></svg></span>
+    <span style="flex: 1"></span>
+    <span class="av" style="background: #1D4ED8; color: #FFFFFE">JL</span>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; flex: 1">
+    <nav aria-label="Menú principal" style="flex: 1 1 220px; max-width: 240px; background: var(--surface); border-right: 1px solid var(--border); padding: 16px 12px; display: flex; flex-direction: column; gap: 2px">
+      <a class="nav" href="#">Inicio</a>
+      <a class="nav on" href="#" aria-current="page"><span style="width: 4px; height: 20px; border-radius: 2px; background: var(--accent)"></span>Seguimiento</a>
+      <a class="nav" href="#">Ciudades</a>
+      <a class="nav" href="#">Cursos y horarios</a>
+      <a class="nav" href="#">Casos</a>
+      <a class="nav" href="#">Novedades</a>
+      <a class="nav" href="#">Retiros</a>
+      <a class="nav" href="#">Estadísticas</a>
+    </nav>
+
+    <main style="flex: 999 1 560px; min-width: 0; padding: 24px 28px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; justify-content: space-between">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-family: Outfit, Inter, sans-serif; font-size: 32px; line-height: 40px; font-weight: 600">Seguimiento</h1>
+          <span class="sub" style="font-size: 13px">Bogotá y Barranquilla · 136 activos · 18 revocados aparte · Q10 actualizado hoy 6:00 a. m.</span>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center">
+          <span style="display: flex; align-items: center; gap: 8px; font-size: 13px; margin-right: 8px"><span style="display: flex"><span class="av" style="background: #6D28D9; color: #FFFFFE">LP</span><span class="av" style="background: #0E7490; color: #FFFFFE; margin-left: -8px">PC</span><span class="av" style="background: #BE185D; color: #FFFFFE; margin-left: -8px">DA</span></span>3 personas aquí</span>
+          <button class="b">Guardar vista</button>
+          <button class="b bp">Exportar a Excel</button>
+        </div>
+      </div>
+
+      <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line)">
+          <span class="sel">Vista: Seguimiento semanal<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="2.5" aria-hidden="true" style="stroke: var(--ink)"><path d="M6 9l6 6 6-6"></path></svg></span>
+          <label style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border: 1.5px solid var(--border-strong); border-radius: 8px; font-size: 13px; width: 280px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true" style="stroke: var(--ink)"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><input aria-label="Buscar por documento, correo o celular" placeholder="Documento, correo o celular" style="border: 0; outline: 0; font: inherit; color: var(--ink); flex: 1; background: transparent; min-width: 0"></label>
+          <span class="flt">Ciudad: BOG, BAQ <span aria-hidden="true">✕</span></span>
+          <span class="flt">Estado: Activo <span aria-hidden="true">✕</span></span>
+          <span class="flt">Curso: HTML <span aria-hidden="true">✕</span></span>
+          <button class="gt" style="border-style: dashed">+ Filtro</button>
+          <span style="flex: 1"></span>
+          <span class="sub">Densidad</span><span class="sel" style="height: 30px">Compacta</span>
+        </div>
+        <div role="group" aria-label="Grupos de columnas" style="display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--border); align-items: center">
+          <span class="sub" style="margin-right: 4px; font-weight: 600">Columnas:</span>
+          <sc-for list="{{gToggles}}" as="g" hint-placeholder-count="8"><button class="gt {{g.cls}}" aria-pressed="{{g.on}}" onClick="{{g.toggle}}">{{g.label}}<span aria-hidden="true">{{g.arrow}}</span></button></sc-for>
+        </div>
+
+        <div style="overflow-x: auto">
+          <div class="row gh">
+            <div class="cl w40 stk"></div>
+            <div class="cl w220 stk2">Participante</div>
+            <sc-if value="{{g.info}}"><div class="cl" style="width: 398px">Información general</div></sc-if>
+            <sc-if value="{{g.cursos}}"><div class="cl alt" style="width: 410px">Cursos y avance Q10</div></sc-if>
+            <sc-if value="{{g.cursosC}}"><div class="cl alt w120">Cursos</div></sc-if>
+            <div class="cl {{sesW}}">Sesiones</div>
+            <div class="cl alt {{presW}}">Presenciales</div>
+            <div class="cl {{formW}}">Formularios</div>
+            <div class="cl alt {{emoW}}">EmoFlow</div>
+            <div class="cl {{proyW}}">Proyecto final</div>
+            <sc-if value="{{g.est}}"><div class="cl alt" style="width: 520px">Estado y seguimiento</div></sc-if>
+            <sc-if value="{{g.estC}}"><div class="cl alt w120">Estado</div></sc-if>
+          </div>
+          <div class="row hd">
+            <div class="cl w40 stk"><span class="cb"></span></div>
+            <div class="cl w220 stk2">Nombre y documento ↑</div>
+            <sc-if value="{{g.info}}"><div class="cl w64">Ciudad</div><div class="cl w84">Grupo</div><div class="cl w140">Celular</div><div class="cl w110">Monitor</div></sc-if>
+            <sc-if value="{{g.cursos}}"><div class="cl w110">Curso actual</div><div class="cl w150">HTML</div><div class="cl w150">JS y CSS</div></sc-if>
+            <sc-if value="{{g.cursosC}}"><div class="cl w120">Avance actual</div></sc-if>
+            <sc-if value="{{g.ses}}"><div class="cl w84">HTML S1</div><div class="cl w84">HTML S2</div><div class="cl w84">HTML S3</div><div class="cl w96">Evidencias</div></sc-if>
+            <sc-if value="{{g.sesC}}"><div class="cl w120">Asistencia</div></sc-if>
+            <sc-if value="{{g.pres}}"><div class="cl w96">Mayo</div><div class="cl w96">Junio</div><div class="cl w96">Visita SENA</div></sc-if>
+            <sc-if value="{{g.presC}}"><div class="cl w110">Asistió</div></sc-if>
+            <sc-if value="{{g.form}}"><div class="cl w110">Diagnóstico</div><div class="cl w110">Encuesta ago.</div><div class="cl w110">Testimonio</div></sc-if>
+            <sc-if value="{{g.formC}}"><div class="cl w110">Completos</div></sc-if>
+            <sc-if value="{{g.emo}}"><div class="cl w84">Sem. 30</div><div class="cl w84">Sem. 31</div><div class="cl w96">Total</div></sc-if>
+            <sc-if value="{{g.emoC}}"><div class="cl w110">Semanas</div></sc-if>
+            <sc-if value="{{g.proy}}"><div class="cl w110">Modalidad</div><div class="cl w160">Proyecto</div></sc-if>
+            <sc-if value="{{g.proyC}}"><div class="cl w120">Modalidad</div></sc-if>
+            <sc-if value="{{g.est}}"><div class="cl w110">Inscripción</div><div class="cl w150">Caso</div><div class="cl w260">Comentario del monitor</div></sc-if>
+            <sc-if value="{{g.estC}}"><div class="cl w120">Inscripción</div></sc-if>
+          </div>
+          <sc-for list="{{rows}}" as="r" hint-placeholder-count="10">
+            <div class="row {{r.rowCls}}">
+              <div class="cl w40 stk"><span class="cb {{r.cbCls}}"></span></div>
+              <div class="cl w220 stk2" style="flex-direction: column; align-items: flex-start; justify-content: center; gap: 0"><a href="#" style="color: var(--ink); font-weight: 600; text-decoration: none">{{r.nombre}}</a><span class="sub">{{r.doc}}</span></div>
+              <sc-if value="{{g.info}}"><div class="cl w64">{{r.ciudad}}</div><div class="cl w84">{{r.grupo}}</div><div class="cl w140">{{r.cel}}</div><div class="cl w110">{{r.mon}}</div></sc-if>
+              <sc-if value="{{g.cursos}}">
+                <div class="cl w110">{{r.curso}}</div>
+                <div class="cl w150"><svg width="56" height="6" viewBox="0 0 56 6" aria-hidden="true"><rect class="bk" width="56" height="6" rx="3"></rect><rect class="{{r.h.bf}}" width="{{r.h.w}}" height="6" rx="3"></rect></svg><b>{{r.h.t}}</b></div>
+                <div class="cl w150"><svg width="56" height="6" viewBox="0 0 56 6" aria-hidden="true"><rect class="bk" width="56" height="6" rx="3"></rect><rect class="{{r.j.bf}}" width="{{r.j.w}}" height="6" rx="3"></rect></svg><b>{{r.j.t}}</b></div>
+              </sc-if>
+              <sc-if value="{{g.cursosC}}"><div class="cl w120"><span class="c {{r.h.lv}}">{{r.h.t}}</span></div></sc-if>
+              <sc-if value="{{g.ses}}"><sc-for list="{{r.s}}" as="x" hint-placeholder-count="3"><div class="cl w84"><span class="c {{x.cls}}">{{x.t}}</span></div></sc-for><div class="cl w96"><span class="c {{r.evCls}}">{{r.ev}}</span></div></sc-if>
+              <sc-if value="{{g.sesC}}"><div class="cl w120"><span class="c {{r.a.lv}}">{{r.a.t}}</span></div></sc-if>
+              <sc-if value="{{g.pres}}"><div class="cl w96">{{r.p1}}</div><div class="cl w96">{{r.p2}}</div><div class="cl w96">{{r.p3}}</div></sc-if>
+              <sc-if value="{{g.presC}}"><div class="cl w110">{{r.pres}}</div></sc-if>
+              <sc-if value="{{g.form}}"><sc-for list="{{r.f}}" as="x" hint-placeholder-count="3"><div class="cl w110"><span class="c {{x.cls}}">{{x.t}}</span></div></sc-for></sc-if>
+              <sc-if value="{{g.formC}}"><div class="cl w110">{{r.form}}</div></sc-if>
+              <sc-if value="{{g.emo}}"><div class="cl w84">{{r.e1}}</div><div class="cl w84">{{r.e2}}</div><div class="cl w96">{{r.emo}}</div></sc-if>
+              <sc-if value="{{g.emoC}}"><div class="cl w110">{{r.emo}}</div></sc-if>
+              <sc-if value="{{g.proy}}"><div class="cl w110">{{r.mod}}</div><div class="cl w160">{{r.proy}}</div></sc-if>
+              <sc-if value="{{g.proyC}}"><div class="cl w120">{{r.mod}}</div></sc-if>
+              <sc-if value="{{g.est}}">
+                <div class="cl w110"><span class="c c-nv">{{r.est}}</span></div>
+                <div class="cl w150"><span class="c {{r.casoCls}}">{{r.caso}}</span></div>
+                <div class="cl w260" style="padding: 4px 8px">
+                  <sc-if value="{{r.cN}}"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.com}}</span></sc-if>
+                  <sc-if value="{{r.cOther}}"><span class="edit">{{r.com}}<span class="tag">Paula C. edita</span></span></sc-if>
+                  <sc-if value="{{r.cMe}}"><span class="me">{{r.com}}</span></sc-if>
+                  <sc-if value="{{r.cSave}}"><span style="display: flex; gap: 6px; align-items: center; width: 100%"><span style="flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.com}}</span><span class="c c-gr">Guardando…</span></span></sc-if>
+                </div>
+              </sc-if>
+              <sc-if value="{{g.estC}}"><div class="cl w120"><span class="c c-nv">{{r.est}}</span></div></sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; font-size: 13px; flex-wrap: wrap; gap: 8px">
+          <span class="sub" style="font-size: 13px">1–10 de 136 · 1 seleccionado · los cambios de otros se resaltan unos segundos</span>
+          <span style="display: flex; gap: 8px"><button class="b" style="height: 32px">‹ Anterior</button><button class="b" style="height: 32px">Siguiente ›</button></span>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tema":{"editor":"enum","options":["claro","oscuro"],"default":"claro"},"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() { const v = this._vals() || {}; v.temaCls = 't-' + (this.props.tema ?? 'claro'); return v; }
+  constructor(props) {
+    super(props);
+    this.state = { g: { info: true, cursos: true, ses: false, pres: false, form: false, emo: false, proy: false, est: true } };
+  }
+  _vals() {
+    const G = this.state.g;
+    const lv = (p) => p == null ? 'c-dash' : p >= 90 ? 'c-ok' : p > 30 ? 'c-md' : 'c-bad';
+    const bf = (p) => p >= 90 ? 'bf-ok' : p > 30 ? 'bf-md' : 'bf-bad';
+    const pc = (p) => p == null ? { t: 'Sin datos', w: 0, bf: 'bk', lv: 'c-dash' } : { t: p + ' %', w: Math.round(p * 0.56), bf: bf(p), lv: lv(p) };
+    const S = { 'Sí': 'c-ok', 'No': 'c-bad', 'Parcial': 'c-md', '—': 'c-gr' };
+    const F = { 'Completo': 'c-ok', 'Sin completar': 'c-out' };
+    const raw = [
+      ['Andrés Patiño', 'CC 1000000012', 'BOG', 'BOG-01', '+57 300 000 0012', 'Paula C.', 'JS y CSS', 100, 72, ['Sí', 'Sí', 'Sí'], 'Al día', '3/3', '6/6', '29/31', 'Sol@', 'Agenda de citas', 'Activo', 'Sin caso', 'Va muy bien; apoya a su grupo', 'n'],
+      ['Camila Herrera', 'TI 1000000023', 'BOG', 'BOG-02', '+57 300 000 0023', 'Paula C.', 'JS y CSS', 94, 41, ['Sí', 'Sí', 'Parcial'], '1 pendiente', '2/3', '5/6', '27/31', 'En pareja', 'Huerta digital', 'Activo', 'Sin caso', 'Pidió cambio a martes 6 p. m.', 'me'],
+      ['Isabella Pérez', 'CC 1000000047', 'BOG', 'BOG-02', '+57 300 000 0047', 'Paula C.', 'HTML', 64, 12, ['Sí', 'No', 'No'], '2 pendientes', '2/3', '4/6', '18/31', '—', '—', 'Activo', 'Recuperable', 'Respondió por WhatsApp; está en el médico', 'other'],
+      ['Juan Esteban Mora', 'CC 1000000058', 'BAQ', 'BAQ-01', '+57 300 000 0058', 'Laura P.', 'HTML', 88, 30, ['Sí', 'Sí', 'Sí'], 'Al día', '1/3', '4/6', '22/31', 'Sol@', 'Bot de turnos', 'Activo', 'Sin caso', 'Contactado por llamada', 'flash'],
+      ['Kevin Castillo', 'TI 1000000069', 'BAQ', 'BAQ-02', '+57 300 000 0069', 'Laura P.', 'HTML', 35, 0, ['Sí', 'Parcial', 'No'], '2 pendientes', '0/3', '2/6', '9/31', '—', '—', 'Activo', 'Crítico', 'Cambió de colegio; revisar horario', 'save'],
+      ['Luisa Fernanda Rey', 'CC 1000000071', 'BOG', 'BOG-03', '+57 300 000 0071', 'Paula C.', 'HTML', 52, 18, ['Sí', 'Sí', 'No'], '1 pendiente', '2/3', '3/6', '15/31', 'En pareja', 'Huerta digital', 'Activo', 'Sin caso', 'Cita médica', 'n'],
+      ['Mateo Salazar', 'CC 1000000083', 'BOG', 'BOG-01', '+57 300 000 0083', 'Paula C.', 'HTML', null, null, ['No', 'No', 'No'], '3 pendientes', '0/3', '1/6', '2/31', '—', '—', 'Activo', 'Crítico', 'Correo rebotado; novedad abierta', 'n'],
+      ['Sara Muñoz', 'CC 1000000094', 'BAQ', 'BAQ-01', '+57 300 000 0094', 'Laura P.', 'Backend', 100, 96, ['Sí', 'Sí', 'Sí'], 'Al día', '3/3', '6/6', '31/31', 'Sol@', 'Tienda escolar', 'Activo', 'Sin caso', '—', 'n'],
+      ['Valentina Ríos', 'TI 1000000031', 'BOG', 'BOG-02', '+57 300 000 0031', 'Paula C.', 'HTML', 35, 8, ['No', 'No', 'No'], '2 pendientes', '1/3', '2/6', '6/31', '—', '—', 'Activo', 'Crítico', 'Tuvo cita médica; se pone al día', 'n'],
+      ['Emilia Valencia', 'CC 1000000105', 'BOG', 'BOG-03', '+57 300 000 0105', 'Paula C.', 'JS y CSS', 97, 58, ['Sí', 'Parcial', 'Sí'], 'Al día', '3/3', '5/6', '26/31', 'Sol@', 'Mapa de reciclaje', 'Activo', 'Sin caso', 'Se le cayó el internet en S2', 'n']
+    ];
+    const rows = raw.map((x, i) => {
+      const [nombre, doc, ciudad, grupo, cel, mon, curso, h, j, ses, ev, pres, form, emo, mod, proy, est, caso, com, st] = x;
+      const si = ses.filter((v) => v === 'Sí').length + ses.filter((v) => v === 'Parcial').length * 0.5;
+      const ap = Math.round(si / ses.length * 100);
+      const fs = parseInt(form, 10);
+      return {
+        nombre, doc, ciudad, grupo, cel, mon, curso, h: pc(h), j: pc(j),
+        s: ses.map((v) => ({ t: v, cls: S[v] })), a: { t: ses.filter((v) => v !== 'No').length + '/' + ses.length + ' · ' + ap + ' %', lv: lv(ap) },
+        ev, evCls: ev === 'Al día' ? 'c-ok' : 'c-md',
+        pres, p1: pres[0] > 0 ? 'Asistió AM' : 'No asistió', p2: pres[0] > 1 ? 'Asistió PM' : 'Confirmó', p3: pres[0] > 2 ? 'Asistió' : '—',
+        form, f: [{ t: fs > 0 ? 'Completo' : 'Sin completar' }, { t: fs > 3 ? 'Completo' : 'Sin completar' }, { t: fs > 5 ? 'Completo' : 'Sin completar' }].map((y) => ({ t: y.t, cls: F[y.t] })),
+        emo, e1: parseInt(emo, 10) > 20 ? 'Registró' : 'No', e2: parseInt(emo, 10) > 25 ? 'Registró' : 'No',
+        mod, proy, est, caso, casoCls: caso === 'Crítico' ? 'c-bad' : caso === 'Recuperable' ? 'c-md' : 'c-gr', com,
+        cN: st === 'n' || st === 'flash', cOther: st === 'other', cMe: st === 'me', cSave: st === 'save',
+        rowCls: st === 'flash' ? 'flash' : '', cbCls: i === 1 ? 'on' : ''
+      };
+    });
+    const defs = [['info', 'Información general'], ['cursos', 'Cursos y avance'], ['ses', 'Sesiones'], ['pres', 'Presenciales y visitas'], ['form', 'Formularios'], ['emo', 'EmoFlow'], ['proy', 'Proyecto final'], ['est', 'Estado']];
+    const gToggles = defs.map(([k, label]) => ({ label, on: !!G[k], cls: G[k] ? 'on' : '', arrow: G[k] ? '▾' : '▸', toggle: () => { const n = Object.assign({}, G); n[k] = !G[k]; this.setState({ g: n }); } }));
+    const g = Object.assign({}, G, { cursosC: !G.cursos, sesC: !G.ses, presC: !G.pres, formC: !G.form, emoC: !G.emo, proyC: !G.proy, estC: !G.est });
+    return {
+      g, gToggles, rows,
+      sesW: G.ses ? 'w-ses' : 'w120', presW: G.pres ? 'w-pres' : 'w110', formW: G.form ? 'w-form' : 'w110', emoW: G.emo ? 'w-emo' : 'w110', proyW: G.proy ? 'w-proy' : 'w120'
+    };
+  }
+}
+</script>
+</body>
+</html>

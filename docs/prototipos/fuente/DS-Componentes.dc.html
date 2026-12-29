@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sistema de diseño · Componentes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.s-ok::before,.c-ok::before,.lv-alto::before{content:"";flex:none;width:8px;height:4px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-1px) rotate(-45deg);margin:0 1px}
+.s-md::before,.c-md::before,.lv-medio::before{content:"";flex:none;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid currentColor}
+.s-bad::before,.c-bad::before,.lv-bajo::before{content:"!";flex:none;display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;box-sizing:border-box;border:1.5px solid currentColor;border-radius:50%;font-size:9px;font-weight:800;line-height:1}
+
+*{box-sizing:border-box}
+a{color:#A65300}a:hover{color:#141414}
+.sec{background:#fff;border:1px solid #D9D9D9;border-radius:16px;padding:28px 32px;display:flex;flex-direction:column;gap:18px}
+.h2{font-family:Outfit,Inter,sans-serif;font-size:24px;line-height:32px;font-weight:600;margin:0}
+.lead{font-size:14px;line-height:20px;color:#525252;margin:0}
+.ey{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#525252;margin:0}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.cap{font-size:12px;line-height:16px;color:#525252}
+.col{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.b{font:inherit;font-size:14px;line-height:20px;font-weight:600;border-radius:8px;padding:0 14px;height:36px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:1.5px solid transparent;white-space:nowrap}
+.b-p{background:#FF9714;color:#141414}
+.b-p.h{background:#F08700}
+.b-a{background:#FF9714;color:#141414}
+.b-a.h{background:#F08700}
+.b-s{background:#fff;color:#141414;border-color:#767676}
+.b-s.h{background:#F7F7F7}
+.b-t{background:transparent;color:#141414;text-decoration:underline;text-underline-offset:3px;padding:0 6px}
+.b-d{background:#fff;color:#B42318;border-color:#B42318}
+.b-dd{background:#B42318;color:#fff}
+.b-x{background:#EBEBEB;color:#767676;cursor:not-allowed}
+.f{outline:3px solid #FF9714;outline-offset:2px;box-shadow:0 0 0 2px #141414}
+.sm{height:32px;font-size:13px;padding:0 12px}
+.lg{height:48px;font-size:16px;padding:0 20px;border-radius:10px}
+.ib{width:36px;padding:0}
+.c{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;border:1.5px solid transparent}
+.c-out{border-color:#141414;color:#141414;background:#fff}
+.c-nv{background:#EBEBEB;color:#141414}
+.c-nvs{background:#141414;color:#fff}
+.c-gr{background:#EEEEEE;color:#525252}
+.c-dash{border:1.5px dashed #767676;color:#525252;background:#fff}
+.c-ok{background:#E3F4EC;color:#0F6B4C}
+.c-md{background:#FFF1E0;color:#8A4500}
+.c-bad{background:#FDECEC;color:#9B1C1C}
+.c-live{background:#fff;border:1.5px solid #FF9714;color:#141414;font-weight:700;letter-spacing:.03em}
+.c-live .dot{background:#FF9714;animation:lp 2s ease-in-out infinite}
+@keyframes lp{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion: reduce){.c-live .dot{animation:none}}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:currentColor}
+.lbl{font-size:13px;line-height:18px;font-weight:600;color:#141414}
+.in{height:36px;border:1.5px solid #767676;border-radius:8px;padding:0 12px;font-size:14px;color:#141414;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.in.ph{color:#6B6B6B}
+.in.fo{border-color:#141414;outline:3px solid #FF9714;outline-offset:2px}
+.in.er{border-color:#B42318}
+.in.dis{background:#F5F5F5;border-color:#D9D9D9;color:#767676}
+.in.ro{background:#F7F7F7;border-color:transparent}
+.hint{font-size:12px;line-height:16px;color:#525252}
+.err{font-size:12px;line-height:16px;color:#B42318;font-weight:600;display:flex;gap:6px;align-items:center}
+.fld{display:flex;flex-direction:column;gap:6px;width:100%}
+.av{width:28px;height:28px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;border:2px solid #fff}
+.cb{width:18px;height:18px;border:2px solid #767676;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;background:#fff;flex:none}
+.cb.on{background:#FF9714;border-color:#141414}
+.rd{width:18px;height:18px;border:2px solid #767676;border-radius:50%;background:#fff;flex:none}
+.rd.on{border-color:#141414;box-shadow:inset 0 0 0 3px #fff;background:#FF9714}
+.sw{width:40px;height:24px;border-radius:999px;background:#767676;position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.sw.on{background:#FF9714;box-shadow:inset 0 0 0 1.5px #141414}
+.sw.on::after{background:#141414}
+.sw.on::after{left:19px}
+.seg{display:inline-flex;border:1.5px solid #141414;border-radius:8px;overflow:hidden}
+.seg span{padding:0 14px;height:34px;display:inline-flex;align-items:center;font-size:13px;font-weight:600;border-left:1.5px solid #141414}
+.seg span:first-child{border-left:0}
+.seg .on{background:#FF9714;color:#141414}
+.toast{display:flex;align-items:center;gap:10px;border-radius:10px;padding:10px 14px;font-size:14px;line-height:20px;box-shadow:0 4px 12px rgba(0,0,0,.14)}
+.tab{font-size:14px;font-weight:600;padding:10px 4px;color:#525252;border-bottom:3px solid transparent}
+.tab.on{color:#141414;border-bottom-color:#FF9714}
+</style>
+</helmet>
+<div style="width: 1440px; height: 2300px; padding: 64px; background: #F5F5F5; font-family: Inter, system-ui, sans-serif; color: #141414; display: flex; flex-direction: column; gap: 24px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <p class="ey">Sistema de diseño</p>
+    <h1 style="margin: 0; font-family: Outfit, Inter, sans-serif; font-size: 40px; line-height: 48px; font-weight: 600">Componentes</h1>
+  </div>
+
+  <div class="sec">
+    <div class="col" style="gap: 4px"><h2 class="h2">Botones</h2><p class="lead">Naranja con texto negro (8,5:1) para la acción principal, en claro y en oscuro: un solo primario por zona. Secundario con borde gris y texto negro. Peligro para revocar o retirar.</p></div>
+    <div style="display: grid; grid-template-columns: 160px repeat(5, minmax(0, 1fr)); gap: 14px; align-items: center">
+      <span></span><span class="ey">Normal</span><span class="ey">Hover</span><span class="ey">Foco teclado</span><span class="ey">Deshabilitado</span><span class="ey">Cargando</span>
+      <span class="lbl">Primario</span><span><button class="b b-p">Abrir sesión</button></span><span><button class="b b-p h">Abrir sesión</button></span><span><button class="b b-p f">Abrir sesión</button></span><span><button class="b b-x" disabled>Abrir sesión</button></span><span><button class="b b-p"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.5" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"></path></svg>Guardando…</button></span>
+      <span class="lbl">Secundario</span><span><button class="b b-s">Exportar</button></span><span><button class="b b-s h">Exportar</button></span><span><button class="b b-s f">Exportar</button></span><span><button class="b b-x" disabled>Exportar</button></span><span></span>
+      <span class="lbl">Terciario</span><span><button class="b b-t">Ver historial</button></span><span><button class="b b-t" style="background: #F7F7F7">Ver historial</button></span><span><button class="b b-t f">Ver historial</button></span><span><button class="b b-t" style="color: #767676" disabled>Ver historial</button></span><span></span>
+      <span class="lbl">Peligro</span><span><button class="b b-d">Rechazar retiro</button></span><span><button class="b b-dd">Marcar 81 revocados</button></span><span><button class="b b-d f">Rechazar retiro</button></span><span><button class="b b-x" disabled>Confirmar corte</button></span><span></span>
+    </div>
+    <div class="row" style="gap: 20px; padding-top: 6px; border-top: 1px solid #EBEBEB">
+      <div class="col"><span class="cap">S · 32 px · tablas</span><button class="b b-s sm">Editar</button></div>
+      <div class="col"><span class="cap">M · 36 px · computador</span><button class="b b-p">Crear caso</button></div>
+      <div class="col"><span class="cap">L · 48 px · celular</span><button class="b b-p lg">Guardar comentario</button></div>
+      <div class="col"><span class="cap">Solo ícono · con nombre accesible</span><div class="row" style="gap: 8px"><button class="b b-s ib" aria-label="Llamar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="1.75" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg></button><button class="b b-s ib" aria-label="WhatsApp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="1.75" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"></path></svg></button><button class="b b-s ib" aria-label="Más opciones"><svg width="18" height="18" viewBox="0 0 24 24" fill="#141414" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button></div></div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px">
+    <div class="sec">
+      <h2 class="h2">Badges de tiempo real y origen</h2>
+      <div class="col" style="gap: 12px">
+        <span class="ey">Sesión</span>
+        <div class="row"><span class="c c-live"><span class="dot"></span>EN VIVO · 00:14</span><span class="c c-dash">En pausa · datos de 6:41 p. m.</span><span class="c c-out">Programada</span><span class="c c-gr">Cerrada</span></div>
+        <span class="cap">"En vivo" es un estado: contorno naranja con texto del color normal y un punto naranja que late cada 2 s (quieto si el usuario pidió reducir el movimiento). El naranja sólido queda solo para lo que se pulsa.</span>
+        <span class="ey">Origen del caso</span>
+        <div class="row"><span class="c" style="border: 1.5px dashed #141414; color: #141414; background: #fff"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.5" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg>Automático</span><span class="c" style="border: 1.5px solid #141414; color: #141414; background: #F7F7F7"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.5" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"></path></svg>Manual</span></div>
+        <span class="cap">Se distinguen por ícono, borde (punteado o sólido) y palabra.</span>
+        <span class="ey">Sincronización y edición</span>
+        <div class="row"><span class="c c-dash">Pendiente de enviar</span><span class="c c-ok">Guardado</span><span class="c c-bad">No se guardó · Reintentar</span><span class="c c-gr">Editado</span><span class="c c-nv">Q10 · hace 2 h</span><span class="c c-nv">Zoom · hace 3 s</span></div>
+      </div>
+    </div>
+    <div class="sec">
+      <h2 class="h2">Presencia</h2>
+      <div class="col" style="gap: 14px">
+        <div class="row" style="gap: 10px"><div style="display: flex"><span class="av" style="background: #6D28D9">LP</span><span class="av" style="background: #0E7490; margin-left: -8px">PC</span><span class="av" style="background: #BE185D; margin-left: -8px">JL</span><span class="av" style="background: #4D7C0F; margin-left: -8px">+2</span></div><span style="font-size: 13px">5 personas en esta vista</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span class="cap">Celda que otra persona está editando</span><div style="position: relative; width: 260px; height: 36px; border: 2px solid #0E7490; border-radius: 4px; display: flex; align-items: center; padding: 0 10px; font-size: 13px">Respondió por WhatsApp…<span style="position: absolute; top: -20px; right: -2px; background: #0E7490; color: #fff; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px 4px 0 0">Paula C. edita</span></div></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span class="cap">Acompañantes de una sesión</span><div class="row" style="gap: 8px; font-size: 13px"><span class="av" style="background: #6D28D9">LP</span>Laura Peña · desde 5:58 p. m.<span class="av" style="background: #1D4ED8">TÚ</span>Tú · desde 6:02 p. m.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="col" style="gap: 4px"><h2 class="h2">Chips de estado</h2><p class="lead">Estados en fondo suave con ícono y palabra: verde (al día), naranja suave con triángulo (en riesgo o atención) y rojo (crítico). Nunca relleno sólido: eso es para lo que se pulsa. Los demás estados usan grises neutros.</p></div>
+    <div style="display: grid; grid-template-columns: 200px 1fr; gap: 14px 20px; align-items: center">
+      <span class="lbl">Inscripción</span><div class="row"><span class="c c-out">Seleccionado</span><span class="c c-nv"><span class="dot"></span>Activo</span><span class="c c-dash" style="text-decoration: line-through">Revocado</span><span class="c c-gr">Retirado</span><span class="c c-nvs">✓ Egresado</span></div>
+      <span class="lbl">Tipo de caso</span><div class="row"><span class="c c-bad">Crítico</span><span class="c c-md">Recuperable</span></div>
+      <span class="lbl">Estado de caso</span><div class="row"><span class="c c-out">Pendiente</span><span class="c c-nv">En seguimiento</span><span class="c c-nv">Contactado</span><span class="c c-ok">Recuperado</span><span class="c c-gr">Finalizado</span><span class="c c-bad">No recuperable</span><span class="c c-gr">Retiro</span></div>
+      <span class="lbl">Estado de novedad</span><div class="row"><span class="c c-out">No iniciada</span><span class="c c-nv">En proceso</span><span class="c c-ok">Resuelta</span><span class="c c-md">Resuelta, falta algo</span><span class="c c-bad">No resuelta</span></div>
+      <span class="lbl">Retiro</span><div class="row"><span class="c c-md">Propuesto</span><span class="c c-gr">Aprobado</span><span class="c c-out">Rechazado</span><span class="c c-nv">✓ Correo de revocación enviado</span></div>
+      <span class="lbl">Formulario</span><div class="row"><span class="c c-ok">Completado</span><span class="c c-out">Sin completar</span></div>
+      <span class="lbl">Contacto en vivo</span><div class="row"><span class="c c-nv">Llamada</span><span class="c c-nv">Mensaje</span><span class="c c-ok">Respondió</span><span class="c c-bad">No respondió</span><span class="c c-dash">Sin contacto</span></div>
+      <span class="lbl">Cámara · jornada · proyecto</span><div class="row"><span class="c c-nv">Cámara activa</span><span class="c c-out">Cámara apagada</span><span class="c c-gr">Sin marcar</span><span style="width: 12px"></span><span class="c c-out">AM</span><span class="c c-out">PM</span><span style="width: 12px"></span><span class="c c-nv">Sol@</span><span class="c c-nv">En pareja</span><span class="c c-out">No entregó</span><span class="c c-md">Duplicado</span></div>
+      <span class="lbl">Evidencia y EmoFlow</span><div class="row"><span class="c c-md">Evidencia pendiente</span><span class="c c-ok">Evidencia registrada</span><span style="width: 12px"></span><span class="c c-ok">EmoFlow · registró</span><span class="c c-out">EmoFlow · no registró</span></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="col" style="gap: 4px"><h2 class="h2">Formularios</h2><p class="lead">Etiqueta siempre visible arriba, ayuda debajo y error con ícono y texto. En celular los campos miden 48 px y el texto 16 px.</p></div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px">
+      <div class="fld"><span class="lbl">Normal</span><div class="in ph">Nombre del horario</div><span class="hint">Ej.: Martes 6:00 p. m.</span></div>
+      <div class="fld"><span class="lbl">Con foco</span><div class="in fo">Martes 6:00 p. m.<span style="width: 1.5px; height: 18px; background: #141414; margin-right: auto"></span></div><span class="hint">Borde negro y anillo naranja</span></div>
+      <div class="fld"><span class="lbl">Con error</span><div class="in er">ana@correo</div><span class="err"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg>Escribe un correo completo, como ana@correo.com</span></div>
+      <div class="fld"><span class="lbl">Deshabilitado y solo lectura</span><div class="in dis">No editable por tu rol</div><div class="in ro">CC 1000000047</div></div>
+
+      <div class="fld"><span class="lbl">Lista</span><div class="in">Problemas con su correo electrónico<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></div></div>
+      <div class="fld"><span class="lbl">Celular con indicativo</span><div style="display: flex; gap: 6px"><div class="in" style="width: 96px">+57<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></div><div class="in">300 000 0047</div></div></div>
+      <div class="fld"><span class="lbl">Enlace de evidencia</span><div class="in">https://drive.google.com/…<span class="c c-ok" style="padding: 1px 8px">Válido</span></div></div>
+      <div class="fld"><span class="lbl">Fecha</span><div class="in">10/11/2026<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="1.75" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></div></div>
+
+      <div class="fld" style="grid-column: span 2"><span class="lbl">Búsqueda global</span><div class="in" style="height: 40px; border-radius: 10px"><span style="display: flex; gap: 8px; align-items: center; color: #6B6B6B"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>Documento, correo o celular</span><span class="c c-gr">Ctrl K</span></div><span class="hint">Encuentra con o sin puntos, espacios o mayúsculas.</span></div>
+      <div class="fld" style="grid-column: span 2"><span class="lbl">Comentario</span><div class="in" style="height: 72px; align-items: flex-start; padding-top: 8px">Hablé con ella: tuvo cita médica.</div><span class="hint" style="align-self: flex-end">34 / 500</span></div>
+
+      <div class="col" style="gap: 10px"><span class="lbl">Casillas</span><span class="row" style="gap: 8px; font-size: 14px"><span class="cb on"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="3.5" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span>Bienvenida</span><span class="row" style="gap: 8px; font-size: 14px"><span class="cb"></span>Avance Q10</span></div>
+      <div class="col" style="gap: 10px"><span class="lbl">Opción única</span><span class="row" style="gap: 8px; font-size: 14px"><span class="rd on"></span>Crítico</span><span class="row" style="gap: 8px; font-size: 14px"><span class="rd"></span>Recuperable</span></div>
+      <div class="col" style="gap: 10px"><span class="lbl">Interruptor</span><span class="row" style="gap: 8px; font-size: 14px"><span class="sw on"></span>Regla activa</span><span class="row" style="gap: 8px; font-size: 14px"><span class="sw"></span>Recordatorio</span></div>
+      <div class="col" style="gap: 10px"><span class="lbl">Selector segmentado</span><span class="seg"><span>Llamada</span><span class="on">Mensaje</span><span>Respondió</span></span></div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px">
+    <div class="sec">
+      <h2 class="h2">Avisos</h2>
+      <div class="col" style="gap: 10px; align-items: stretch">
+        <div class="toast" style="background: #141414; color: #fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Comentario guardado<span style="margin-left: auto; text-decoration: underline">Deshacer</span></div>
+        <div class="toast" style="background: #FDECEC; color: #9B1C1C; box-shadow: none; border: 1.5px solid #B42318"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg>No se pudo guardar. Revisa tu conexión.<b style="margin-left: auto; text-decoration: underline">Reintentar</b></div>
+        <div class="toast" style="background: #fff; color: #141414; border: 1px solid #D9D9D9"><span class="av" style="background: #0E7490; width: 24px; height: 24px; font-size: 10px">PC</span><span><b>Paula C.</b> cambió el comentario de Valentina Ríos</span></div>
+        <div class="toast" style="background: #FFF1E0; color: #8A4500; box-shadow: none">2 ausentes sin contacto. Puedes cerrar igual.</div>
+      </div>
+    </div>
+    <div class="sec">
+      <h2 class="h2">Navegación</h2>
+      <div class="col" style="gap: 14px; align-items: stretch">
+        <span class="cap">Pestañas: subrayado naranja en la activa; en filtros tipo píldora, la activa es naranja con texto negro</span>
+        <div class="row" style="gap: 20px; border-bottom: 1px solid #D9D9D9"><span class="tab on">Críticos 12</span><span class="tab">Recuperables 9</span><span class="tab">Candidatos 5</span><span class="tab">Cerrados</span></div>
+        <div class="row" style="gap: 6px"><span class="c" style="background: #FF9714; color: #141414; padding: 6px 12px; font-size: 13px">Todos</span><span class="c c-out" style="border-color: #767676; padding: 6px 12px; font-size: 13px">Ausentes 7</span><span class="c c-out" style="border-color: #767676; padding: 6px 12px; font-size: 13px">Salieron 1</span></div>
+        <span class="cap">Menú lateral (computador)</span>
+        <div class="row" style="gap: 8px"><span style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; background: #EBEBEB; font-weight: 600; font-size: 14px; width: 220px"><span style="width: 4px; height: 20px; border-radius: 2px; background: #FF9714"></span>Casos<span class="c c-nvs" style="margin-left: auto; padding: 0 7px">5</span></span><span style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; font-size: 14px; color: #525252; width: 220px"><span style="width: 4px"></span>Novedades</span></div>
+        <span class="cap">Barra inferior (celular), 64 px</span>
+        <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid #D9D9D9; border-radius: 12px; height: 64px; font-size: 11px; font-weight: 600">
+          <span style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="1.75" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Inicio</span>
+          <span style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; position: relative"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.25" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg><span style="border-bottom: 3px solid #FF9714">Ausencias</span><span class="c c-a" style="position: absolute; top: 6px; left: 54%; background: #FF9714; color: #141414; padding: 0 6px; font-size: 10px; border-radius: 999px; font-weight: 700">9</span></span>
+          <span style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #525252"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#525252" stroke-width="1.75" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13M9 21v-6h6v6"></path></svg>Mi ciudad</span>
+          <span style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #525252"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#525252" stroke-width="1.75" aria-hidden="true"><path d="M12 3l9 16H3z"></path><path d="M12 10v4M12 17v.5"></path></svg>Casos</span>
+          <span style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #525252"><svg width="22" height="22" viewBox="0 0 24 24" fill="#525252" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg>Más</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2300}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
