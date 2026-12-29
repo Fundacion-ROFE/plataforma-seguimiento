@@ -8,6 +8,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Agregado
 
+- Prototipos aprobados de las pantallas 1 y 10 a 21, los avisos de la campana (RF-62) y los llamados de atención (RF-39), en claro y oscuro, en `docs/prototipos/fuente/`. Con ellos quedan aprobadas las 21 pantallas.
 - HU-04 · Importar el Excel de participantes con vista previa (decisión 0009):
   - Migración `importacion_participantes`: `inscripciones` completa con aliado, ruta y monitor de ciudad (validados por la base; ruta y monitor pueden quedar vacíos para asignarlos después), tabla `importaciones` (traza sin datos personales, solo lectura con RLS) y funciones `cohortes_para_importar`, `contexto_importacion`, `verificar_importacion` e `importar_participantes` (superadministrador o administrador del programa de la cohorte; cohortes cerradas no reciben participantes; máximo 5.000 filas; todo o nada).
   - Pendiente #1 de HU-06: el disparador `privado.validar_documento_unico` aplica en toda alta o cambio de documento la regla de no repetir un número entre personas del mismo país, con cualquier tipo, con su candado.
@@ -71,6 +72,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Cambiado
 
+- `docs/plan.md`: los retirados cuentan en las estadísticas (HU-18 y HU-23 se contradecían con RF-38 y HU-38), y RF-39 y RF-62 suman las reglas aprobadas. `docs/prototipos/README.md` suma las decisiones 15 a 18. En las láminas, la sesión dice "Terminada" y la ficha muestra todos los aliados.
 - Documentación: `docs/plan.md` suma la terminología de "Ciudad", RNF-21 (claro y oscuro), la sesión que termina sola y el orden real de la fase 2; `docs/prototipos/README.md` suma los archivos fuente y las decisiones 8 a 14 y la aprobación de las pantallas 2, 4, 8 y 9, sin perder las anteriores. Nuevos `docs/estado-del-proyecto.md`, `docs/contexto-del-proyecto.md` y `docs/prototipos/fuente/`.
 - `FormularioAccion` y los campos de formulario pasan a `src/shared/ui` para reutilizarlos entre módulos.
 - La semilla asigna los roles de prueba con su alcance, y las pruebas preparan su propio alcance (`tests/soporte/alcance-prueba.ts`).
