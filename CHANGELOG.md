@@ -92,6 +92,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Corregido
 
+- Dependencias de desarrollo: `js-yaml` 4.3.3 (GHSA-2xrw-5p2q-h55j, nivel alto), que hacía fallar la auditoría del CI, y `minimatch` 11.0.31 con `@isaacs/nonrecursive-glob-match` 1.1.14 (nivel moderado).
 - Dependencias: `unzipper` 0.12.5 forzado bajo ExcelJS (GHSA-2756-j7rr-9464) y `minimatch` actualizado (GHSA-3924-r96c-gp9w), que hacían fallar la auditoría del CI. ExcelJS se carga sin empaquetar (`serverExternalPackages`), porque la versión nueva de `unzipper` nombra un paquete opcional que no se instala.
 - Corrección del documento (pendiente de seguridad de HU-06 #2): el coordinador solo corrige a personas con una inscripción vigente (seleccionada o activa) en su cohorte y Ciudad; el administrador de programa y el superadministrador siguen corrigiendo también a egresados.
 - Usuarios (pendiente de seguridad de HU-05 #4): si guardar el usuario lanza una excepción después de que la base ya lo guardó (por ejemplo, un timeout), `crearUsuario` lo comprueba y no borra la cuenta ni anota un falso `cuenta_sin_usuario`.
