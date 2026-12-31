@@ -49,13 +49,13 @@ Documentos dentro del repo: `CLAUDE.md` (reglas que Claude Code lee en cada sesi
 
 El plan tiene 10 fases (ver `docs/plan.md`, sección "Plan por fases"; la F9 es Comunicaciones: correos, recordatorios, citaciones).
 
-| Fase                                                        | Estado                                                                                                                                                                                                                                     |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 0 · Preparación (repo, CLAUDE.md, CI, Supabase)             | ✅ Terminada                                                                                                                                                                                                                               |
-| 1 · Prototipos (Claude Design)                              | 🟡 En curso: mapa, matriz de acceso, 5 flujos, sistema de diseño (con modo oscuro) y pantallas 2–9 en claro y oscuro. Las pantallas 2 a 9 están **aprobadas** (2, 4, 8 y 9, el 24-dic-2026). La pantalla 1 (ingreso) no está en el lienzo. |
-| 2 · Núcleo del backend                                      | ✅ Terminada. Orden: HU-01, HU-03, HU-02, HU-05, HU-06, HU-04 (todas unidas; HU-04 = PR #14)                                                                                                                                               |
-| 3 · Primer resultado usable (reemplaza la tabla del Sheets) | ⏳ Siguiente                                                                                                                                                                                                                               |
-| 4–9                                                         | ⏳ Pendientes                                                                                                                                                                                                                              |
+| Fase                                                        | Estado                                                                                                                                                                                                                                                                |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0 · Preparación (repo, CLAUDE.md, CI, Supabase)             | ✅ Terminada                                                                                                                                                                                                                                                          |
+| 1 · Prototipos (Claude Design)                              | ✅ Diseño aprobado: mapa, matriz de acceso, 5 flujos, sistema de diseño y las 21 pantallas en claro y oscuro, más los avisos de la campana y los llamados de atención (28-dic-2026). Falta reexportar los tres HTML: lo nuevo está solo en `docs/prototipos/fuente/`. |
+| 2 · Núcleo del backend                                      | ✅ Terminada. Orden: HU-01, HU-03, HU-02, HU-05, HU-06, HU-04 (todas unidas; HU-04 = PR #14)                                                                                                                                                                          |
+| 3 · Primer resultado usable (reemplaza la tabla del Sheets) | ⏳ Siguiente                                                                                                                                                                                                                                                          |
+| 4–9                                                         | ⏳ Pendientes                                                                                                                                                                                                                                                         |
 
 ## 6. Decisiones de negocio ya tomadas
 
@@ -92,16 +92,13 @@ El plan tiene 10 fases (ver `docs/plan.md`, sección "Plan por fases"; la F9 es 
 
 ## 9. Pendientes, en orden
 
-1. Unir la rama `chore/auditoria-unzipper`. El paso de auditoría de `calidad` rechaza cualquier PR por un aviso publicado de `unzipper`, una dependencia de ExcelJS. La rama fuerza la versión corregida y carga ExcelJS sin empaquetar para que el build pase. **Va primero: sin ella no se puede unir ningún otro PR.**
-2. Después, revisar los 2 PR de Dependabot: #18 (menores y parches) y #16 (`saxes` 6, versión mayor que usa el lector de la importación: correr las pruebas de Excel antes de unirlo).
-3. GitHub → Settings → General → activar **Automatically delete head branches**; borrar las ramas viejas (había 11).
-4. Prototipos (rama `docs/prototipos-tanda-1`): fuentes, documentos y exportación de alta fidelidad listos. Faltan las exportaciones nuevas de "Mapa y flujos" y "Sistema de diseño".
-5. Probar el script 2026 en local **sin** `--aplicar`.
-6. Limpiar los pendientes de prioridad baja en la rama `chore/pendientes-fase-2`.
-7. Vincular Supabase nube (lista de la decisión 0004): hook, registro cerrado, URLs, límites de Auth 150/5 min, SMTP con Brevo, plantilla PKCE.
-8. Diseño: siguiente tanda, la pantalla 1 y las 10 a 21.
-9. Arrancar la **fase 3**.
-10. Decidir si Codex entra como desarrollador.
+1. GitHub → Settings → General → activar **Automatically delete head branches**; borrar las ramas viejas (había 11).
+2. Prototipos: reexportar desde el lienzo "Mapa y flujos", "Sistema de diseño" y "Alta fidelidad" (con las pantallas 1 y 10 a 21), con los mismos nombres.
+3. Probar el script 2026 en local **sin** `--aplicar`.
+4. Limpiar los pendientes de prioridad baja en la rama `chore/pendientes-fase-2`.
+5. Vincular Supabase nube (lista de la decisión 0004): hook, registro cerrado, URLs, límites de Auth 150/5 min, SMTP con Brevo, plantilla PKCE.
+6. Arrancar la **fase 3**.
+7. Decidir si Codex entra como desarrollador.
 
 ## 10. Lo que NO está en GitHub (copiar a mano entre PCs, nunca por chat ni al repo)
 

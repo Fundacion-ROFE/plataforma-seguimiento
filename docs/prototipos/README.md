@@ -2,7 +2,7 @@
 
 Diseño de la Plataforma de Seguimiento hecho en Claude Design (prompt 2 de [`docs/plan.md`](../plan.md)). Es la fuente de diseño para construir las pantallas: el agente `constructor-ui` trabaja a partir de esta carpeta.
 
-- **Lienzo original:** https://claude.ai/artifact/FioJQjroEzLD3T91ctQTDA
+- **Lienzo original:** https://claude.ai/artifact/KcQf52UbPAahLuapJouLcb (privado)
 
 ## Archivos
 
@@ -18,21 +18,36 @@ Para leer una página como texto sin abrir el archivo completo: `node scripts/pr
 
 ### Archivos fuente (`fuente/`)
 
-[`fuente/`](fuente/) guarda el lienzo editable: `canvas.json` (páginas, posiciones y notas de diseño) y una página `.dc.html` por pantalla y modo. Necesitan el visor de Claude Design; en el navegador no se ven bien. Sirven para recrear el lienzo y como referencia de textos, estructura y tokens de color (clases `.t-claro` y `.t-oscuro`). Son más nuevas que las exportaciones 1 y 2, que se reexportan en la siguiente tanda.
+[`fuente/`](fuente/) guarda el lienzo editable: `canvas.json` (páginas, posiciones y notas de diseño) y una página `.dc.html` por pantalla y modo. Necesitan el visor de Claude Design; en el navegador no se ven bien. Sirven para recrear el lienzo y como referencia de textos, estructura y tokens de color (clases `.t-claro` y `.t-oscuro`). Son más nuevas que las tres exportaciones: **las pantallas 1 y 10 a 21, los avisos de la campana y los llamados de atención están solo aquí**, y también los últimos ajustes ("Terminada" en vez de "Cerrada" y varios aliados en la ficha). Los HTML los traerán cuando se reexporten desde el lienzo.
 
-| Pantalla                         | Archivos en `fuente/` (cada uno de las pantallas 2 a 9 tiene su versión `-Oscuro`)                    |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Mapa y matriz de acceso          | `Main`, `Matriz`                                                                                      |
-| Flujos 1 a 5                     | `Flujo1-SesionEnVivo`, `Flujo2-Posterior`, `Flujo3-Casos`, `Flujo4-CorteInicio`, `Flujo5-Novedad`     |
-| Sistema de diseño                | `DS-Fundamentos`, `DS-Componentes`, `DS-Tabla`, `DS-Estados`, `DS-ModoOscuro`                         |
-| 2 · Inicio por rol               | `P2-MonitorSesion`, `P2-MonitorCiudad`, `P2-Coordinador`, `P2-Admin`, `P2-Superadmin`, `P2-Direccion` |
-| 3 · Tabla general de seguimiento | `P3-Computador`, `P3-Celular`                                                                         |
-| 4 · Vista por ciudad             | `P4-Computador`, `P4-Celular`                                                                         |
-| 5 · Vista por curso y horario    | `P5-Computador`, `P5-Celular`, `P5-Monitor`, `P5-SinSesion`, `P5-Celular-SinSesion`                   |
-| 6 · Sesión en vivo               | `P6-Angosta`, `P6-Computador`, `P6-Celular`, `P6-Estados`                                             |
-| 7 · Seguimiento posterior        | `P7-Celular`, `P7-Celular-Detalle`, `P7-Computador`                                                   |
-| 8 · Ficha del participante       | `P8-Computador`, `P8-Celular`, `P8-Celular-Mas`, `P8-MonitorSesion`, `P8-Direccion`                   |
-| 9 · Casos                        | `P9-Computador`, `P9-Celular`                                                                         |
+| Pantalla                                       | Archivos en `fuente/` (cada uno de las pantallas 1 a 21, los avisos y los llamados tiene su versión `-Oscuro`)                     |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Mapa y matriz de acceso                        | `Main`, `Matriz`                                                                                                                   |
+| Flujos 1 a 5                                   | `Flujo1-SesionEnVivo`, `Flujo2-Posterior`, `Flujo3-Casos`, `Flujo4-CorteInicio`, `Flujo5-Novedad`                                  |
+| Sistema de diseño                              | `DS-Fundamentos`, `DS-Componentes`, `DS-Tabla`, `DS-Estados`, `DS-ModoOscuro`                                                      |
+| 1 · Inicio de sesión                           | `P1-Computador`, `P1-Celular`, `P1-Celular-Clave`, `P1-Celular-Enviado`, `P1-Celular-SinAcceso`                                    |
+| 2 · Inicio por rol                             | `P2-MonitorSesion`, `P2-MonitorCiudad`, `P2-Coordinador`, `P2-Admin`, `P2-Superadmin`, `P2-Direccion`                              |
+| 3 · Tabla general de seguimiento               | `P3-Computador`, `P3-Celular`                                                                                                      |
+| 4 · Vista por ciudad                           | `P4-Computador`, `P4-Celular`                                                                                                      |
+| 5 · Vista por curso y horario                  | `P5-Computador`, `P5-Celular`, `P5-Monitor`, `P5-SinSesion`, `P5-Celular-SinSesion`                                                |
+| 6 · Sesión en vivo                             | `P6-Angosta`, `P6-Computador`, `P6-Celular`, `P6-Estados`                                                                          |
+| 7 · Seguimiento posterior                      | `P7-Celular`, `P7-Celular-Detalle`, `P7-Computador`                                                                                |
+| 8 · Ficha del participante                     | `P8-Computador`, `P8-Celular`, `P8-Celular-Mas`, `P8-MonitorSesion`, `P8-Direccion`                                                |
+| 9 · Casos                                      | `P9-Computador`, `P9-Celular`                                                                                                      |
+| 10 · Novedades                                 | `P10-Computador`, `P10-Celular`, `P10-Celular-Nueva`                                                                               |
+| 11 · Retiros                                   | `P11-Computador`, `P11-Celular`                                                                                                    |
+| 12 · Corte de inicio                           | `P12-Computador`, `P12-Confirmar`, `P12-Celular`                                                                                   |
+| 13 · Eventos y visitas                         | `P13-Computador`, `P13-Celular`                                                                                                    |
+| 14 · Cursos, horarios y sesiones               | `P14-Computador`, `P14-Crear`, `P14-Unir`, `P14-Mover`, `P14-Celular`                                                              |
+| 15 · Proyecto final                            | `P15-Computador`, `P15-Registrar`, `P15-Celular`                                                                                   |
+| 16 · Formularios                               | `P16-Computador`, `P16-Constructor`, `P16-Asignar`, `P16-Celular`, `P16-Celular-Previa`                                            |
+| 17 · Integraciones                             | `P17-Computador`, `P17-NoEncontrados`, `P17-EmoFlow`, `P17-Celular`                                                                |
+| 18 · Importar y exportar                       | `P18-Importar`, `P18-Confirmar`, `P18-Exportar`, `P18-Celular`                                                                     |
+| 19 · Estadísticas                              | `P19-General`, `P19-Cursos`, `P19-Asistencia`, `P19-Comparar`, `P19-Celular`                                                       |
+| 20 · Administración                            | `P20-Usuarios`, `P20-Cohortes`, `P20-CrearCohorte`, `P20-Programas`, `P20-Historial`, `P20-Catalogos`, `P20-Reglas`, `P20-Celular` |
+| 21 · Comunicaciones                            | `P21-Envio`, `P21-Recordatorios`, `P21-Citar`, `P21-Celular`                                                                       |
+| Avisos de la campana                           | `P22-Computador`, `P22-Celular`, `P22-Celular-Vacio`                                                                               |
+| Llamados de atención (en la ficha, pantalla 8) | `P23-Computador`, `P23-Registrar`, `P23-Celular`                                                                                   |
 
 En la interfaz se dice **Ciudad** y **Monitor de ciudad**; en el código y la base de datos sigue siendo `sede` y `monitor_sede`. El naranja `#FF9714` es solo para acciones.
 
@@ -63,13 +78,31 @@ Números de la lista de 21 pantallas de `docs/plan.md` (prompt 2) y de la hoja *
 | 8   | Ficha del participante             | Computador, celular, menú Más, monitor de sesión y dirección; claro y oscuro                                                     | Todos, según su alcance                    | HU-11                                                   |
 | 9   | Casos                              | Computador y celular; claro y oscuro                                                                                             | Coordinador, monitores                     | HU-19, HU-33, HU-34; RF-40 a RF-43                      |
 
-Las pantallas 2, 4, 8 y 9 se aprobaron el 24 de diciembre de 2026.
+### Aprobadas en alta fidelidad (solo en `fuente/`)
 
-### Pendientes (siguientes tandas)
+En computador y celular, en claro y oscuro. Los archivos de cada una están en la tabla de [Archivos fuente](#archivos-fuente-fuente).
 
-El resto: 1 (inicio de sesión), 10 (novedades), 11 (retiros), 12 (corte de inicio), 13 (eventos y visitas), 14 (cursos, horarios y sesiones), 15 (proyecto final), 16 (formularios), 17 (integraciones), 18 (importar y exportar), 19 (estadísticas), 20 (administración) y 21 (comunicaciones, al final).
+| #   | Pantalla                                       | Historias y requerimientos                              |
+| --- | ---------------------------------------------- | ------------------------------------------------------- |
+| 1   | Inicio de sesión                               | HU-01 · RF-10                                           |
+| 10  | Novedades                                      | HU-17, HU-35 · RF-32 a RF-34                            |
+| 11  | Retiros                                        | HU-18 · RF-35, RF-37                                    |
+| 12  | Corte de inicio                                | HU-32 · RF-36, RF-38                                    |
+| 13  | Eventos y visitas                              | HU-36 · RF-29                                           |
+| 14  | Cursos, horarios y sesiones                    | RF-13 a RF-15                                           |
+| 15  | Proyecto final                                 | RF-53, RF-54 · regla R-04                               |
+| 16  | Formularios                                    | HU-21, HU-22 · RF-50 a RF-52                            |
+| 17  | Integraciones                                  | HU-12 a HU-15, HU-37 · RF-44 a RF-49                    |
+| 18  | Importar y exportar                            | HU-04, HU-10 · RF-55, RF-56                             |
+| 19  | Estadísticas                                   | HU-23, HU-24, HU-38 · RF-57 a RF-60                     |
+| 20  | Administración                                 | HU-02, HU-03, HU-20 · RF-07, RF-08, RF-11, RF-12, RF-61 |
+| 21  | Comunicaciones                                 | HU-40, HU-41 · RF-64 a RF-67                            |
+| —   | Avisos de la campana                           | RF-62                                                   |
+| —   | Llamados de atención (en la ficha, pantalla 8) | RF-39                                                   |
 
-Mientras una pantalla no tenga alta fidelidad aprobada, su referencia son el mapa, la matriz y los flujos de `1-mapa-y-flujos.html`, siempre con el sistema de diseño de `2-sistema-de-diseno.html`. La pantalla 1 de HU-01 es provisional hasta su tanda.
+Las pantallas 2, 4, 8 y 9 se aprobaron el 24 de diciembre de 2026; la 1, las 10 a 21, los avisos y los llamados de atención, el 28 de diciembre de 2026. Con eso quedan aprobadas las 21.
+
+**Por confirmar:** las láminas de avisos (`P22-…`) también muestran avisos de novedad resuelta y de respuesta a una novedad. No están en RF-62 ni en las reglas confirmadas: no se construyen hasta que se confirmen.
 
 ### Mapa, matriz y flujos (`1-mapa-y-flujos.html`)
 
@@ -101,3 +134,7 @@ Estas decisiones mandan sobre lo que muestren los prototipos y se aplican en las
 12. **Horario sin sesión hoy.** Se muestra la próxima sesión (día y hora), sin botón primario.
 13. **Terminología.** "Ciudad", no "sede", en toda la interfaz. En Uruguay, Colonia (COL-UY) y Paysandú (PAY-UY) son ciudades separadas.
 14. **Datos que ve dirección.** En la ficha (pantalla 8), dirección ve, en solo lectura, todos los datos personales: documento, correo, celulares y fecha de nacimiento. Los permisos se validan en la base (RLS y GRANT por columna) al construir HU-11.
+15. **Retirados.** Cuentan en las estadísticas; los revocados no. Historias: HU-18, HU-23, HU-38; requerimiento RF-38.
+16. **Aliados.** Una persona puede tener varios; la ficha los muestra todos.
+17. **Avisos de la campana.** Novedades asignadas, casos nuevos, retiros por aprobar y sesiones próximas (el día anterior y 30 minutos antes). Requerimiento RF-62.
+18. **Llamados de atención.** El monitor de ciudad registra un posible llamado; coordinación lo confirma o lo descarta. Los retiros y reintegros entran solos. El tipo "sí" se muestra como "Llamado de atención". Requerimiento RF-39.
